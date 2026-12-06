@@ -92,7 +92,7 @@ double-clicked `build.bat` doesn't close before you can read the output.
 | `-CompileOnly` | Only check that the mod compiles; don't deploy. |
 | `-Release` | Optimize with `-O2` like Windhawk does. Without it builds use `-O0`, which compiles about twice as fast. |
 | `-NoPch` | Compile without the cached precompiled header (slower). |
-| `-ShowDefaults` | Print the default settings a new mod entry would get, then exit. |
+| `-ShowDefaults` | Print the default settings a new mod entry would get, then exit. Each deploy also adds the defaults of settings the mod doesn't have yet (for example ones added in a new version); saved values are kept. |
 | `-InstallDeployTask` | Register or update the elevated deploy task (one UAC prompt). |
 | `-UninstallDeployTask` | Remove the deploy task. |
 
