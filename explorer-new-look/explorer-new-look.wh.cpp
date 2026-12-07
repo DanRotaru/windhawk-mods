@@ -299,9 +299,9 @@ tested and may not work well in every case.
     $name: Below the command bar
   $name: Separators
 - itemPadding:
-  - left: 0
+  - left: 2
     $name: Left
-  - right: 0
+  - right: 2
     $name: Right
   - top: 4
     $name: Top
@@ -733,8 +733,8 @@ struct Settings {
     bool showUserFolder = false;
     bool showShelf = true;
     bool showSettings = true;
-    int itemPaddingLeft = 0;
-    int itemPaddingRight = 0;
+    int itemPaddingLeft = 2;
+    int itemPaddingRight = 2;
     int itemPaddingTop = 4;
     int itemPaddingBottom = 4;
     bool roundedSelection = true;
@@ -1995,6 +1995,50 @@ struct RectKey {
 
 SRWLOCK g_lock = SRWLOCK_INIT;
 std::map<RectKey, RectKey> g_baseForPadded;
+bool g_loaded;
+
+// The map is also kept in the process's environment, which outlives the mod:
+// rows padded by an earlier load (before the mod was updated or its settings
+// reloaded) keep their padding, and without the map it would be taken for
+// their own and padded again, making them taller each time.
+constexpr WCHAR kEnvName[] = L"EXPLORER_NEW_LOOK_ROW_PADDING";
+
+// Under g_lock.
+void LoadShared() {
+    if (g_loaded)
+        return;
+    g_loaded = true;
+    WCHAR text[8192];
+    DWORD length = GetEnvironmentVariableW(kEnvName, text, ARRAYSIZE(text));
+    if (!length || length >= ARRAYSIZE(text))
+        return;
+    PCWSTR p = text;
+    while (*p) {
+        RectKey padded, base;
+        int read = 0;
+        if (swscanf_s(p, L"%d,%d,%d,%d=%d,%d,%d,%d;%n", &padded.l, &padded.t,
+                      &padded.r, &padded.b, &base.l, &base.t, &base.r,
+                      &base.b, &read) != 8 ||
+            read <= 0) {
+            break;
+        }
+        g_baseForPadded[padded] = base;
+        p += read;
+    }
+}
+
+// Under g_lock.
+void SaveShared() {
+    std::wstring text;
+    for (auto const& [padded, base] : g_baseForPadded) {
+        WCHAR entry[128];
+        swprintf_s(entry, L"%d,%d,%d,%d=%d,%d,%d,%d;", padded.l, padded.t,
+                   padded.r, padded.b, base.l, base.t, base.r, base.b);
+        text += entry;
+    }
+    if (text.size() < 8000)
+        SetEnvironmentVariableW(kEnvName, text.c_str());
+}
 
 RectKey Padded(RectKey base) {
     return {base.l + g_settings.itemPaddingLeft,
@@ -2033,11 +2077,17 @@ void Apply(void* layout) {
 
             RectKey want;
             AcquireSRWLockExclusive(&g_lock);
+            LoadShared();
             auto it = g_baseForPadded.find(current);
             RectKey base = it != g_baseForPadded.end() ? it->second : current;
             want = Padded(base);
-            if (!(want == base) && g_baseForPadded.size() < 256)
-                g_baseForPadded[want] = base;
+            if (!(want == base) && g_baseForPadded.size() < 256) {
+                auto known = g_baseForPadded.find(want);
+                if (known == g_baseForPadded.end() || !(known->second == base)) {
+                    g_baseForPadded[want] = base;
+                    SaveShared();
+                }
+            }
             ReleaseSRWLockExclusive(&g_lock);
 
             if (!(want == current))
@@ -2086,6 +2136,8 @@ using Layout_UpdateLayoutRect_t = void(WINAPI*)(void* container,
 Layout_UpdateLayoutRect_t Layout_UpdateLayoutRect_Original;
 
 thread_local void* t_rowLayoutInDoLayout;
+// File Explorer's inset before the first cell's icon, in DIPs.
+constexpr int kRowEndInset = 4;
 
 void WINAPI Layout_UpdateLayoutRect_Hook(void* container,
                                          int cxContainer,
@@ -2111,8 +2163,14 @@ void WINAPI Layout_UpdateLayoutRect_Hook(void* container,
         }
         // A row as wide as the list (no item width) doesn't include the
         // padding: it's widened by it.
-        if (cx >= cxContainer)
+        if (cx >= cxContainer) {
             cx += left + right;
+        } else {
+            // The first cell has an inset of its own before its icon, the
+            // last one none after its text (Size is right aligned): the row
+            // reaches that much further right, so both ends look the same.
+            cx += MulDiv(kRowEndInset, t_dpi, 96);
+        }
         x -= left;
     }
     Layout_UpdateLayoutRect_Original(container, cxContainer, cyContainer, child,
@@ -2944,6 +3002,10 @@ struct WindowState {
         tabPills;
     winrt::weak_ref<wf::IInspectable> addButton;
     double addButtonShift = 0;
+    RECT addButtonRect{};      // In client pixels, measured with the shift.
+    HWND hookedTitleBar = nullptr;  // The subclassed title bar window.
+    // The passthrough region added for the new tab button, if any.
+    RECT addButtonPassthrough{};
     std::set<void*> hoveredTabs;
     std::vector<std::tuple<winrt::weak_ref<wf::IInspectable>,
                            winrt::event_token, winrt::event_token>>
@@ -2985,7 +3047,9 @@ struct WindowState {
     winrt::weak_ref<wf::IInspectable> commandBarControl;
     winrt::weak_ref<wf::IInspectable> tabList;
     mux::Thickness tabListBase{};  // Its margin before the mod.
-    double tabListShift = 0;       // Added to its left margin, in DIPs.
+    double tabListShift = 0;       // The room left of the tabs, in DIPs.
+    // An empty TabStripHeader of that width, if the TabView had none.
+    winrt::weak_ref<wf::IInspectable> tabSpacer;
     // Back, forward, up and refresh in the address bar row, and whether File
     // Explorer has them enabled.
     winrt::weak_ref<wf::IInspectable> navButtons[4];
@@ -3731,12 +3795,45 @@ void RestoreHeader(WindowState* s) {
     s->headerTopPx = -1;
     s->toggleRect = {};
     s->splitRect = {};
+    s->tabSpacer = nullptr;
 }
 
 mux::Thickness AddThickness(mux::Thickness t, double left, double right) {
     t.Left += left;
     t.Right += right;
     return t;
+}
+
+// Makes s->tabListShift DIPs of room left of the tabs. Through the TabView's
+// header when it has none: the TabView leaves the header's width out of the
+// room it gives the tabs, so with many tabs the new tab button still ends
+// where File Explorer's drag area starts. A left margin on the tab list would
+// push the button into the drag area, where it can't be clicked.
+void ApplyTabShift(WindowState* s, mux::FrameworkElement const& tabList) {
+    if (!s->tabSpacer) {
+        mux::DependencyObject node = tabList;
+        muxc::TabView tabView{nullptr};
+        while (node && !tabView) {
+            node = muxm::VisualTreeHelper::GetParent(node);
+            tabView = node ? node.try_as<muxc::TabView>() : nullptr;
+        }
+        if (tabView && !tabView.TabStripHeader()) {
+            muxc::Border spacer;
+            spacer.IsHitTestVisible(false);
+            SaveAndSet(s, tabView, muxc::TabView::TabStripHeaderProperty(),
+                       spacer);
+            s->tabSpacer = TryMakeWeak(spacer);
+        }
+    }
+    auto object = s->tabSpacer.get();
+    if (auto spacer = object ? object.try_as<muxc::Border>() : nullptr) {
+        // A negative shift (never expected) goes to the margin.
+        spacer.Width(std::max(0.0, s->tabListShift));
+        tabList.Margin(AddThickness(s->tabListBase,
+                                    std::min(0.0, s->tabListShift), 0));
+        return;
+    }
+    tabList.Margin(AddThickness(s->tabListBase, s->tabListShift, 0));
 }
 
 winrt::Windows::UI::Color XamlColor(COLORREF color, BYTE alpha) {
@@ -4286,9 +4383,10 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
         s->tabListBase = tabList.Margin();
         double cached = LoadShift(L"tabShift10", &g_tabShiftDip);
         s->tabListShift = cached != kUnknownShift ? cached : kTabsShift;
+        // Saved for the restore; ApplyTabShift sets it.
         SaveAndSet(s, tabList, mux::FrameworkElement::MarginProperty(),
-                   winrt::box_value(
-                       AddThickness(s->tabListBase, s->tabListShift, 0)));
+                   winrt::box_value(s->tabListBase));
+        ApplyTabShift(s, tabList);
         s->tabList = TryMakeWeak(tabList);
     }
 
@@ -4757,8 +4855,62 @@ void AlignTabs(WindowState* s) {
         }
         double scale = s->dpi / 96.0;
         s->tabListShift += difference / scale;
-        tabList.Margin(AddThickness(s->tabListBase, s->tabListShift, 0));
+        ApplyTabShift(s, tabList);
     } catch (...) {
+    }
+}
+
+void HookTitleBar(WindowState* s);
+
+bool SameRect(winrt::Windows::Graphics::RectInt32 const& a, RECT const& b) {
+    return a.X == b.left && a.Y == b.top && a.Width == b.right - b.left &&
+           a.Height == b.bottom - b.top;
+}
+
+// File Explorer marks the tab row right of the tabs as caption (the drag
+// area) for the XAML island too, from the tabs without the room the mod makes
+// for the sidebar button, so the island turns clicks on most of the new tab
+// button into window drags. A passthrough region wins over the caption
+// region. `rect` is in client pixels; an empty one removes the region.
+void SetAddButtonPassthrough(WindowState* s, RECT rect) {
+    namespace mui = winrt::Microsoft::UI::Input;
+    try {
+        auto source = mui::InputNonClientPointerSource::GetForWindowId(
+            winrt::Microsoft::UI::WindowId{
+                reinterpret_cast<uint64_t>(s->hWnd)});
+        auto current = source.GetRegionRects(mui::NonClientRegionKind::Passthrough);
+        bool present = false;
+        std::vector<winrt::Windows::Graphics::RectInt32> rects;
+        for (auto const& r : current) {
+            if (!IsRectEmpty(&rect) && SameRect(r, rect)) {
+                present = true;
+            } else if (!IsRectEmpty(&s->addButtonPassthrough) &&
+                       SameRect(r, s->addButtonPassthrough)) {
+                continue;  // The button's previous place.
+            }
+            rects.push_back(r);
+        }
+        bool stale = !IsRectEmpty(&s->addButtonPassthrough) &&
+                     !EqualRect(&s->addButtonPassthrough, &rect);
+        if ((present || IsRectEmpty(&rect)) && !stale)
+            return;
+        if (!present && !IsRectEmpty(&rect)) {
+            rects.push_back({rect.left, rect.top, rect.right - rect.left,
+                             rect.bottom - rect.top});
+        }
+        source.SetRegionRects(mui::NonClientRegionKind::Passthrough, rects);
+        s->addButtonPassthrough = rect;
+
+        auto caption = source.GetRegionRects(mui::NonClientRegionKind::Caption);
+        Wh_Log(L"add button passthrough %d,%d-%d,%d; %u caption rects",
+               rect.left, rect.top, rect.right, rect.bottom,
+               static_cast<unsigned>(caption.size()));
+        for (auto const& r : caption) {
+            Wh_Log(L"  caption %d,%d %dx%d", r.X, r.Y, r.Width, r.Height);
+        }
+    } catch (...) {
+        Wh_Log(L"add button passthrough: error %08X",
+               winrt::to_hresult().value);
     }
 }
 
@@ -4786,6 +4938,11 @@ void AlignAddButton(WindowState* s, mux::UIElement const& content) {
                 s->addButtonShift = cached;
             }
         }
+        // Where the button is, for the title bar's hit test.
+        if (!MeasureXamlElement(s, s->addButton, &s->addButtonRect))
+            s->addButtonRect = {};
+        HookTitleBar(s);
+        SetAddButtonPassthrough(s, s->addButtonRect);
         muxc::Border pill{nullptr};
         for (auto const& [itemWeak, pillWeak] : s->tabPills) {
             if (auto pillObject = pillWeak.get()) {
@@ -4799,7 +4956,7 @@ void AlignAddButton(WindowState* s, mux::UIElement const& content) {
         double pillCenter =
             pill.TransformToVisual(nullptr).TransformPoint({0, 0}).Y +
             pill.ActualHeight() / 2;
-        // The transform includes the shift applied so far.
+        // The position includes the shift applied so far.
         double buttonCenter =
             button.TransformToVisual(nullptr).TransformPoint({0, 0}).Y +
             button.ActualHeight() / 2;
@@ -4816,6 +4973,57 @@ void AlignAddButton(WindowState* s, mux::UIElement const& content) {
         s->addButtonShift = shift;
     } catch (...) {
     }
+}
+
+// File Explorer covers the tab row right of the tabs with its title bar
+// window, which is the drag area. It sizes that window from the tabs without
+// the room the mod makes for the sidebar button, so the window covers the
+// new tab button too, except for a few pixels at its bottom. Clicks on the
+// button go through it to the XAML island below.
+LRESULT CALLBACK TitleBarSubclassProc(HWND hWnd,
+                                      UINT uMsg,
+                                      WPARAM wParam,
+                                      LPARAM lParam,
+                                      UINT_PTR uIdSubclass,
+                                      DWORD_PTR dwRefData) {
+    auto* s = reinterpret_cast<WindowState*>(dwRefData);
+    switch (uMsg) {
+        case WM_NCHITTEST: {
+            POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            if (!IsRectEmpty(&s->addButtonRect) &&
+                ScreenToClient(s->hWnd, &pt) &&
+                PtInRect(&s->addButtonRect, pt)) {
+                return HTTRANSPARENT;
+            }
+            break;
+        }
+
+        case WM_NCDESTROY:
+            if (s->hookedTitleBar == hWnd)
+                s->hookedTitleBar = nullptr;
+            RemoveWindowSubclass(hWnd, TitleBarSubclassProc, uIdSubclass);
+            break;
+    }
+    return DefSubclassProc(hWnd, uMsg, wParam, lParam);
+}
+
+void UnhookTitleBar(WindowState* s);
+
+void HookTitleBar(WindowState* s) {
+    HWND titleBar = FindTitleBarWindow(s->hWnd);
+    if (!titleBar || titleBar == s->hookedTitleBar)
+        return;
+    UnhookTitleBar(s);
+    if (SetWindowSubclass(titleBar, TitleBarSubclassProc, 0,
+                          reinterpret_cast<DWORD_PTR>(s))) {
+        s->hookedTitleBar = titleBar;
+    }
+}
+
+void UnhookTitleBar(WindowState* s) {
+    if (s->hookedTitleBar && IsWindow(s->hookedTitleBar))
+        RemoveWindowSubclass(s->hookedTitleBar, TitleBarSubclassProc, 0);
+    s->hookedTitleBar = nullptr;
 }
 
 void RefreshTabsOfWindow(HWND hWnd) {
@@ -4986,6 +5194,9 @@ void TeardownRoundedTabs(WindowState* s) {
     s->selectedTabRect = {};
     s->addButton = nullptr;
     s->addButtonShift = 0;
+    s->addButtonRect = {};
+    SetAddButtonPassthrough(s, {});
+    UnhookTitleBar(s);
     s->styledTabs.clear();
     s->hoveredTabs.clear();
 }
@@ -8560,8 +8771,10 @@ constexpr float kToggleIconH = 12;
 constexpr float kToggleIconRadius = 1.5f;
 constexpr float kToggleIconLine = 5;  // The sidebar line, from the left.
 
+// Font glyphs are hinted and look heavier than a 1 DIP border at the same
+// color, so the outline is drawn close to full strength to match them.
 float ToggleIconAlpha() {
-    return 0.62f;
+    return 0.9f;
 }
 
 // A window outline with a sidebar line.
@@ -10271,8 +10484,8 @@ const FieldDefault kFieldDefaults[] = {
     {L"separators.afterFavorites", 0, L""},
     {L"separators.afterNavigationBar", 0, L""},
     {L"separators.afterCommandBar", 1, L""},
-    {L"itemPadding.left", 0, L""},
-    {L"itemPadding.right", 0, L""},
+    {L"itemPadding.left", 2, L""},
+    {L"itemPadding.right", 2, L""},
     {L"itemPadding.top", 4, L""},
     {L"itemPadding.bottom", 4, L""},
     {L"selection.rounded", 1, L""},
@@ -22144,6 +22357,13 @@ std::mutex g_mutex;
 std::set<HWND> g_edits;
 // When each rename box was made, for the diagnostics.
 std::map<HWND, ULONGLONG> g_created;
+// The window each rename box's rounded region was given to (ApplyRegion),
+// and the size and radius it was made for.
+struct RegionState {
+    HWND target;
+    int width, height, radius;
+};
+std::map<HWND, RegionState> g_regions;
 HBRUSH g_brush;
 COLORREF g_brushColor = CLR_INVALID;
 
@@ -22284,9 +22504,58 @@ void PaintFrame(HDC hdc, RECT const& bounds) {
     DeleteDC(memDc);
 }
 
+// The rounded box DirectUI draws around the rename box (PaintFrame) was
+// covered at its corners: the edit sits in a CtrlNotifySink as big as the
+// inside of that box, both square and opaque. The sink, which also clips the
+// edit, is cut to the box's inner rounded shape (inside its 1-pixel border).
+void ApplyRegion(HWND hWnd) {
+    HWND parent = GetParent(hWnd);
+    HWND target = parent && IsWindowClass(parent, L"CtrlNotifySink") ? parent
+                                                                     : hWnd;
+    RECT rect{};
+    if (!GetWindowRect(target, &rect) || IsRectEmpty(&rect))
+        return;
+    UINT dpi = GetDpiForWindow(hWnd);
+    RegionState state{target, rect.right - rect.left, rect.bottom - rect.top,
+                      std::max(MulDiv(4, dpi ? dpi : 96, 96) - 1, 1)};
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        auto it = g_regions.find(hWnd);
+        if (it != g_regions.end() && it->second.target == state.target &&
+            it->second.width == state.width &&
+            it->second.height == state.height &&
+            it->second.radius == state.radius) {
+            return;
+        }
+        g_regions[hWnd] = state;
+    }
+    HRGN region =
+        CreateRoundRectRgn(0, 0, state.width + 1, state.height + 1,
+                           state.radius * 2, state.radius * 2);
+    if (region && !SetWindowRgn(target, region, TRUE))
+        DeleteObject(region);
+}
+
+// The region given for a rename box is taken off again (the sink may be
+// used again for something else).
+void RemoveRegion(HWND hWnd) {
+    HWND target = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        auto it = g_regions.find(hWnd);
+        if (it == g_regions.end())
+            return;
+        target = it->second.target;
+        g_regions.erase(it);
+    }
+    if (target && IsWindow(target))
+        SetWindowRgn(target, nullptr, TRUE);
+}
+
 // Paints the edit window through an opaque buffer: GDI pixels on the glass
 // panel have an alpha of zero and would be added to the backdrop.
 void Render(HWND hWnd) {
+    ApplyRegion(hWnd);
     RECT client{};
     GetClientRect(hWnd, &client);
     int width = client.right;
@@ -22405,6 +22674,7 @@ LRESULT CALLBACK EditSubclassProc(HWND hWnd,
                                   UINT_PTR uIdSubclass,
                                   DWORD_PTR dwRefData) {
     if (uMsg == WM_NCDESTROY || g_unloading) {
+        RemoveRegion(hWnd);
         Forget(hWnd);
         RemoveWindowSubclass(hWnd, EditSubclassProc, uIdSubclass);
         return DefSubclassProc(hWnd, uMsg, wParam, lParam);
@@ -22469,6 +22739,7 @@ void Uninitialize() {
                 if (HWND parent = GetParent(hWnd))
                     RemoveWindowSubclass(parent, ParentSubclassProc, 0);
                 RemoveWindowSubclass(hWnd, EditSubclassProc, 0);
+                RemoveRegion(hWnd);
                 Forget(hWnd);
                 InvalidateRect(hWnd, nullptr, TRUE);
             },
@@ -22477,6 +22748,7 @@ void Uninitialize() {
     std::lock_guard<std::mutex> lock(g_mutex);
     g_edits.clear();
     g_created.clear();
+    g_regions.clear();
     if (g_brush) {
         DeleteObject(g_brush);
         g_brush = nullptr;
@@ -23014,9 +23286,35 @@ void Wh_ModUninit() {
     UninitRendering();
 }
 
+// Set while windows refresh after a settings change in which the item
+// padding changed (see Wh_ModSettingsChanged).
+std::atomic<bool> g_rowPaddingChanged;
+
+// Rows only get their padding when they're measured, which a settings change
+// alone doesn't cause: each tab's file list is refreshed (like F5), which
+// lays its rows out again.
+void RelayoutRows(WindowState* s) {
+    for (HWND tab : GetTabs(s->hWnd)) {
+        auto browser = GetTabShellBrowser(tab);
+        winrt::com_ptr<IShellView> view;
+        if (browser && SUCCEEDED(browser->QueryActiveShellView(view.put())) &&
+            view) {
+            view->Refresh();
+        }
+    }
+}
+
 void Wh_ModSettingsChanged() {
     Wh_Log(L">");
+    int oldPadding[4] = {g_settings.itemPaddingLeft, g_settings.itemPaddingTop,
+                         g_settings.itemPaddingRight,
+                         g_settings.itemPaddingBottom};
     LoadSettings();
+    g_rowPaddingChanged =
+        oldPadding[0] != g_settings.itemPaddingLeft ||
+        oldPadding[1] != g_settings.itemPaddingTop ||
+        oldPadding[2] != g_settings.itemPaddingRight ||
+        oldPadding[3] != g_settings.itemPaddingBottom;
     LoadThemeColors();
     NinePatch::UpdateColors();
 
@@ -23030,8 +23328,12 @@ void Wh_ModSettingsChanged() {
         RunFromWindowThread(
             hWnd,
             [](PVOID param) {
-                if (WindowState* s = FindWindowState(static_cast<HWND>(param)))
+                if (WindowState* s =
+                        FindWindowState(static_cast<HWND>(param))) {
                     Refresh(s);
+                    if (g_rowPaddingChanged)
+                        RelayoutRows(s);
+                }
             },
             hWnd);
     }
