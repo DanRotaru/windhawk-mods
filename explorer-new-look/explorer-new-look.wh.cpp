@@ -1,7 +1,7 @@
 // ==WindhawkMod==
 // @id              explorer-new-look
 // @name            Explorer New Look
-// @description     A modern File Explorer layout: a Mica sidebar with favorites, drives and a shelf, and a rounded content panel with roomier rows and rounded selections
+// @description     A modern Windows 11 File Explorer layout: a Mica sidebar with a Home page, favorites, drives and a shelf, a rounded content panel, themes, a custom context menu and the git branch
 // @version         1.0.0
 // @author          DanRotaru
 // @github          https://github.com/DanRotaru
@@ -17,139 +17,152 @@
 /*
 # Explorer New Look
 
-Gives the Windows 11 File Explorer a modern two-part layout:
+Give the **Windows 11 File Explorer** a modern two-part layout: a **Mica sidebar** with your Home page, favorites, drives and a shelf, and a **rounded content panel** with the address bar, the command bar and a roomier file list.
 
-- **A Mica sidebar** replaces the navigation pane. It shows Home, your
-  Quick access **favorites** as a grid of tiles, your **drives**, a **shelf**
-  for collecting files, and a Settings button. It can be collapsed to a narrow
-  icon rail with the button left of the tabs or **Ctrl+B**. With all its
-  sections turned off (right-click it), it's only as wide as the rail, and
-  collapsing it hides it, leaving the same small gap as on the right.
-- **A rounded content panel** holds the address bar, the command bar and the
-  file list. The backdrop shows through it, a bit darker, and around it.
-- **A Home page** of your own: pin folders, apps and files to it.
-- **Roomier rows** in the Details and List views.
-- **A custom context menu** on Alt+right-click in the file list, with your
-  own commands (on by default).
-- **The git branch** of the current folder at the bottom left of the panel,
-  with the Git icon, when Git is installed (on by default). Click it for a
-  popover listing the local and remote branches: search, switch to a branch,
-  create a new one or fetch.
-- **Rounded selections**: hover, selection and the drag-selection rectangle
-  are drawn as rounded rectangles with a 1 px margin, so neighbouring selected
-  rows stay visually separate.
-- **Home-style drag image**: files and folders dragged from the file list
-  follow the pointer as a translucent rounded tile with their icon and name,
-  like items dragged on the Home page, instead of File Explorer's white box.
+![Explorer New Look](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/main.webp)
 
-Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File
-Explorer.
+Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Explorer.
+
+---
+
+## Features
+
+- **Mica sidebar** - replaces the navigation pane with Home, your Quick access **favorites** as a grid of tiles, your **drives**, a **shelf** and a Settings button. Collapse it to an icon rail with the button left of the tabs or **Ctrl+B**, or hide every section to keep only the panel.
+- **Your own Home page** - pin folders, files, apps, commands and websites, grouped by type, with custom names, icons, arguments and *Run as administrator*.
+- **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it.
+- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Shelf** - drop files on it from any window and drag them out again into another folder later.
+- **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
+- **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create or fetch branches.
+- **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons.
+- **Roomier rows & rounded selections** - extra row padding in the Details, List and Content views, and rounded hover, selection and drag-selection rectangles in the accent color.
+- **Home-style drag image** - dragged files follow the pointer as a rounded tile with their icon and name instead of File Explorer's white box.
+- **Modern drive usage bars** - thin rounded bars in the accent color in This PC, red when a drive is nearly full.
+- **Double-click empty space to go up** - opens the parent folder.
+- **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
+- **Split view (beta)** - two panes side by side in one window.
+- **Settings window** - a Windows 11 (WinUI 3) style settings window, opened from the sidebar, with import / export of your settings.
+
+---
+
+## Home page
+
+**Home** in the sidebar opens the mod's own Home page in the panel. Use **Add** or right-click empty space to add folders, files, apps, commands or websites, or drop folders and files on the page or on the Home button in the sidebar. A new install starts with a few examples (C:\\Program Files, Notepad, a Command Prompt in C:\\ and two websites), which can be removed.
+
+![Home page](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/home.gif)
+
+- Items are grouped into Folders, Apps, Files, Commands and Websites, or shown all together (choose with the dropdown next to **Add**).
+- Double-click an item to open or start it. Select items with a click, Ctrl+click or by dragging a rectangle over them, and drag items to reorder them.
+- Right-click an item for *Run as administrator*, *Remove* and *Properties*: target, arguments, start folder, a custom label, a custom icon, *Run as administrator* and how the window starts (normal, minimized, maximized or hidden).
+- A custom icon can be an image, app or `.ico` file, `favicon:https://example.com` for a website's icon (on any item), or `glyph:E734` from Segoe Fluent Icons. Favicons are downloaded from the website itself and cached in `%LOCALAPPDATA%\ExplorerNewLook\Favicons`.
+
+---
 
 ## Sidebar
 
-- **Home** opens the mod's Home page in the panel. Use **Add** or right-click
-  empty space to add folders, files, apps, commands or websites, or drop
-  folders and files on the page or on the Home button in the sidebar. It
-  starts with a few examples, which can be removed. Items are grouped into Folders, Apps, Files,
-  Commands and Websites, or shown all together (choose with the dropdown next
-  to **Add**). Double-click an item to open or start it. Select items with a
-  click, Ctrl+click or by dragging a rectangle over them, and drag items to
-  reorder them. Right-click an item for *Run as administrator*, *Remove* and
-  *Properties*: target, arguments, start folder, a custom label, a custom icon
-  (an image, app or `.ico` file, `favicon:https://example.com` for a website's icon, on any item, or
-  `glyph:E734` from Segoe Fluent Icons), *Run as administrator* and how the
-  window starts (normal, minimized, maximized or hidden). Favicons are
-  downloaded from the website itself and cached in
-  `%LOCALAPPDATA%\ExplorerNewLook\Favicons`.
-- **Favorites** are the folders pinned to Quick access. Click one to open it in
-  the current tab, middle-click to open it in a new window, and right-click for
-  its shell context menu (including *Unpin from Quick access*). Drop folders on
-  the favorites to pin them to Quick access. Drag a favorite to move it; the
-  order is kept by the mod (newly pinned folders go last).
-- **This PC** lists your drives, and your user name above them (turn on
-  *Show the user item in This PC* on the Layout page), which opens your
-  profile folder.
-- Right-click empty space in the sidebar, or Home, to show or hide Home,
-  the favorites, This PC, the shelf and the Settings button.
-- **Shelf** is a temporary holding area: drop files on it from any window, then
-  drag them out again to another folder. Double-click a shelf item to open it,
-  right-click for more options. The shelf is shared by all File Explorer
-  windows and is cleared when File Explorer restarts.
-- **Settings** opens the mod's settings window, a Windows 11 (WinUI 3) style
-  window with the settings grouped into pages: Layout, Appearance, Sidebar,
-  File list and Custom Context Menu. Its left pane also has **Import** and **Export**
-  (YAML or JSON files) and **Donate**. Saving writes the same settings as
-  Windhawk does, so it asks for administrator rights (UAC), and File Explorer
-  applies them right away. The portable version of Windhawk isn't supported
-  by the window.
+- **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop folders on the favorites to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
+- **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder.
+- **Shelf** - see below.
+- **Settings** opens the mod's settings window.
+- Right-click empty space in the sidebar, or Home, to show or hide Home, the favorites, This PC, the shelf and the Settings button. With all sections turned off, the sidebar is only as wide as the rail, and collapsing it hides it completely.
+- The current folder is highlighted, and the mouse wheel scrolls the sidebar when it doesn't fit.
 
-The current folder is highlighted in the sidebar, and the mouse wheel scrolls
-it when it doesn't fit.
+![Sidebar customization](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/sidebar-customization.gif)
+
+---
+
+## Themes
+
+Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Forest, Sunset, Midnight, Mocha and Darken. The solid File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+
+The window backdrop can be Mica, Mica Alt, Acrylic or File Explorer's own, and the backdrop darkness, panel style (dark or light), panel darkness, spacing, corner radius and color are all adjustable.
+
+![Themes](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/themes.gif)
+
+---
+
+## Shelf
+
+The shelf is a temporary holding area: drop files on it from any window, then drag them out again into another folder. Double-click a shelf item to open it, right-click for more options. The shelf is shared by all File Explorer windows and is cleared when File Explorer restarts.
+
+![Shelf](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/shelf.gif)
+
+---
 
 ## Custom context menu
 
-Hold **Alt** and right-click (or middle-click, when turned on) in the
-file list to show your own menu instead of File Explorer's. The click selects items the same way a normal right-click
-does, and the menu works on the selection (or on the current folder when
-nothing is selected).
+Hold **Alt** and right-click (or middle-click, when turned on) in the file list to show your own menu instead of File Explorer's. The click selects items the same way a normal right-click does, and the menu works on the selection (or on the current folder when nothing is selected).
 
-Hold **Ctrl+Alt** and right-click instead to show File Explorer's own context
-menu, even when a menu-replacing extension such as Nilesoft Shell is
-installed (can be turned off at the end of the **Custom Context Menu** page).
+Hold **Ctrl+Alt** and right-click to show File Explorer's own context menu, even when a menu-replacing extension such as Nilesoft Shell is installed (can be turned off at the end of the **Custom Context Menu** page).
 
-Add, remove, reorder and edit its items on the **Custom Context Menu** page
-of the mod's settings window (the **Settings** button in the sidebar): select
-an item in the list to edit it below, drag items to reorder them, use the
-buttons above the list to add, move, duplicate or delete items, and **Save**. The same list is also in Windhawk's settings for the mod
-(**Custom context menu items**). Each item has an action:
+![Custom context menu](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/custom-context-menu.gif)
 
-- **Run a program** with arguments, started in the current folder, optionally
-  as administrator.
-- **Open** a folder (in the current tab), a file or a URL.
-- **Copy path**, **Copy name**, **New folder**, **New text document**,
-  **Show hidden items**, **Show file name extensions**, **Refresh**,
-  **Properties**, and **Separator**.
+Edit the items on the **Custom Context Menu** page of the settings window: select an item in the list to edit it below, drag items to reorder them, use the buttons above the list to add, move, duplicate or delete items, or restore the defaults, and **Save**. The same list is also in Windhawk's settings for the mod (**Custom context menu items**). Each item has an action:
 
-The program, path and arguments can use these placeholders: `%folder%` (the
-current folder), `%selected%` (all selected items, each in quotes), `%first%`
-(the first selected item), `%name%` (its name), `%path%` (the first selected
-item, or the current folder when nothing is selected) and `%count%`, plus
-environment variables such as `%USERPROFILE%`.
+* **Run a program** with arguments, started in the current folder, optionally as administrator.
+* **Open** a folder (in the current tab), a file or a URL.
+* **Copy path**, **Copy name**, **New folder**, **New text document**, **Show hidden items**, **Show file name extensions**, **Refresh**, **Properties**, and **Separator**.
 
 Items can be shown always or only for a selection, no selection, only files or
 only folders, and grouped into submenus by giving them the same submenu name.
 
+### Placeholders
+
+The program, path and arguments can use:
+
+* `%folder%` - the current folder.
+* `%selected%` - all selected items, each in quotes.
+* `%first%` - the first selected item.
+* `%name%` - its name.
+* `%path%` - the first selected item, or the current folder when nothing is selected.
+* `%count%` - the number of selected items.
+* Environment variables such as `%USERPROFILE%`.
+
+---
+
+## Git branch
+
+When Git is installed and the current folder is in a Git repository (local drives only), the Git icon and the branch are shown at the bottom left of the panel. Click it for a popover listing the local and remote branches: search, switch to a branch, create a new one or fetch.
+
+![Git branches](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/git-branches.gif)
+
+---
+
 ## Split view (beta)
 
-Off by default: turn on **Show the split view button (beta)**. The button in
-the bottom right corner of the panel, after the view buttons, shows the current
-folder in two panes side by side. The right pane is a new tab opened to the
-same folder (both tabs show in the tab row). The left pane keeps File
-Explorer's address bar and command bar; the right pane has an address row of
-its own with back, forward, up, refresh and the path. Keyboard shortcuts and
-the mouse's back and forward buttons work in either pane. Drag the gap between
-the panes to resize them, or double-click it to make them the same width again.
-Click the button again to close the right pane. This feature is still being
-tested and may not work well in every case.
+Off by default: turn on **Show the split view button (beta)**. The button in the bottom right corner of the panel, after the view buttons, shows the current folder in two panes side by side. The right pane is a new tab opened to the same folder (both tabs show in the tab row), with an address row of its own (back, forward, up, refresh and the path); the left pane keeps File Explorer's address bar and command bar. Keyboard shortcuts and the mouse's back and forward buttons work in either pane. Drag the gap between the panes to resize them, or double-click it to make them the same width again. Click the button again to close the right pane. This feature is still being tested and may not work well in every case.
+
+---
+
+## Settings window
+
+**Settings** in the sidebar opens a Windows 11 (WinUI 3) style settings window with the settings grouped into pages: **Layout**, **Appearance**, **Sidebar**, **File list** and **Custom Context Menu**. Its left pane also has **Import** and **Export** (YAML or JSON files) and **Donate**.
+
+The window edits the same settings as Windhawk, so both always show the same configuration. Windhawk stores mod settings in a protected registry key, so **Save** shows an administrator (UAC) prompt, and File Explorer applies the new settings right after. The portable version of Windhawk isn't supported by the window.
+
+---
+
+## How it works
+
+- The File Explorer window's frame is extended into the client area (`DwmExtendFrameIntoClientArea`) and the system backdrop is set to Mica. With a translucent panel, the file list is drawn as a translucent layer over the backdrop; at 100% opacity only the area around the panel is glass.
+- A child window drawn with Direct2D covers the sidebar and the panel's bottom edge. The tab windows (`ShellTabWindowClass`) are shifted so that the native navigation pane and status bar end up under it.
+- The address bar and the command bar get a margin and the panel's background in File Explorer's XAML. The XAML root is found through the same `FileExplorerExtensions.dll` symbols as [Explorer Command Bar](https://windhawk.net/mods/explorer-command-bar), not XAML Diagnostics, so it coexists with Windows 11 File Explorer Styler.
+- Rounded selections replace the `ListView` list-item theme parts drawn by DirectUI, and the drag-selection rectangle is drawn instead of DirectUI's `UIMarqueeSelector`.
+- Rows get extra padding just before `ItemRowLayout` measures them (`ExplorerFrame.dll` symbols).
+
+---
 
 ## Notes
 
-- The item count and selection size are shown at the bottom of the panel,
-  replacing File Explorer's status bar, with **Details** and **Large icons**
-  view buttons in its right corner.
-- The address bar and command bar are moved into the panel using File
-  Explorer's own XAML elements. If they can't be found (for example on a
-  different File Explorer version), the sidebar starts below them instead and
-  the rest of the mod keeps working.
-- With a panel opacity below 100%, the file list is drawn as a translucent
-  layer over the backdrop. Set it to 100% for a solid panel.
-- Extra row height applies to rows laid out after the mod is enabled. Rows that
-  were already shown return to their normal height when you navigate away
-  after disabling the mod.
-- **Windows 11 File Explorer Styler**: themes or a translucent background
-  effect on the *entire window* change the same parts of the window. Turn the
-  Styler's translucent background effect off (or limit it to the File Explorer
-  frame) while using this mod.
+- If the address bar and command bar can't be found (for example on a different File Explorer version), the sidebar starts below them instead and the rest of the mod keeps working.
+- Extra row padding applies to rows laid out after the mod is enabled. Rows that were already shown return to their normal height when you navigate away after disabling the mod.
+- **Windows 11 File Explorer Styler**: themes or a translucent background effect on the *entire window* change the same parts of the window. Turn the Styler's translucent background effect off (or limit it to the File Explorer frame) while using this mod.
+
+---
+
+### Author
+
+* **Created and maintained by DanRotaru ([GitHub](https://github.com/DanRotaru)).**
 */
 // ==/WindhawkModReadme==
 
@@ -11137,7 +11150,7 @@ const Field kFields[] = {
          L"Files and folders dragged from the file list follow the pointer as "
          L"a rounded tile with their icon and name, like on the Home page, "
          L"instead of File Explorer's white box.",
-         L"çC2"),
+         L"\xE7C2"),
 
     Page(L"sidebar", L"Sidebar",
          L"The size of the Mica sidebar, what it shows and its separators.",
