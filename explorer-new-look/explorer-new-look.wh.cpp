@@ -223,9 +223,9 @@ tested and may not work well in every case.
     (191919 in dark mode, FFFFFF in light mode).
 - headerInPanel: true
   $name: Move the address bar and command bar into the panel
-- roundedTabs: true
-  $name: Rounded tabs
-  $description: Draws the tabs as rounded pills
+  $description: >-
+    Uses File Explorer's own address bar and command bar, and draws the tabs
+    as rounded pills
 - showStatusBar: true
   $name: Show the item count at the bottom of the panel
 - showGitBranch: true
@@ -997,7 +997,8 @@ void LoadSettings() {
     Wh_FreeStringSetting(panelColor);
 
     s.headerInPanel = Wh_GetIntSetting(L"headerInPanel") != 0;
-    s.roundedTabs = Wh_GetIntSetting(L"roundedTabs") != 0;
+    // One toggle for both: the rounded tabs need the header in the panel.
+    s.roundedTabs = s.headerInPanel;
     s.showStatusBar = Wh_GetIntSetting(L"showStatusBar") != 0;
     s.showGitBranch = Wh_GetIntSetting(L"showGitBranch") != 0;
     s.showViewButtons = Wh_GetIntSetting(L"showViewButtons") != 0;
@@ -3045,6 +3046,10 @@ struct WindowState {
     std::vector<SavedValue> saved;
     winrt::weak_ref<wf::IInspectable> navBar;
     winrt::weak_ref<wf::IInspectable> commandBarControl;
+    // The command bar given the address bar's background while the header
+    // stays above the panel.
+    winrt::weak_ref<wf::IInspectable> clearedCommandBar;
+    muxm::Brush commandBarBrush{nullptr};  // The address bar's background.
     winrt::weak_ref<wf::IInspectable> tabList;
     mux::Thickness tabListBase{};  // Its margin before the mod.
     double tabListShift = 0;       // The room left of the tabs, in DIPs.
@@ -3784,6 +3789,8 @@ void RestoreHeader(WindowState* s) {
     s->saved.clear();
     s->navBar = nullptr;
     s->commandBarControl = nullptr;
+    s->clearedCommandBar = nullptr;
+    s->commandBarBrush = nullptr;
     s->tabList = nullptr;
     for (auto& button : s->navButtons)
         button = nullptr;
@@ -4557,10 +4564,105 @@ void StyleCommandBar(WindowState* s,
     UpdateHeaderMargins(s);
 }
 
+// The background of the address bar row (the navigation bar's grid), or
+// null.
+muxm::Brush AddressBarBackground(mux::DependencyObject const& content) {
+    auto navBar = FindElement(
+        content, {L"FileExplorerExtensions.NavigationBarControl"}, nullptr);
+    if (!navBar)
+        return nullptr;
+    auto grid =
+        FindByName(navBar, L"NavigationBarControlGrid").try_as<muxc::Grid>();
+    return grid ? grid.Background() : nullptr;
+}
+
+// Whether the command bar still has the background the mod gave it.
+bool CommandBarHasBackground(mux::FrameworkElement const& commandBarControl,
+                             muxm::Brush const& brush) {
+    if (!muxm::VisualTreeHelper::GetParent(commandBarControl))
+        return false;
+    if (auto rootGrid = CommandBarRootGrid(commandBarControl)) {
+        if (rootGrid.Background() != brush)
+            return false;
+    }
+    for (PCWSTR name :
+         {L"FileExplorerCommandBar", L"FileExplorerSecondaryCommandBar"}) {
+        if (auto commandBar = FindByName(commandBarControl, name)
+                                  .try_as<muxc::Control>()) {
+            if (!IsPanelBackground(commandBar.Background(), false))
+                return false;
+        }
+    }
+    return true;
+}
+
+// While the header stays above the panel, the command bar gets the address
+// bar's background, so both rows look the same.
+void TryClearCommandBar(WindowState* s) {
+    try {
+        if (auto object = s->clearedCommandBar.get()) {
+            auto current = object.try_as<mux::FrameworkElement>();
+            if (current && s->commandBarBrush &&
+                CommandBarHasBackground(current, s->commandBarBrush))
+                return;
+        }
+        std::vector<wf::IInspectable> candidates;
+        {
+            DWORD threadId = GetCurrentThreadId();
+            std::lock_guard<std::mutex> lock(g_xamlSourcesMutex);
+            for (auto const& source : g_xamlSources) {
+                if (source.threadId != threadId)
+                    continue;
+                if (auto object = source.object.get())
+                    candidates.push_back(std::move(object));
+            }
+        }
+        for (auto const& candidate : candidates) {
+            auto xamlRoot = GetXamlRootOf(candidate);
+            if (!xamlRoot || GetXamlRootWindow(xamlRoot) != s->hWnd)
+                continue;
+            auto content = xamlRoot.Content();
+            if (!content)
+                continue;
+            auto commandBarControl = FindElement(
+                content,
+                {L"FileExplorerExtensions.CommandBarControl_Wave1",
+                 L"FileExplorerExtensions.CommandBarControl"},
+                nullptr);
+            if (!commandBarControl)
+                continue;
+            muxm::SolidColorBrush transparent(XamlColor(RGB(0, 0, 0), 0));
+            muxm::Brush brush = AddressBarBackground(content);
+            if (!brush)
+                brush = transparent;
+            if (muxc::Grid rootGrid = CommandBarRootGrid(commandBarControl)) {
+                SaveAndSet(s, rootGrid, muxc::Panel::BackgroundProperty(),
+                           brush);
+            }
+            for (PCWSTR name : {L"FileExplorerCommandBar",
+                                L"FileExplorerSecondaryCommandBar"}) {
+                if (auto commandBar = FindByName(commandBarControl, name)
+                                          .try_as<muxc::Control>()) {
+                    SaveAndSet(s, commandBar,
+                               muxc::Control::BackgroundProperty(),
+                               transparent);
+                }
+            }
+            s->clearedCommandBar = TryMakeWeak(commandBarControl);
+            s->commandBarBrush = brush;
+            return;
+        }
+    } catch (...) {
+    }
+}
+
 // Styles a command bar created after the header was styled.
 void TryStyleCommandBar(WindowState* s) {
-    if (!s->headerApplied)
+    if (!s->headerApplied) {
+        if (!g_settings.headerInPanel && !g_unloading)
+            TryClearCommandBar(s);
         return;
+    }
     try {
         if (auto object = s->commandBarControl.get()) {
             auto current = object.try_as<mux::FrameworkElement>();
@@ -10270,9 +10372,9 @@ const Field kFields[] = {
         L"\xE739", 0, 24),
     Bool(L"headerInPanel",
          L"Move the address bar and command bar into the panel",
-         L"Uses File Explorer's own address bar and command bar.", L"\xE71B"),
-    Bool(L"roundedTabs", L"Rounded tabs", L"Draws the tabs as rounded pills.",
-         L"\xE78B"),
+         L"Uses File Explorer's own address bar and command bar, and draws "
+         L"the tabs as rounded pills.",
+         L"\xE71B"),
     Header(L"Navigation buttons"),
     Bool(L"navButtonsInSidebar", L"Navigation buttons in the sidebar",
          L"Moves the back, forward, up and refresh buttons next to Home in "
@@ -10462,7 +10564,6 @@ const FieldDefault kFieldDefaults[] = {
     {L"panelRadius", 8, L""},
     {L"panelColor", 0, L""},
     {L"headerInPanel", 1, L""},
-    {L"roundedTabs", 1, L""},
     {L"showStatusBar", 1, L""},
     {L"showGitBranch", 1, L""},
     {L"showViewButtons", 1, L""},

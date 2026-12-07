@@ -76,8 +76,7 @@ Explorer).
 | Panel spacing | 4 | Space right of and below the panel |
 | Panel corner radius | 8 | |
 | Panel color | auto | `191919` dark / `FFFFFF` light, to match the file list |
-| Move the address bar and command bar into the panel | on | |
-| Rounded tabs | on | Tabs as rounded pills |
+| Move the address bar and command bar into the panel | on | Also draws the tabs as rounded pills. When off, the command bar gets the address bar's background |
 | Show the item count | on | |
 | Show the git branch | on | The Git icon and the branch of the current folder in the bottom left corner of the panel, when Git is installed and the folder is in a Git repository (local drives only). Click it to search, switch, create or fetch branches |
 | Show the split view button (beta) | off | A button in the bottom right corner of the panel which shows two panes side by side |
