@@ -1790,10 +1790,17 @@ bool TryDrawListItem(HTHEME theme,
     // parts are cleared to zero (fully transparent). They can't just be left
     // out: the window keeps whatever was painted there before, e.g. the light
     // track drawn while Windows was in light mode.
+    // Disabled arrows, and the hover states (the mouse over the scroll bar
+    // but not over the arrow), get the same background: their theme images
+    // are opaque tiles, which showed as boxes at the ends of the scroll bar.
     bool arrowNormal =
         partId == SBP_ARROWBTN &&
         (stateId == ABS_UPNORMAL || stateId == ABS_DOWNNORMAL ||
-         stateId == ABS_LEFTNORMAL || stateId == ABS_RIGHTNORMAL);
+         stateId == ABS_LEFTNORMAL || stateId == ABS_RIGHTNORMAL ||
+         stateId == ABS_UPDISABLED || stateId == ABS_DOWNDISABLED ||
+         stateId == ABS_LEFTDISABLED || stateId == ABS_RIGHTDISABLED ||
+         stateId == ABS_UPHOVER || stateId == ABS_DOWNHOVER ||
+         stateId == ABS_LEFTHOVER || stateId == ABS_RIGHTHOVER);
     if (g_darkMode &&
         (partId == SBP_LOWERTRACKHORZ || partId == SBP_UPPERTRACKHORZ ||
          partId == SBP_LOWERTRACKVERT || partId == SBP_UPPERTRACKVERT ||
@@ -5750,9 +5757,13 @@ bool DetectViewKey(WindowState* s, HWND tab, COLORREF* key) {
     int w = rect.right;
     int h = rect.bottom;
     int margin = Scale(s, 28);
-    POINT points[] = {{w - margin, h - 3},     {w / 2, h - 3},
-                      {margin, h - 3},         {w - margin, h * 3 / 4},
-                      {w / 2 + margin, h - 6}};
+    // A grid of points, so a selected or hovered row near the bottom (e.g. the
+    // file "Open file location" selects) can't be taken for the background.
+    POINT points[9];
+    int xs[] = {margin, w / 2 + margin, w - margin};
+    int ys[] = {h - 3, h * 3 / 4, h * 5 / 8};
+    for (int i = 0; i < 9; i++)
+        points[i] = {xs[i % 3], ys[i / 3]};
     HDC dc = GetDC(view);
     if (!dc)
         return false;
@@ -5764,11 +5775,17 @@ bool DetectViewKey(WindowState* s, HWND tab, COLORREF* key) {
     }
     ReleaseDC(view, dc);
     for (auto const& [color, count] : counts) {
-        if (count >= 3) {
-            // The pixels have the panel's tint added (see DarkenedBlit).
-            *key = SubtractColor(color, GlassTint());
-            return true;
-        }
+        if (count < 5)
+            continue;
+        // The pixels have the panel's tint added (see DarkenedBlit).
+        COLORREF candidate = SubtractColor(color, GlassTint());
+        // The list's background is a gray; the selection is the accent color.
+        int r = GetRValue(candidate), g = GetGValue(candidate),
+            b = GetBValue(candidate);
+        if (std::max({r, g, b}) - std::min({r, g, b}) > 8)
+            return false;
+        *key = candidate;
+        return true;
     }
     return false;
 }
@@ -6385,7 +6402,15 @@ void RelayoutNow(WindowState* s) {
                         ? s->intended[activeTab]
                         : GetChildRectInParent(activeTab);
     int gap = Scale(s, g_settings.panelGap);
+    bool wasTranslucent = s->translucent;
     s->translucent = g_darkMode;
+    // The file list and its scroll bars may have painted before (e.g. a
+    // window opened from another app's "Open file location"), opaque, and
+    // they keep that until something repaints them.
+    if (s->translucent != wasTranslucent) {
+        RedrawWindow(activeTab, nullptr, nullptr,
+                     RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
+    }
     s->asideW = std::min(Scale(s, SidebarDip(s)), s->clientW / 2);
     s->tabTop = intended.top;
     s->panelRight = std::max<int>(intended.right - gap, s->asideW + 1);
@@ -8871,7 +8896,6 @@ bool IsCurrent(WindowState* s, std::wstring const& parsing) {
 constexpr float kToggleIconW = 14;
 constexpr float kToggleIconH = 12;
 constexpr float kToggleIconRadius = 1.5f;
-constexpr float kToggleIconLine = 5;  // The sidebar line, from the left.
 
 // Font glyphs are hinted and look heavier than a 1 DIP border at the same
 // color, so the outline is drawn close to full strength to match them.
@@ -8879,20 +8903,17 @@ float ToggleIconAlpha() {
     return 0.9f;
 }
 
-// A window outline with a sidebar line.
+// The sidebar button's glyph: DockLeft from Segoe Fluent Icons, a window
+// outline with a full-height sidebar line.
+constexpr PCWSTR kToggleGlyph = L"";
+constexpr float kToggleGlyphSize = 16;
+
 void PaintToggle(Painter& p, D2D1_RECT_F r) {
     int hit = p.AddHit(r, kHitToggle, 0);
     p.ItemBackground(hit, r, false, 6);
-    float cx = std::round((r.left + r.right) / 2);
-    float cy = std::round((r.top + r.bottom) / 2);
-    D2D1_RECT_F frame{cx - kToggleIconW / 2, cy - kToggleIconH / 2,
-                      cx + kToggleIconW / 2, cy + kToggleIconH / 2};
     D2D1_COLOR_F color = ColorF(g_darkMode ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0),
                                 ToggleIconAlpha());
-    p.Stroke(frame, color, kToggleIconRadius);
-    p.Fill({frame.left + kToggleIconLine, frame.top + 0.5f,
-            frame.left + kToggleIconLine + 1, frame.bottom - 0.5f},
-           color, 0);
+    p.Text(kToggleGlyph, g_text.icon16.get(), r, color);
 }
 
 // Back, forward, up and refresh, right-aligned to `right`. Returns the left
@@ -18175,25 +18196,9 @@ muxc::FontIcon MakeGlyph(PCWSTR glyph, double size, muxm::Brush const& brush) {
     return icon;
 }
 
-// A window outline with a sidebar line, like the sidebar window draws it.
+// The sidebar button's glyph, like the sidebar window draws it.
 mux::UIElement MakeToggleIcon(muxm::Brush const& brush) {
-    muxc::Grid grid;
-    grid.Width(kToggleIconW);
-    grid.Height(kToggleIconH);
-    muxc::Border frame;
-    frame.BorderThickness(mux::Thickness{1, 1, 1, 1});
-    frame.CornerRadius(mux::CornerRadius{kToggleIconRadius, kToggleIconRadius,
-                                         kToggleIconRadius,
-                                         kToggleIconRadius});
-    frame.BorderBrush(brush);
-    muxc::Border line;
-    line.Width(1);
-    line.HorizontalAlignment(mux::HorizontalAlignment::Left);
-    line.Margin(mux::Thickness{kToggleIconLine, 1, 0, 1});
-    line.Background(brush);
-    grid.Children().Append(frame);
-    grid.Children().Append(line);
-    return grid;
+    return MakeGlyph(kToggleGlyph, kToggleGlyphSize, brush);
 }
 
 // A window outline split in two, for the split button.
@@ -21419,8 +21424,19 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             else if (wParam == kTimerOpenInTab)
                 OpenQueuedTabs(s);
             else if (wParam == kTimerSettle) {
-                if (GetTickCount64() > s->settleUntil || g_unloading)
+                if (GetTickCount64() > s->settleUntil || g_unloading) {
                     KillTimer(hWnd, kTimerSettle);
+                    // A new tab's file list can paint before its layout
+                    // settles, with the wrong background and scroll bars,
+                    // until it's scrolled.
+                    HWND settledTab =
+                        g_unloading ? nullptr : GetActiveTab(s->hWnd);
+                    if (settledTab && s->translucent) {
+                        RedrawWindow(settledTab, nullptr, nullptr,
+                                     RDW_INVALIDATE | RDW_ERASE | RDW_FRAME |
+                                         RDW_ALLCHILDREN);
+                    }
+                }
                 if (!g_unloading) {
                     TryStyleCommandBar(s);
                     UpdateHeaderMargins(s);
