@@ -1,51 +1,65 @@
 # Windhawk Mod Manager
 
-A small native Win32 app (single `main.cpp`, no dependencies) for managing
-installed Windhawk mods without opening the Windhawk UI.
+A small, fast, native Windows app for managing your [Windhawk](https://windhawk.net) mods: enable, disable, update, install and remove them without opening the full Windhawk UI.
+
+<img width="1236" height="785" alt="image" src="https://github.com/user-attachments/assets/e68fc388-bc55-4c6e-890c-b6e0e9d12137" />
+
+## Why?
+
+Windhawk is great, but its UI is a full code editor (it's built on VSCodium). That makes sense for writing mods. It's a lot when all you want is to quickly switch a mod off, see what has updates, or find that one mod you installed months ago.
+
+Windhawk Mod Manager does those everyday jobs in a single small window:
+
+- **Starts instantly.** One ~530 KB `.exe`, plain Win32. No runtime, no installer, nothing running in the background.
+- **Shows everything at once.** All your mods with their version, the latest version, status, user count and author, filtered and searchable.
+- **Leaves Windhawk alone.** It reads and writes the same data the Windhawk UI uses, and the Windhawk engine picks up every change on its own. Windhawk itself is not modified.
 
 ## Features
 
-- **List** of installed mods (name, id, version, latest version, status,
-  users, author, description). Colour: blue = update available, grey = disabled.
-- **Auto refresh**: the engine's registry key is watched, so mods enabled,
-  disabled, installed, updated or removed elsewhere (Windhawk UI,
-  `build\build.ps1`, ...) update in the list on their own.
-- **Toggle** enable/disable: button, double-click, or Space (works on a
-  multi-selection).
-- **Update** the selected mods, or **Update all**.
-- **Search** by plain text (every word must match name, id, description or
-  author) or by **regex** (case-insensitive, ECMAScript syntax).
-- **Filters**: view (installed / updates available / whole online catalog),
-  **author**, and **source** (local `local@...` mods / online mods).
-- **Install** mods from the online catalog, **Uninstall** (also Delete key),
-  open the mod's page on windhawk.net.
-- **Light / dark theme**: Theme = System (follows Windows' app mode, live),
-  Light or Dark; remembered in `HKCU\Software\WindhawkModManager`. Dark mode
-  covers the title bar, list, header, scrollbars, buttons, combo boxes,
-  search box and tooltips (message boxes stay light).
-- Ctrl+F focuses search, F5 refreshes, column headers sort.
+- **Grid or table view.** Cards with a checkbox to enable or disable each mod, or a sortable table with every detail in columns (drag the headers to reorder them).
+- **Enable / disable** with the checkbox, a double-click, Space, the Toggle button, or the right-click menu. Works on several mods at once.
+- **Updates.** Mods with a newer version are highlighted. Update the selected ones or use **Update all**.
+- **Install** any mod from the online catalog and **uninstall** mods (settings included).
+- **Search** by name, id, description or author, with plain words or a **regex**.
+- **Filters.** Installed / enabled / disabled / updates available / the whole online catalog. Author (type to filter the list). Local or online mods.
+- **Live refresh.** Changes made elsewhere (the Windhawk UI, your own build scripts) show up on their own.
+- **Light and dark theme**, or follow Windows.
+- **Remembers everything.** Window size and position, search, filters, sort order, column order and widths, layout and theme come back as you left them.
+- **Shortcuts.** Ctrl+F search, F5 refresh, Space toggle, Delete uninstall, Ctrl+A select all, right-click for all actions.
+- **Mod page** opens the mod on windhawk.net, and the Windhawk button opens the Windhawk app.
+
+<img width="1937" height="841" alt="image" src="https://github.com/user-attachments/assets/680945cc-7630-4b8b-b80e-02f05bd9e82e" />
+
+## Download and run
+
+1. Download `WindhawkModManager.exe` from the [Releases page](https://github.com/DanRotaru/windhawk-mods/releases).
+2. Run it. There's nothing to install.
+
+Windhawk has to be installed. The app finds it on its own: from the running Windhawk, `Program Files`, or the uninstall entry.
+
+The app asks for **administrator rights** when it starts. Windhawk keeps its mod configuration in `HKLM` and its mod files in `ProgramData`, and both need admin rights to change, just as they do for Windhawk itself.
+
+Windows may show a SmartScreen warning because the file isn't signed. Choose **More info → Run anyway**.
 
 ## How it works
 
-It uses the same data and the same steps as the Windhawk UI:
+It performs the same steps as the Windhawk UI, on the same data:
 
 | Action | What it does |
 | --- | --- |
-| list | `HKLM\SOFTWARE\Windhawk\Engine\Mods\<id>` + `<AppData>\ModsSource\<id>.wh.cpp` |
-| enable / disable | writes the mod's `Disabled` value; the engine reacts by itself |
-| check updates / search | `https://mods.windhawk.net/catalog.json` |
-| install / update | downloads the source and the precompiled DLLs (`mods.windhawk.net/mods/<id>/<ver>_<32\|64\|arm64>.dll`), checks `minWindhawkVersion`, writes `Version/Include/Exclude/Architecture`, adds defaults for new settings, then writes `LibraryFileName` (the engine reloads the mod), saves the source and removes old DLLs |
-| uninstall | deletes the registry key, DLLs and saved source |
+| List mods | Reads `HKLM\SOFTWARE\Windhawk\Engine\Mods` and the saved mod sources |
+| Enable / disable | Sets the mod's `Disabled` value; the engine loads or unloads the mod by itself |
+| Updates / catalog | `https://mods.windhawk.net/catalog.json` |
+| Install / update | Downloads the mod's source and the precompiled DLLs that Windhawk itself uses, checks the minimum Windhawk version, adds default values for new settings, then registers the new version |
+| Uninstall | Removes the mod's registry key, DLLs and saved source |
 
-Storage paths and the registry key come from `windhawk.ini` (found via a
-running `windhawk.exe`, `%ProgramFiles%\Windhawk` or the uninstall entry);
-the defaults are used otherwise. Portable Windhawk isn't supported.
+The app only connects to `mods.windhawk.net`. The only thing it stores is its own preferences, in `HKCU\Software\WindhawkModManager`.
 
-`local@...` mods (built locally) can be toggled and removed, but they have no
-online updates.
+## Limitations
 
-The app needs administrator rights (HKLM + ProgramData) and asks for them
-through its manifest.
+- **Portable Windhawk isn't supported.** Only the installed version is.
+- **Local mods** (`local@...`, the ones you compile yourself) can be enabled, disabled and removed. They have no online updates or windhawk.net page.
+- **Editing mod settings and writing mods** still happen in the Windhawk UI. This app is meant to sit next to it, not replace it.
 
 ## Build
 
@@ -53,5 +67,11 @@ through its manifest.
 build-mod-manager.bat
 ```
 
-Needs Visual Studio with the C++ tools (found with `vswhere`). Output:
-`bin\WindhawkModManager.exe` (static CRT, single file).
+- Needs Visual Studio with the C++ tools (found with `vswhere`).
+- The source is a single file, `windhawk-mod-manager.cpp`, with no dependencies beyond the Windows SDK.
+- Output: `bin\WindhawkModManager.exe` (static CRT, single file, asks for administrator rights through its manifest).
+- The exe icon is Windhawk's own, taken from `windhawk.exe` into `app.ico` and embedded via `app.rc`.
+
+## Disclaimer
+
+This is an unofficial tool and isn't affiliated with Windhawk or its author. Mods run code inside other programs, so only install mods you trust.

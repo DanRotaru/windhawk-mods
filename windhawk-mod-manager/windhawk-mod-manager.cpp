@@ -16,6 +16,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <windowsx.h>
 #include <commctrl.h>
 #include <dwmapi.h>
 #include <shellapi.h>
@@ -1185,18 +1186,31 @@ enum {
     IDC_INSTALL,
     IDC_UNINSTALL,
     IDC_PAGE,
+    IDC_WINDHAWK,
     IDC_STATUS,
+    IDC_CREDIT,
+    IDC_LAYOUT_LABEL,
+    IDC_LAYOUT,
+    IDC_GRID,
     IDM_FOCUS_SEARCH = 200,
     IDM_REFRESH,
+    IDM_SORT_BASE = 300,  // + Col
+    IDM_LAYOUT_TABLE = 320,
+    IDM_LAYOUT_GRID,
 };
 
-enum { WM_APP_STATUS = WM_APP + 1, WM_APP_CATALOG, WM_APP_JOBDONE, WM_APP_REGCHANGED };
+enum { WM_APP_STATUS = WM_APP + 1, WM_APP_CATALOG, WM_APP_JOBDONE, WM_APP_REGCHANGED, WM_APP_AUTHORSYNC };
 enum { TIMER_RELOAD = 1 };
 
-enum View { ViewInstalled, ViewUpdates, ViewCatalog };
+enum View { ViewInstalled, ViewEnabled, ViewDisabled, ViewUpdates, ViewCatalog, ViewCount };
 enum Source { SourceAll, SourceLocal, SourceOnline };
+enum LayoutMode { LayoutTable, LayoutGrid };
 enum Col { ColName, ColId, ColVersion, ColLatest, ColStatus, ColUsers, ColAuthor, ColDescription, ColCount };
-enum Btn { BtnToggle, BtnUpdate, BtnUpdateAll, BtnInstall, BtnUninstall, BtnPage, BtnCount };
+enum Btn { BtnToggle, BtnUpdate, BtnUpdateAll, BtnInstall, BtnUninstall, BtnPage, BtnWindhawk, BtnCount };
+
+static const wchar_t* const kColNames[ColCount] = {L"Name",   L"ID",    L"Version", L"Latest",
+                                                   L"Status", L"Users", L"Author",  L"Description"};
+static const wchar_t kAllAuthors[] = L"All authors";
 
 struct CatalogResult {
     std::map<wstring, CatalogEntry> catalog;
@@ -1205,10 +1219,21 @@ struct CatalogResult {
 
 static HINSTANCE g_inst;
 static HWND g_hwnd, g_search, g_regex, g_regexLabel, g_view, g_refresh, g_authorLabel, g_author, g_sourceLabel,
-    g_source, g_themeLabel, g_theme, g_list, g_status;
+    g_source, g_themeLabel, g_theme, g_layoutLabel, g_layoutCombo, g_list, g_grid, g_status;
 static HWND g_buttons[BtnCount];
-static HFONT g_font;
+static HFONT g_font, g_boldFont;
+static HICON g_windhawkIcon;
+static HWND g_tooltip;
+static int g_lineH = 16;  // text line height of g_font, in pixels
 static UINT g_dpi = 96;
+static int g_layout = LayoutTable;
+static bool g_restoringPlacement = false;
+
+// The author box is editable: the typed text filters both its drop-down
+// list and the mods (exact match if it's a known author, else "contains").
+static std::vector<wstring> g_authorNames;  // authors in the current view, sorted
+static wstring g_authorFilter;
+static bool g_authorUpdating = false;  // set while the box is changed from code
 
 static std::vector<InstalledMod> g_installed;
 static std::map<wstring, CatalogEntry> g_catalog;
@@ -1222,6 +1247,8 @@ static std::atomic<bool> g_busy{false};
 static wstring g_filterError;  // invalid regex
 
 static int Scale(int v) { return MulDiv(v, (int)g_dpi, 96); }
+
+static void GridRefresh();
 
 static void SetStatus(const wstring& s) { SetWindowTextW(g_status, (L" " + s).c_str()); }
 
@@ -1350,6 +1377,7 @@ static void UpdateButtons() {
     EnableWindow(g_buttons[BtnInstall], !busy && anyNotInstalled);
     EnableWindow(g_buttons[BtnUninstall], !busy && anyInstalled);
     EnableWindow(g_buttons[BtnPage], one && one->inCatalog);
+    EnableWindow(g_buttons[BtnWindhawk], !g_cfg.root.empty());
     EnableWindow(g_refresh, !busy);
 }
 
@@ -1368,31 +1396,107 @@ static wstring ComboText(HWND combo) {
 static bool InViewAndSource(const Mod& m) {
     int view = CurSel(g_view), source = CurSel(g_source);
     if (view == ViewInstalled && !m.installed) return false;
+    if (view == ViewEnabled && !(m.installed && !m.disabled)) return false;
+    if (view == ViewDisabled && !(m.installed && m.disabled)) return false;
     if (view == ViewUpdates && !m.HasUpdate()) return false;
     if (source == SourceLocal && !m.local) return false;
     if (source == SourceOnline && m.local) return false;
     return true;
 }
 
-// Fills the author list from the mods in the current view, keeping the
-// selected author if it's still there.
-static void FillAuthors() {
-    wstring current = CurSel(g_author) > 0 ? ComboText(g_author) : L"";
-    std::map<wstring, int, std::function<bool(const wstring&, const wstring&)>> authors(
-        [](const wstring& a, const wstring& b) { return _wcsicmp(a.c_str(), b.c_str()) < 0; });
-    for (auto& m : g_mods)
-        if (!m.author.empty() && InViewAndSource(m)) authors[Widen(m.author)]++;
+static wstring WindowTextOf(HWND h) {
+    int len = GetWindowTextLengthW(h);
+    wstring s(len + 1, L'\0');
+    GetWindowTextW(h, s.data(), len + 1);
+    s.resize(wcslen(s.c_str()));
+    return s;
+}
+
+static wstring TrimW(const wstring& s) {
+    size_t a = s.find_first_not_of(L" \t"), b = s.find_last_not_of(L" \t");
+    return a == wstring::npos ? wstring() : s.substr(a, b - a + 1);
+}
+
+static bool IsAllAuthors(const wstring& t) { return t.empty() || _wcsicmp(t.c_str(), kAllAuthors) == 0; }
+
+static bool IsKnownAuthor(const wstring& t) {
+    for (auto& a : g_authorNames)
+        if (_wcsicmp(a.c_str(), t.c_str()) == 0) return true;
+    return false;
+}
+
+static void SetAuthorFilter(const wstring& text) {
+    wstring t = TrimW(text);
+    g_authorFilter = IsAllAuthors(t) ? wstring() : t;
+}
+
+// Refills the author drop-down with the authors that contain the typed text
+// (all of them when the text is empty or a complete author name). The text
+// and the caret in the box stay as they are.
+static void FillAuthorItems() {
+    bool wasUpdating = g_authorUpdating;
+    g_authorUpdating = true;
+    wstring text = WindowTextOf(g_author);
+    DWORD selStart = 0, selEnd = 0;
+    SendMessageW(g_author, CB_GETEDITSEL, (WPARAM)&selStart, (LPARAM)&selEnd);
+    wstring f = Lower(g_authorFilter);
+    bool all = f.empty() || IsKnownAuthor(g_authorFilter);
     SendMessageW(g_author, WM_SETREDRAW, FALSE, 0);
-    SendMessageW(g_author, CB_RESETCONTENT, 0, 0);
-    SendMessageW(g_author, CB_ADDSTRING, 0, (LPARAM)L"All authors");
-    int sel = 0;
-    for (auto& [a, n] : authors) {
-        int i = (int)SendMessageW(g_author, CB_ADDSTRING, 0, (LPARAM)a.c_str());
-        if (a == current) sel = i;
-    }
-    SendMessageW(g_author, CB_SETCURSEL, sel, 0);
+    SendMessageW(g_author, CB_RESETCONTENT, 0, 0);  // also clears the text
+    SendMessageW(g_author, CB_ADDSTRING, 0, (LPARAM)kAllAuthors);
+    for (auto& a : g_authorNames)
+        if (all || Lower(a).find(f) != wstring::npos) SendMessageW(g_author, CB_ADDSTRING, 0, (LPARAM)a.c_str());
+    SetWindowTextW(g_author, text.c_str());
+    SendMessageW(g_author, CB_SETEDITSEL, 0, MAKELPARAM(selStart, selEnd));
     SendMessageW(g_author, WM_SETREDRAW, TRUE, 0);
     InvalidateRect(g_author, nullptr, TRUE);
+    g_authorUpdating = wasUpdating;
+}
+
+// Rebuilds the author list from the mods in the current view; the typed
+// filter is kept.
+static void FillAuthors() {
+    std::set<wstring, std::function<bool(const wstring&, const wstring&)>> authors(
+        [](const wstring& a, const wstring& b) { return _wcsicmp(a.c_str(), b.c_str()) < 0; });
+    for (auto& m : g_mods)
+        if (!m.author.empty() && InViewAndSource(m)) authors.insert(Widen(m.author));
+    g_authorNames.assign(authors.begin(), authors.end());
+    FillAuthorItems();
+}
+
+// The user typed in the author box: filter the drop-down, open it, and
+// filter the mods.
+static void OnAuthorTyped() {
+    SetAuthorFilter(WindowTextOf(g_author));
+    wstring text = WindowTextOf(g_author);
+    DWORD selStart = 0, selEnd = 0;
+    SendMessageW(g_author, CB_GETEDITSEL, (WPARAM)&selStart, (LPARAM)&selEnd);
+    FillAuthorItems();
+
+    g_authorUpdating = true;
+    COMBOBOXINFO cbi{sizeof(cbi)};
+    GetComboBoxInfo(g_author, &cbi);
+    int count = (int)SendMessageW(g_author, CB_GETCOUNT, 0, 0);
+    if (!SendMessageW(g_author, CB_GETDROPPEDSTATE, 0, 0)) {
+        SendMessageW(g_author, CB_SHOWDROPDOWN, TRUE, 0);
+        // Dropping down selects the closest item and puts it in the box.
+        SetWindowTextW(g_author, text.c_str());
+        SendMessageW(g_author, CB_SETEDITSEL, 0, MAKELPARAM(selStart, selEnd));
+    } else if (cbi.hwndList) {
+        // Already open: fit its height to the new number of items (only
+        // when it opens downwards, so its top edge stays put).
+        RECT lr, cr;
+        GetWindowRect(cbi.hwndList, &lr);
+        GetWindowRect(g_author, &cr);
+        if (lr.top >= cr.bottom - 2) {
+            int itemH = (int)SendMessageW(g_author, CB_GETITEMHEIGHT, 0, 0);
+            int h = itemH * std::clamp(count, 1, 30) + 2 * GetSystemMetricsForDpi(SM_CYBORDER, g_dpi) + 2;
+            SetWindowPos(cbi.hwndList, nullptr, 0, 0, lr.right - lr.left, h,
+                         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+    }
+    g_authorUpdating = false;
+    SetCursor(LoadCursorW(nullptr, IDC_ARROW));  // the drop-down hides it otherwise
 }
 
 static void RebuildRows() {
@@ -1428,13 +1532,17 @@ static void RebuildRows() {
             }
         }
     }
-    wstring author = CurSel(g_author) > 0 ? ComboText(g_author) : L"";
+    wstring author = Lower(g_authorFilter);
+    bool authorExact = IsKnownAuthor(g_authorFilter);
 
     g_rows.clear();
     for (int i = 0; i < (int)g_mods.size(); i++) {
         const Mod& m = g_mods[i];
         if (!InViewAndSource(m)) continue;
-        if (!author.empty() && _wcsicmp(Widen(m.author).c_str(), author.c_str()) != 0) continue;
+        if (!author.empty()) {
+            wstring a = Lower(Widen(m.author));
+            if (authorExact ? a != author : a.find(author) == wstring::npos) continue;
+        }
         if (!g_filterError.empty()) continue;  // bad regex: show nothing rather than everything
         wstring hay = Widen(m.name) + L"\n" + m.id + L"\n" + Widen(m.description) + L"\n" + Widen(m.author);
         if (haveRegex) {
@@ -1499,8 +1607,21 @@ static void RebuildRows() {
         if (c == g_sortCol) hi.fmt |= g_sortAsc ? HDF_SORTUP : HDF_SORTDOWN;
         SendMessageW(header, HDM_SETITEMW, c, (LPARAM)&hi);
     }
+    GridRefresh();
     UpdateButtons();
     ShowSummary();
+}
+
+// Header click / "Sort by" menu: the same column again flips the order.
+static void SortBy(int col) {
+    if (col < 0 || col >= ColCount) return;
+    if (col == g_sortCol) {
+        g_sortAsc = !g_sortAsc;
+    } else {
+        g_sortCol = col;
+        g_sortAsc = !(col == ColUsers || col == ColLatest);
+    }
+    RebuildRows();
 }
 
 static void ReloadAll() {
@@ -1608,6 +1729,19 @@ static void ToggleSelected() {
         SetStatus((disable ? L"Disabled " : L"Enabled ") + std::to_wstring(changed) + L" mod(s) | " + SummaryText());
 }
 
+// The grid's checkbox: enable/disable one mod.
+static void ToggleMod(const wstring& id) {
+    const Mod* m = FindMod(id);
+    if (!m || !m->installed) return;
+    bool disable = !m->disabled;
+    bool ok = SetModDisabled(id, disable);
+    wstring name = Widen(m->name);
+    ReloadAll();
+    if (!g_busy)
+        SetStatus((ok ? (disable ? L"Disabled " : L"Enabled ") + name : L"Couldn't change " + name) + L" | " +
+                  SummaryText());
+}
+
 static void DoUpdateSelected() {
     std::vector<wstring> ids;
     for (auto& id : SelectedIds())
@@ -1658,11 +1792,20 @@ static void DoUninstallSelected() {
         StartJob(Job::Uninstall, ids);
 }
 
+// "Mod page": the selected mod's page on windhawk.net.
 static void OpenModPage() {
     auto sel = SelectedIds();
     if (sel.size() != 1) return;
     wstring url = L"https://windhawk.net/mods/" + sel[0];
     ShellExecuteW(g_hwnd, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+}
+
+// The Windhawk button: starts the Windhawk app (an instance that's already
+// running shows its window).
+static void OpenWindhawk() {
+    if (g_cfg.root.empty()) return;
+    ShellExecuteW(g_hwnd, L"open", (g_cfg.root + L"\\windhawk.exe").c_str(), nullptr, g_cfg.root.c_str(),
+                  SW_SHOWNORMAL);
 }
 
 // ---------------------------------------------------------------------------
@@ -1688,22 +1831,69 @@ static HBRUSH g_bgBrush, g_fieldBrush;
 
 static const wchar_t kAppKey[] = L"Software\\WindhawkModManager";
 
-static int LoadThemeMode() {
+static DWORD LoadSetting(const wchar_t* name, DWORD def) {
     HKEY key;
-    DWORD v = ThemeSystem;
+    DWORD v = def;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, kAppKey, 0, KEY_READ, &key) == ERROR_SUCCESS) {
-        v = RegReadDword(key, L"Theme", ThemeSystem);
+        v = RegReadDword(key, name, def);
         RegCloseKey(key);
     }
+    return v;
+}
+
+static void SaveSetting(const wchar_t* name, DWORD v) {
+    HKEY key;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kAppKey, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr) == ERROR_SUCCESS) {
+        RegWriteDword(key, name, v);
+        RegCloseKey(key);
+    }
+}
+
+static int LoadThemeMode() {
+    DWORD v = LoadSetting(L"Theme", ThemeSystem);
     return v <= ThemeDark ? (int)v : ThemeSystem;
 }
 
-static void SaveThemeMode(int mode) {
+static void SaveThemeMode(int mode) { SaveSetting(L"Theme", (DWORD)mode); }
+
+static wstring LoadSettingStr(const wchar_t* name) {
     HKEY key;
-    if (RegCreateKeyExW(HKEY_CURRENT_USER, kAppKey, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr) == ERROR_SUCCESS) {
-        RegWriteDword(key, L"Theme", (DWORD)mode);
+    wstring v;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kAppKey, 0, KEY_READ, &key) == ERROR_SUCCESS) {
+        v = RegReadStr(key, name);
         RegCloseKey(key);
     }
+    return v;
+}
+
+static void SaveSettingStr(const wchar_t* name, const wstring& v) {
+    HKEY key;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kAppKey, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr) == ERROR_SUCCESS) {
+        RegWriteStr(key, name, v);
+        RegCloseKey(key);
+    }
+}
+
+// Window size and position, restored on the next start.
+static void SavePlacement(HWND hwnd) {
+    WINDOWPLACEMENT wp{sizeof(wp)};
+    if (!GetWindowPlacement(hwnd, &wp)) return;
+    HKEY key;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kAppKey, 0, nullptr, 0, KEY_WRITE, nullptr, &key, nullptr) == ERROR_SUCCESS) {
+        RegSetValueExW(key, L"Placement", 0, REG_BINARY, (const BYTE*)&wp, sizeof(wp));
+        RegCloseKey(key);
+    }
+}
+
+static bool LoadPlacement(WINDOWPLACEMENT& wp) {
+    HKEY key;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kAppKey, 0, KEY_READ, &key) != ERROR_SUCCESS) return false;
+    DWORD type = 0, size = sizeof(wp);
+    bool ok = RegQueryValueExW(key, L"Placement", nullptr, &type, (BYTE*)&wp, &size) == ERROR_SUCCESS &&
+              type == REG_BINARY && size == sizeof(wp) && wp.length == sizeof(wp);
+    RegCloseKey(key);
+    return ok && wp.rcNormalPosition.right > wp.rcNormalPosition.left &&
+           wp.rcNormalPosition.bottom > wp.rcNormalPosition.top;
 }
 
 static bool SystemUsesDarkApps() {
@@ -1762,7 +1952,9 @@ static void ApplyTheme() {
     if (pAllowDarkModeForWindow) pAllowDarkModeForWindow(g_hwnd, g_dark);
 
     ThemeControl(g_search, L"DarkMode_CFD", nullptr);
-    for (HWND c : {g_view, g_author, g_source, g_theme}) ThemeControl(c, L"DarkMode_CFD", nullptr);
+    for (HWND c : {g_view, g_author, g_source, g_theme, g_layoutCombo}) ThemeControl(c, L"DarkMode_CFD", nullptr);
+    ThemeControl(g_grid, L"DarkMode_Explorer", L"Explorer");  // its scroll bar
+    ThemeControl(g_tooltip, L"DarkMode_Explorer", nullptr);
     for (HWND b : g_buttons) ThemeControl(b, L"DarkMode_Explorer", nullptr);
     ThemeControl(g_refresh, L"DarkMode_Explorer", nullptr);
     ThemeControl(g_regex, L"DarkMode_Explorer", nullptr);
@@ -1796,8 +1988,618 @@ static LRESULT CALLBACK ListSubclassProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM 
 }
 
 // ---------------------------------------------------------------------------
+// Grid view
+//
+// Cards instead of table rows. The (hidden) list view stays the owner of
+// the selection and focus: the grid reads and sets item states on it, so
+// every action, the buttons and switching layouts work the same way.
+// ---------------------------------------------------------------------------
+
+static int g_gridScroll = 0;  // pixels
+static int g_gridHover = -1;
+static int g_gridAnchor = -1;  // shift-selection start
+static bool g_gridTrackingMouse = false;
+
+struct GridGeometry {
+    int cols, cardW, cardH, gap, pad;
+};
+
+static GridGeometry GridGeom() {
+    RECT rc;
+    GetClientRect(g_grid, &rc);
+    GridGeometry g;
+    g.gap = Scale(8);
+    g.pad = Scale(8);
+    g.cardH = 2 * Scale(10) + g_lineH + Scale(3) + g_lineH + Scale(6) + 2 * g_lineH;
+    int avail = std::max(0, (int)rc.right - 2 * g.pad);
+    g.cols = std::max(1, (avail + g.gap) / (Scale(250) + g.gap));
+    g.cardW = std::max(Scale(100), (avail - (g.cols - 1) * g.gap) / g.cols);
+    return g;
+}
+
+static int GridContentHeight(const GridGeometry& g) {
+    int rows = ((int)g_rows.size() + g.cols - 1) / g.cols;
+    return rows ? 2 * g.pad + rows * g.cardH + (rows - 1) * g.gap : 0;
+}
+
+static RECT GridCardRect(const GridGeometry& g, int i) {
+    int x = g.pad + (i % g.cols) * (g.cardW + g.gap);
+    int y = g.pad + (i / g.cols) * (g.cardH + g.gap) - g_gridScroll;
+    return {x, y, x + g.cardW, y + g.cardH};
+}
+
+static int GridHitTest(int x, int y) {
+    GridGeometry g = GridGeom();
+    int xx = x - g.pad, yy = y + g_gridScroll - g.pad;
+    if (xx < 0 || yy < 0) return -1;
+    if (xx % (g.cardW + g.gap) >= g.cardW || yy % (g.cardH + g.gap) >= g.cardH) return -1;
+    int col = xx / (g.cardW + g.gap);
+    if (col >= g.cols) return -1;
+    int i = yy / (g.cardH + g.gap) * g.cols + col;
+    return i < (int)g_rows.size() ? i : -1;
+}
+
+static void GridSetScroll(int pos) {
+    GridGeometry g = GridGeom();
+    RECT rc;
+    GetClientRect(g_grid, &rc);
+    int maxPos = std::max(0, GridContentHeight(g) - (int)rc.bottom);
+    pos = std::clamp(pos, 0, maxPos);
+    SCROLLINFO si{sizeof(si)};
+    si.fMask = SIF_RANGE | SIF_PAGE | SIF_POS;
+    si.nMin = 0;
+    si.nMax = std::max(0, GridContentHeight(g) - 1);
+    si.nPage = (UINT)std::max(0L, rc.bottom);
+    si.nPos = pos;
+    SetScrollInfo(g_grid, SB_VERT, &si, TRUE);
+    if (pos != g_gridScroll) {
+        g_gridScroll = pos;
+        InvalidateRect(g_grid, nullptr, FALSE);
+    }
+}
+
+// The rows changed (filter, sort, data) or the grid was resized.
+static void GridRefresh() {
+    if (!g_grid) return;
+    g_gridAnchor = -1;
+    g_gridHover = -1;
+    GridSetScroll(g_gridScroll);
+    InvalidateRect(g_grid, nullptr, FALSE);
+}
+
+static void GridEnsureVisible(int i) {
+    if (i < 0) return;
+    GridGeometry g = GridGeom();
+    RECT rc, r = GridCardRect(g, i);
+    GetClientRect(g_grid, &rc);
+    if (r.top < 0)
+        GridSetScroll(g_gridScroll + r.top - g.pad);
+    else if (r.bottom > rc.bottom)
+        GridSetScroll(g_gridScroll + r.bottom - rc.bottom + g.pad);
+}
+
+static bool RowSelected(int i) { return (SendMessageW(g_list, LVM_GETITEMSTATE, i, LVIS_SELECTED) & LVIS_SELECTED) != 0; }
+
+static void SetRowState(int i, UINT state, UINT mask) {
+    LVITEMW it{};
+    it.stateMask = mask;
+    it.state = state;
+    SendMessageW(g_list, LVM_SETITEMSTATE, i, (LPARAM)&it);
+}
+
+static int FocusedRow() { return (int)SendMessageW(g_list, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_FOCUSED); }
+
+// Click / keyboard selection, like a list view: plain = only this one,
+// Ctrl = toggle it (keyboard: just move the focus), Shift = range from
+// the anchor.
+static void GridSelect(int i, bool ctrl, bool shift, bool fromKeyboard) {
+    if (i < 0 || i >= (int)g_rows.size()) return;
+    if (shift) {
+        int anchor = g_gridAnchor >= 0 ? g_gridAnchor : std::max(0, FocusedRow());
+        if (!ctrl) SetRowState(-1, 0, LVIS_SELECTED);
+        for (int k = std::min(anchor, i); k <= std::max(anchor, i); k++) SetRowState(k, LVIS_SELECTED, LVIS_SELECTED);
+        g_gridAnchor = anchor;
+    } else if (ctrl) {
+        if (!fromKeyboard) SetRowState(i, RowSelected(i) ? 0 : LVIS_SELECTED, LVIS_SELECTED);
+        g_gridAnchor = i;
+    } else {
+        SetRowState(-1, 0, LVIS_SELECTED);
+        SetRowState(i, LVIS_SELECTED, LVIS_SELECTED);
+        g_gridAnchor = i;
+    }
+    SetRowState(i, LVIS_FOCUSED, LVIS_FOCUSED);
+    GridEnsureVisible(i);
+    InvalidateRect(g_grid, nullptr, FALSE);
+}
+
+static COLORREF Mix(COLORREF a, COLORREF b, int t) {  // t/255 of b
+    return RGB((GetRValue(a) * (255 - t) + GetRValue(b) * t) / 255, (GetGValue(a) * (255 - t) + GetGValue(b) * t) / 255,
+               (GetBValue(a) * (255 - t) + GetBValue(b) * t) / 255);
+}
+
+static wstring GroupDigits(long long v) {
+    wstring s = std::to_wstring(v), r;
+    for (size_t i = 0; i < s.size(); i++) {
+        if (i && (s.size() - i) % 3 == 0) r += L',';
+        r += s[i];
+    }
+    return r;
+}
+
+// The enable/disable checkbox of an installed mod's card, left of the name.
+static RECT GridCheckRect(const RECT& card) {
+    int size = Scale(16);
+    int x = card.left + Scale(12), y = card.top + Scale(10) + (g_lineH + Scale(2) - size) / 2;
+    return {x, y, x + size, y + size};
+}
+
+static bool GridHitCheck(int i, int x, int y) {
+    if (i < 0 || !g_mods[g_rows[i]].installed) return false;
+    RECT c = GridCheckRect(GridCardRect(GridGeom(), i));
+    InflateRect(&c, Scale(4), Scale(4));  // a little easier to hit
+    POINT pt{x, y};
+    return PtInRect(&c, pt) != FALSE;
+}
+
+static bool g_gridHoverCheck = false;
+
+static void GridDrawCheck(HDC dc, const RECT& c, bool checked, bool hot, COLORREF fill) {
+    int radius = Scale(4);
+    COLORREF border = checked ? g_pal.accent : Mix(fill, g_pal.text, hot ? 200 : 140);
+    COLORREF inner = checked ? (hot ? Mix(g_pal.accent, g_pal.text, 40) : g_pal.accent)
+                             : (hot ? Mix(fill, g_pal.text, 20) : fill);
+    HPEN pen = CreatePen(PS_SOLID, 1, border);
+    HGDIOBJ oldPen = SelectObject(dc, pen);
+    HGDIOBJ oldBrush = SelectObject(dc, GetStockObject(DC_BRUSH));
+    SetDCBrushColor(dc, inner);
+    RoundRect(dc, c.left, c.top, c.right, c.bottom, radius, radius);
+    SelectObject(dc, oldPen);
+    DeleteObject(pen);
+    if (checked) {
+        // Check mark, in the colour that contrasts with the accent.
+        COLORREF mark = g_dark ? RGB(0, 0, 0) : RGB(255, 255, 255);
+        HPEN markPen = CreatePen(PS_SOLID, std::max(2, Scale(2)), mark);
+        oldPen = SelectObject(dc, markPen);
+        int w = c.right - c.left, h = c.bottom - c.top;
+        POINT pts[3] = {{c.left + w * 22 / 100, c.top + h * 52 / 100},
+                        {c.left + w * 42 / 100, c.top + h * 72 / 100},
+                        {c.left + w * 78 / 100, c.top + h * 30 / 100}};
+        Polyline(dc, pts, 3);
+        SelectObject(dc, oldPen);
+        DeleteObject(markPen);
+    }
+    SelectObject(dc, oldBrush);
+}
+
+static void GridDrawCard(HDC dc, const RECT& r, int i) {
+    const Mod& m = g_mods[g_rows[i]];
+    UINT state = (UINT)SendMessageW(g_list, LVM_GETITEMSTATE, i, LVIS_SELECTED | LVIS_FOCUSED);
+    bool sel = state & LVIS_SELECTED;
+    bool focus = (state & LVIS_FOCUSED) && GetFocus() == g_grid;
+    bool hover = i == g_gridHover;
+
+    COLORREF fill = g_pal.field;
+    if (sel)
+        fill = Mix(g_pal.field, g_pal.accent, g_dark ? 60 : 40);
+    else if (hover)
+        fill = Mix(g_pal.field, g_pal.text, g_dark ? 14 : 10);
+    COLORREF border = sel || focus ? g_pal.accent : Mix(g_pal.field, g_pal.text, g_dark ? 40 : 50);
+
+    HPEN pen = CreatePen(PS_SOLID, focus ? Scale(2) : 1, border);
+    HGDIOBJ oldPen = SelectObject(dc, pen);
+    HGDIOBJ oldBrush = SelectObject(dc, GetStockObject(DC_BRUSH));
+    SetDCBrushColor(dc, fill);
+    RoundRect(dc, r.left, r.top, r.right, r.bottom, Scale(10), Scale(10));
+    SelectObject(dc, oldBrush);
+    SelectObject(dc, oldPen);
+    DeleteObject(pen);
+
+    SetBkMode(dc, TRANSPARENT);
+    int padX = Scale(12), padY = Scale(10);
+    RECT in = {r.left + padX, r.top + padY, r.right - padX, r.bottom - padY};
+
+    // Status badge, top right.
+    COLORREF green = g_dark ? RGB(108, 203, 95) : RGB(16, 124, 16);
+    wstring status = CellText(m, ColStatus);
+    COLORREF statusColor = !m.installed ? g_pal.dimText : m.disabled ? g_pal.dimText : green;
+    if (m.HasUpdate()) {
+        status = L"Update";
+        statusColor = g_pal.accent;
+    }
+    HGDIOBJ oldFont = SelectObject(dc, g_font);
+    SIZE ts{};
+    GetTextExtentPoint32W(dc, status.c_str(), (int)status.size(), &ts);
+    RECT badge = {in.right - ts.cx - Scale(16), in.top, in.right, in.top + g_lineH + Scale(2)};
+    SelectObject(dc, GetStockObject(NULL_PEN));
+    SelectObject(dc, GetStockObject(DC_BRUSH));
+    SetDCBrushColor(dc, Mix(fill, statusColor, g_dark ? 50 : 35));
+    RoundRect(dc, badge.left, badge.top, badge.right, badge.bottom, g_lineH, g_lineH);
+    SelectObject(dc, oldPen);
+    SelectObject(dc, oldBrush);
+    SetTextColor(dc, statusColor);
+    DrawTextW(dc, status.c_str(), -1, &badge, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+
+    // Name.
+    bool dim = m.installed && m.disabled;
+    SelectObject(dc, g_boldFont);
+    SetTextColor(dc, m.HasUpdate() ? g_pal.accent : dim ? g_pal.dimText : g_pal.text);
+    RECT name = {in.left, in.top, badge.left - Scale(8), in.top + g_lineH + Scale(2)};
+    if (m.installed) {
+        RECT check = GridCheckRect(r);
+        GridDrawCheck(dc, check, !m.disabled, hover && g_gridHoverCheck, fill);
+        name.left = check.right + Scale(8);
+    }
+    wstring nameText = Widen(m.name);
+    DrawTextW(dc, nameText.c_str(), -1, &name, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+
+    // Version / author / users.
+    SelectObject(dc, g_font);
+    wstring meta;
+    if (m.installed) {
+        meta = L"v" + Widen(m.installedVersion);
+        if (m.HasUpdate()) meta += L" \u2192 " + Widen(m.latestVersion);
+        if (m.local) meta += L" (local)";
+    } else if (!m.latestVersion.empty()) {
+        meta = L"v" + Widen(m.latestVersion);
+    }
+    if (!m.author.empty()) meta += (meta.empty() ? L"by " : L"  \u00B7  by ") + Widen(m.author);
+    if (m.inCatalog && m.users > 0)
+        meta += L"  \u00B7  " + GroupDigits((long long)m.users) + (m.users == 1 ? L" user" : L" users");
+    SetTextColor(dc, g_pal.dimText);
+    RECT metaRc = {in.left, name.bottom + Scale(3), in.right, name.bottom + Scale(3) + g_lineH};
+    DrawTextW(dc, meta.c_str(), -1, &metaRc, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+
+    // Description, two lines.
+    wstring desc = Widen(m.description);
+    if (desc.empty()) desc = m.id;
+    SetTextColor(dc, dim ? g_pal.dimText : Mix(g_pal.text, fill, 50));
+    RECT descRc = {in.left, metaRc.bottom + Scale(6), in.right, metaRc.bottom + Scale(6) + 2 * g_lineH};
+    DrawTextW(dc, desc.c_str(), -1, &descRc, DT_LEFT | DT_WORDBREAK | DT_EDITCONTROL | DT_END_ELLIPSIS | DT_NOPREFIX);
+    SelectObject(dc, oldFont);
+}
+
+static void GridPaint(HDC dc, const RECT& rc) {
+    SetDCBrushColor(dc, g_pal.bg);
+    FillRect(dc, &rc, (HBRUSH)GetStockObject(DC_BRUSH));
+    if (g_rows.empty()) {
+        HGDIOBJ old = SelectObject(dc, g_font);
+        SetBkMode(dc, TRANSPARENT);
+        SetTextColor(dc, g_pal.dimText);
+        RECT r = rc;
+        DrawTextW(dc, L"No mods to show.", -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        SelectObject(dc, old);
+        return;
+    }
+    GridGeometry g = GridGeom();
+    int firstRow = std::max(0, (g_gridScroll - g.pad) / (g.cardH + g.gap));
+    for (int i = firstRow * g.cols; i < (int)g_rows.size(); i++) {
+        RECT r = GridCardRect(g, i);
+        if (r.top >= rc.bottom) break;
+        if (r.bottom > 0) GridDrawCard(dc, r, i);
+    }
+}
+
+static LRESULT CALLBACK GridProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    switch (msg) {
+        case WM_ERASEBKGND:
+            return 1;
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC dc = BeginPaint(hwnd, &ps);
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            HDC mem = CreateCompatibleDC(dc);
+            HBITMAP bmp = CreateCompatibleBitmap(dc, std::max(1L, rc.right), std::max(1L, rc.bottom));
+            HGDIOBJ old = SelectObject(mem, bmp);
+            GridPaint(mem, rc);
+            BitBlt(dc, 0, 0, rc.right, rc.bottom, mem, 0, 0, SRCCOPY);
+            SelectObject(mem, old);
+            DeleteObject(bmp);
+            DeleteDC(mem);
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
+        case WM_SIZE:
+            GridSetScroll(g_gridScroll);
+            InvalidateRect(hwnd, nullptr, FALSE);
+            return 0;
+        case WM_VSCROLL: {
+            SCROLLINFO si{sizeof(si)};
+            si.fMask = SIF_ALL;
+            GetScrollInfo(hwnd, SB_VERT, &si);
+            GridGeometry g = GridGeom();
+            int pos = g_gridScroll, step = g.cardH + g.gap;
+            switch (LOWORD(wp)) {
+                case SB_LINEUP: pos -= step / 2; break;
+                case SB_LINEDOWN: pos += step / 2; break;
+                case SB_PAGEUP: pos -= (int)si.nPage; break;
+                case SB_PAGEDOWN: pos += (int)si.nPage; break;
+                case SB_THUMBTRACK:
+                case SB_THUMBPOSITION: pos = si.nTrackPos; break;
+                case SB_TOP: pos = 0; break;
+                case SB_BOTTOM: pos = INT_MAX / 2; break;
+            }
+            GridSetScroll(pos);
+            return 0;
+        }
+        case WM_MOUSEWHEEL: {
+            GridGeometry g = GridGeom();
+            GridSetScroll(g_gridScroll - GET_WHEEL_DELTA_WPARAM(wp) * (g.cardH + g.gap) / WHEEL_DELTA);
+            return 0;
+        }
+        case WM_MOUSEMOVE: {
+            if (!g_gridTrackingMouse) {
+                TRACKMOUSEEVENT tme{sizeof(tme), TME_LEAVE, hwnd, 0};
+                g_gridTrackingMouse = TrackMouseEvent(&tme);
+            }
+            int hit = GridHitTest(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
+            bool onCheck = GridHitCheck(hit, GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
+            if (hit != g_gridHover || onCheck != g_gridHoverCheck) {
+                g_gridHover = hit;
+                g_gridHoverCheck = onCheck;
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            return 0;
+        }
+        case WM_MOUSELEAVE:
+            g_gridTrackingMouse = false;
+            if (g_gridHover != -1) {
+                g_gridHover = -1;
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            return 0;
+        case WM_LBUTTONDOWN:
+        case WM_RBUTTONDOWN: {
+            SetFocus(hwnd);
+            int hit = GridHitTest(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
+            bool ctrl = wp & MK_CONTROL, shift = wp & MK_SHIFT;
+            if (msg == WM_LBUTTONDOWN && GridHitCheck(hit, GET_X_LPARAM(lp), GET_Y_LPARAM(lp))) {
+                // The checkbox toggles just this mod; the selection stays.
+                ToggleMod(g_mods[g_rows[hit]].id);
+                return 0;
+            }
+            if (msg == WM_RBUTTONDOWN) {
+                // Right-click on an unselected card selects just that one.
+                if (hit >= 0 && !RowSelected(hit)) GridSelect(hit, false, false, false);
+            } else if (hit >= 0) {
+                GridSelect(hit, ctrl, shift, false);
+            } else if (!ctrl && !shift) {
+                SetRowState(-1, 0, LVIS_SELECTED);
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            return 0;
+        }
+        case WM_LBUTTONDBLCLK: {
+            int hit = GridHitTest(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
+            if (GridHitCheck(hit, GET_X_LPARAM(lp), GET_Y_LPARAM(lp)))
+                ToggleMod(g_mods[g_rows[hit]].id);  // a fast second click on the checkbox
+            else if (hit >= 0)
+                ToggleSelected();
+            return 0;
+        }
+        case WM_SETFOCUS:
+        case WM_KILLFOCUS:
+            InvalidateRect(hwnd, nullptr, FALSE);
+            return 0;
+        case WM_GETDLGCODE:
+            return DLGC_WANTARROWS;
+        case WM_KEYDOWN: {
+            int n = (int)g_rows.size();
+            bool ctrl = GetKeyState(VK_CONTROL) & 0x8000, shift = GetKeyState(VK_SHIFT) & 0x8000;
+            if (wp == VK_SPACE) {
+                ToggleSelected();
+                return 0;
+            }
+            if (wp == VK_DELETE) {
+                if (!g_busy) DoUninstallSelected();
+                return 0;
+            }
+            if (wp == 'A' && ctrl) {
+                SetRowState(-1, LVIS_SELECTED, LVIS_SELECTED);
+                InvalidateRect(hwnd, nullptr, FALSE);
+                return 0;
+            }
+            if (n == 0) break;
+            GridGeometry g = GridGeom();
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            int perPage = std::max(1, (int)rc.bottom / (g.cardH + g.gap)) * g.cols;
+            int cur = FocusedRow(), next = -1;
+            switch (wp) {
+                case VK_LEFT: next = cur < 0 ? 0 : std::max(0, cur - 1); break;
+                case VK_RIGHT: next = cur < 0 ? 0 : std::min(n - 1, cur + 1); break;
+                case VK_UP: next = cur < 0 ? 0 : cur >= g.cols ? cur - g.cols : cur; break;
+                case VK_DOWN: next = cur < 0 ? 0 : cur + g.cols < n ? cur + g.cols : cur; break;
+                case VK_PRIOR: next = cur < 0 ? 0 : std::max(cur % g.cols, cur - perPage); break;
+                case VK_NEXT: next = cur < 0 ? 0 : std::min(n - 1, cur + perPage); break;
+                case VK_HOME: next = 0; break;
+                case VK_END: next = n - 1; break;
+            }
+            if (next >= 0) {
+                GridSelect(next, ctrl, shift, true);
+                return 0;
+            }
+            break;
+        }
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
+
+static void SetLayoutMode(int mode) {
+    mode = mode == LayoutGrid ? LayoutGrid : LayoutTable;
+    bool hadFocus = GetFocus() == g_list || GetFocus() == g_grid;
+    g_layout = mode;
+    SaveSetting(L"Layout", (DWORD)mode);
+    SendMessageW(g_layoutCombo, CB_SETCURSEL, mode, 0);
+    HWND show = mode == LayoutGrid ? g_grid : g_list, hide = mode == LayoutGrid ? g_list : g_grid;
+    ShowWindow(show, SW_SHOW);
+    ShowWindow(hide, SW_HIDE);
+    int focused = FocusedRow();
+    if (mode == LayoutGrid) {
+        GridRefresh();
+        GridEnsureVisible(focused);
+    } else if (focused >= 0) {
+        SendMessageW(g_list, LVM_ENSUREVISIBLE, focused, FALSE);
+    }
+    if (hadFocus) SetFocus(show);
+}
+
+// Context menu of the table and the grid: the action buttons, sorting and
+// the layout. pt is in screen coordinates, or -1,-1 from the keyboard.
+static void ShowModMenu(HWND from, POINT pt) {
+    if (pt.x == -1 && pt.y == -1) {
+        RECT r{};
+        int focused = FocusedRow();
+        if (from == g_grid && focused >= 0) {
+            r = GridCardRect(GridGeom(), focused);
+        } else if (from == g_list && focused >= 0) {
+            r.left = LVIR_BOUNDS;
+            SendMessageW(g_list, LVM_GETITEMRECT, focused, (LPARAM)&r);
+        }
+        pt = {r.left + Scale(16), r.top + Scale(16)};
+        ClientToScreen(from, &pt);
+    }
+    HMENU menu = CreatePopupMenu(), sort = CreatePopupMenu();
+    for (int i = 0; i < BtnCount; i++) {
+        if (i == BtnInstall || i == BtnPage) AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+        wstring text = i == BtnPage ? L"Mod &page (windhawk.net)"
+                       : i == BtnWindhawk ? L"Open &Windhawk"
+                                          : WindowTextOf(g_buttons[i]);
+        AppendMenuW(menu, MF_STRING | (IsWindowEnabled(g_buttons[i]) ? 0 : MF_GRAYED), IDC_TOGGLE + i, text.c_str());
+    }
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    for (int c = 0; c < ColCount; c++) {
+        wstring text = kColNames[c];
+        if (c == g_sortCol) text += g_sortAsc ? L"  (ascending)" : L"  (descending)";
+        AppendMenuW(sort, MF_STRING, IDM_SORT_BASE + c, text.c_str());
+    }
+    CheckMenuRadioItem(sort, IDM_SORT_BASE, IDM_SORT_BASE + (int)ColCount - 1, IDM_SORT_BASE + g_sortCol, MF_BYCOMMAND);
+    AppendMenuW(menu, MF_POPUP, (UINT_PTR)sort, L"&Sort by");
+    AppendMenuW(menu, MF_STRING, IDM_LAYOUT_TABLE, L"Ta&ble view");
+    AppendMenuW(menu, MF_STRING, IDM_LAYOUT_GRID, L"&Grid view");
+    CheckMenuRadioItem(menu, IDM_LAYOUT_TABLE, IDM_LAYOUT_GRID, IDM_LAYOUT_TABLE + g_layout, MF_BYCOMMAND);
+    int cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, g_hwnd, nullptr);
+    DestroyMenu(menu);  // also destroys the submenu
+    if (cmd) SendMessageW(g_hwnd, WM_COMMAND, (WPARAM)cmd, 0);
+}
+
+// ---------------------------------------------------------------------------
 // Window
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Credit, at the right end of the status line, like in the other mods:
+// "Created with <red heart> by DanRotaru", the name linking to the homepage.
+// ---------------------------------------------------------------------------
+
+static HWND g_credit;
+static HFONT g_linkFont;  // g_font, underlined
+static bool g_creditHot = false;
+static const wchar_t kCreditUrl[] = L"https://dan13.me/?utm_source=windhawk-mod-manager";
+
+struct CreditParts {
+    wstring lead, heart, by, name;
+    int leadW, heartW, byW, nameW;
+    int Width() const { return leadW + heartW + byW + nameW; }
+};
+
+static CreditParts MeasureCredit(HDC dc) {
+    CreditParts p{L"Created with ", wstring(1, (wchar_t)0x2665), L" by ", L"DanRotaru", 0, 0, 0, 0};
+    auto width = [&](const wstring& s, HFONT f) {
+        HGDIOBJ old = SelectObject(dc, f);
+        SIZE sz{};
+        GetTextExtentPoint32W(dc, s.c_str(), (int)s.size(), &sz);
+        SelectObject(dc, old);
+        return (int)sz.cx;
+    };
+    p.leadW = width(p.lead, g_font);
+    p.heartW = width(p.heart, g_font);
+    p.byW = width(p.by, g_font);
+    p.nameW = width(p.name, g_linkFont);
+    return p;
+}
+
+static int CreditWidth() {
+    HDC dc = GetDC(g_credit);
+    int w = MeasureCredit(dc).Width();
+    ReleaseDC(g_credit, dc);
+    return w;
+}
+
+// The link part (the name), in client coordinates; the text is right-aligned.
+static RECT CreditLinkRect(HWND hwnd) {
+    RECT rc;
+    GetClientRect(hwnd, &rc);
+    HDC dc = GetDC(hwnd);
+    CreditParts p = MeasureCredit(dc);
+    ReleaseDC(hwnd, dc);
+    return {rc.right - p.nameW, rc.top, rc.right, rc.bottom};
+}
+
+static LRESULT CALLBACK CreditProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    switch (msg) {
+        case WM_ERASEBKGND:
+            return 1;
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC dc = BeginPaint(hwnd, &ps);
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            SetDCBrushColor(dc, g_pal.bg);
+            FillRect(dc, &rc, (HBRUSH)GetStockObject(DC_BRUSH));
+            SetBkMode(dc, TRANSPARENT);
+            CreditParts p = MeasureCredit(dc);
+            int x = rc.right - p.Width();
+            auto draw = [&](const wstring& s, int w, HFONT f, COLORREF c) {
+                RECT r = {x, rc.top, x + w, rc.bottom};
+                HGDIOBJ old = SelectObject(dc, f);
+                SetTextColor(dc, c);
+                DrawTextW(dc, s.c_str(), (int)s.size(), &r, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                SelectObject(dc, old);
+                x += w;
+            };
+            draw(p.lead, p.leadW, g_font, g_pal.dimText);
+            draw(p.heart, p.heartW, g_font, RGB(0xF0, 0x4A, 0x5E));
+            draw(p.by, p.byW, g_font, g_pal.dimText);
+            draw(p.name, p.nameW, g_linkFont, g_creditHot ? g_pal.accent : g_pal.dimText);
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
+        case WM_SETCURSOR: {
+            POINT pt;
+            GetCursorPos(&pt);
+            ScreenToClient(hwnd, &pt);
+            RECT link = CreditLinkRect(hwnd);
+            SetCursor(LoadCursorW(nullptr, PtInRect(&link, pt) ? IDC_HAND : IDC_ARROW));
+            return TRUE;
+        }
+        case WM_MOUSEMOVE: {
+            RECT link = CreditLinkRect(hwnd);
+            POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+            bool hot = PtInRect(&link, pt) != FALSE;
+            if (hot != g_creditHot) {
+                g_creditHot = hot;
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            TRACKMOUSEEVENT tme{sizeof(tme), TME_LEAVE, hwnd, 0};
+            TrackMouseEvent(&tme);
+            return 0;
+        }
+        case WM_MOUSELEAVE:
+            if (g_creditHot) {
+                g_creditHot = false;
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            return 0;
+        case WM_LBUTTONUP: {
+            RECT link = CreditLinkRect(hwnd);
+            POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+            if (PtInRect(&link, pt)) ShellExecuteW(g_hwnd, L"open", kCreditUrl, nullptr, nullptr, SW_SHOWNORMAL);
+            return 0;
+        }
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
 
 static void ApplyFont() {
     if (g_font) DeleteObject(g_font);
@@ -1805,15 +2607,56 @@ static void ApplyFont() {
     ncm.cbSize = sizeof(ncm);
     SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0, g_dpi);
     g_font = CreateFontIndirectW(&ncm.lfMessageFont);
+    if (g_boldFont) DeleteObject(g_boldFont);
+    LOGFONTW bold = ncm.lfMessageFont;
+    bold.lfWeight = FW_SEMIBOLD;
+    g_boldFont = CreateFontIndirectW(&bold);
+    if (g_linkFont) DeleteObject(g_linkFont);
+    LOGFONTW link = ncm.lfMessageFont;
+    link.lfUnderline = TRUE;
+    g_linkFont = CreateFontIndirectW(&link);
+    HDC dc = GetDC(nullptr);
+    HGDIOBJ old = SelectObject(dc, g_font);
+    TEXTMETRICW tm{};
+    GetTextMetricsW(dc, &tm);
+    SelectObject(dc, old);
+    ReleaseDC(nullptr, dc);
+    g_lineH = tm.tmHeight + tm.tmExternalLeading;
     for (HWND h = GetWindow(g_hwnd, GW_CHILD); h; h = GetWindow(h, GW_HWNDNEXT))
         SendMessageW(h, WM_SETFONT, (WPARAM)g_font, TRUE);
+
+    // The Windhawk button shows the Windhawk icon (the app's own, embedded
+    // from app.ico), sized for the DPI.
+    if (g_windhawkIcon) DestroyIcon(g_windhawkIcon);
+    int iconSize = Scale(20);
+    g_windhawkIcon = (HICON)LoadImageW(g_inst, MAKEINTRESOURCEW(1), IMAGE_ICON, iconSize, iconSize, 0);
+    SendMessageW(g_buttons[BtnWindhawk], BM_SETIMAGE, IMAGE_ICON, (LPARAM)g_windhawkIcon);
+}
+
+// Moves every control in one batch, then repaints the whole window. Moving
+// them one by one (with their old pixels copied along) left stale images of
+// the moved controls (bottom buttons, Regex label) where they no longer were,
+// so they looked cut off and didn't react to clicks.
+static HDWP g_layoutDwp;
+
+static void Place(HWND h, int x, int y, int w, int hgt, BOOL) {
+    if (!h) return;
+    if (g_layoutDwp)
+        g_layoutDwp = DeferWindowPos(g_layoutDwp, h, nullptr, x, y, w, hgt,
+                                     SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
+    if (!g_layoutDwp) SetWindowPos(h, nullptr, x, y, w, hgt, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
 }
 
 static void Layout() {
+    g_layoutDwp = BeginDeferWindowPos(32);
     RECT rc;
     GetClientRect(g_hwnd, &rc);
     int statusH = Scale(24);
-    MoveWindow(g_status, 0, rc.bottom - statusH, rc.right, statusH, TRUE);
+    // Status text on the left, the credit on the right (the status text
+    // gets an ellipsis before it would run into the credit).
+    int creditW = CreditWidth(), creditX = rc.right - Scale(10) - creditW;
+    Place(g_credit, creditX, rc.bottom - statusH, creditW, statusH, TRUE);
+    Place(g_status, 0, rc.bottom - statusH, std::max(0, creditX - Scale(12)), statusH, TRUE);
     int m = Scale(10), gap = Scale(8), rowH = Scale(28);
     int w = rc.right, h = rc.bottom - statusH;
 
@@ -1823,50 +2666,64 @@ static void Layout() {
     int boxW = Scale(18), regexW = Scale(52), viewW = Scale(190), refreshW = Scale(110);
     int x = m, y = m;
     int searchW = std::max(Scale(120), w - 2 * m - boxW - regexW - viewW - refreshW - 3 * gap);
-    MoveWindow(g_search, x, y + Scale(1), searchW, rowH - Scale(2), TRUE);
+    Place(g_search, x, y + Scale(1), searchW, rowH - Scale(2), TRUE);
     x += searchW + gap;
-    MoveWindow(g_regex, x, y, boxW, rowH, TRUE);
+    Place(g_regex, x, y, boxW, rowH, TRUE);
     x += boxW;
-    MoveWindow(g_regexLabel, x, y + Scale(6), regexW, rowH - Scale(6), TRUE);
+    Place(g_regexLabel, x, y + Scale(6), regexW, rowH - Scale(6), TRUE);
     x += regexW + gap;
-    MoveWindow(g_view, x, y + Scale(2), viewW, Scale(300), TRUE);
+    Place(g_view, x, y + Scale(2), viewW, Scale(300), TRUE);
     x += viewW + gap;
-    MoveWindow(g_refresh, x, y, refreshW, rowH, TRUE);
+    Place(g_refresh, x, y, refreshW, rowH, TRUE);
 
-    // Row 2: Author: [combo]   Source: [combo]
+    // Row 2: Author: [box]  Source: [combo]  Layout: [combo]    Theme: [combo]
+    // The author box takes the width that's left (within limits).
     y += rowH + Scale(6);
-    int labelW = Scale(50), authorW = Scale(260), sourceW = Scale(190);
+    int labelW = Scale(50), sourceW = Scale(140), layoutLabelW = Scale(52), layoutW = Scale(80);
+    int themeW = Scale(96), themeLabelW = Scale(52), sp = Scale(14);
+    int fixed = 2 * labelW + sourceW + layoutLabelW + layoutW + themeLabelW + themeW + 3 * sp;
+    int authorW = std::clamp(w - 2 * m - fixed, Scale(150), Scale(320));
     x = m;
-    MoveWindow(g_authorLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
+    Place(g_authorLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
     x += labelW;
-    MoveWindow(g_author, x, y + Scale(2), authorW, Scale(400), TRUE);
-    x += authorW + Scale(20);
-    MoveWindow(g_sourceLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
+    Place(g_author, x, y + Scale(2), authorW, Scale(400), TRUE);
+    x += authorW + sp;
+    Place(g_sourceLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
     x += labelW;
-    MoveWindow(g_source, x, y + Scale(2), sourceW, Scale(300), TRUE);
+    Place(g_source, x, y + Scale(2), sourceW, Scale(300), TRUE);
+    x += sourceW + sp;
+    Place(g_layoutLabel, x, y + Scale(6), layoutLabelW, rowH - Scale(6), TRUE);
+    x += layoutLabelW;
+    Place(g_layoutCombo, x, y + Scale(2), layoutW, Scale(300), TRUE);
     // Theme: [combo], on the right.
-    int themeW = Scale(130), themeLabelW = Scale(52);
-    x = std::max(x + sourceW + Scale(20), w - m - themeW - themeLabelW);
-    MoveWindow(g_themeLabel, x, y + Scale(6), themeLabelW, rowH - Scale(6), TRUE);
-    MoveWindow(g_theme, x + themeLabelW, y + Scale(2), themeW, Scale(300), TRUE);
+    x = std::max(x + layoutW + sp, w - m - themeW - themeLabelW);
+    Place(g_themeLabel, x, y + Scale(6), themeLabelW, rowH - Scale(6), TRUE);
+    Place(g_theme, x + themeLabelW, y + Scale(2), themeW, Scale(300), TRUE);
 
     int btnY = h - m - rowH;
     int listY = y + rowH + Scale(6);
-    MoveWindow(g_list, m, listY, std::max(0, w - 2 * m), std::max(0, btnY - gap - listY), TRUE);
+    int listW = std::max(0, w - 2 * m), listH = std::max(0, btnY - gap - listY);
+    Place(g_list, m, listY, listW, listH, TRUE);
+    Place(g_grid, m, listY, listW, listH, TRUE);
 
-    static const int widths[BtnCount] = {100, 90, 100, 90, 100, 100};
+    // [Mod page][Windhawk icon] on the right.
+    static const int widths[BtnCount] = {100, 90, 100, 90, 100, 100, 34};
     x = m;
     for (int i = 0; i < BtnCount; i++) {
         int bw = Scale(widths[i]);
-        if (i == BtnPage) x = std::max(x, w - m - bw);  // on the right
-        MoveWindow(g_buttons[i], x, btnY, bw, rowH, TRUE);
+        if (i == BtnPage) x = std::max(x, w - m - bw - Scale(6) - Scale(widths[BtnWindhawk]));
+        Place(g_buttons[i], x, btnY, bw, rowH, TRUE);
         x += bw + Scale(6);
         if (i == BtnToggle || i == BtnUpdateAll) x += Scale(12);
     }
+    if (g_layoutDwp) EndDeferWindowPos(g_layoutDwp);
+    g_layoutDwp = nullptr;
+    RedrawWindow(g_hwnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
 }
 
-static HWND MakeCombo(HWND parent, int id, std::initializer_list<const wchar_t*> items) {
-    HWND c = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST,
+static HWND MakeCombo(HWND parent, int id, std::initializer_list<const wchar_t*> items,
+                      DWORD type = CBS_DROPDOWNLIST) {
+    HWND c = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | type,
                              0, 0, 0, 0, parent, (HMENU)(INT_PTR)id, g_inst, nullptr);
     for (auto s : items) SendMessageW(c, CB_ADDSTRING, 0, (LPARAM)s);
     SendMessageW(c, CB_SETCURSEL, 0, 0);
@@ -1881,13 +2738,17 @@ static void CreateControls(HWND hwnd) {
                               hwnd, (HMENU)IDC_REGEX, g_inst, nullptr);
     g_regexLabel = CreateWindowExW(0, L"STATIC", L"Regex", WS_CHILD | WS_VISIBLE | SS_NOTIFY, 0, 0, 0, 0, hwnd,
                                    (HMENU)IDC_REGEX_LABEL, g_inst, nullptr);
-    g_view = MakeCombo(hwnd, IDC_VIEW, {L"Installed mods", L"Updates available", L"All mods (online catalog)"});
+    g_view = MakeCombo(hwnd, IDC_VIEW, {L"Installed mods", L"Enabled mods", L"Disabled mods", L"Updates available",
+                                          L"All mods (online catalog)"});
     g_refresh = CreateWindowExW(0, L"BUTTON", L"Refresh (F5)", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd,
                                 (HMENU)IDC_REFRESH, g_inst, nullptr);
 
     g_authorLabel = CreateWindowExW(0, L"STATIC", L"Author:", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
                                     (HMENU)IDC_AUTHOR_LABEL, g_inst, nullptr);
-    g_author = MakeCombo(hwnd, IDC_AUTHOR, {L"All authors"});
+    // Editable: typing filters the list (and the mods).
+    g_author = MakeCombo(hwnd, IDC_AUTHOR, {kAllAuthors}, CBS_DROPDOWN | CBS_AUTOHSCROLL);
+    SetWindowTextW(g_author, L"");
+    SendMessageW(g_author, CB_SETCUEBANNER, 0, (LPARAM)L"All authors (type to filter)");
     g_sourceLabel = CreateWindowExW(0, L"STATIC", L"Source:", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
                                     (HMENU)IDC_SOURCE_LABEL, g_inst, nullptr);
     g_source = MakeCombo(hwnd, IDC_SOURCE, {L"Local and online", L"Local only", L"Online only"});
@@ -1895,42 +2756,149 @@ static void CreateControls(HWND hwnd) {
                                    (HMENU)IDC_THEME_LABEL, g_inst, nullptr);
     g_theme = MakeCombo(hwnd, IDC_THEME, {L"System", L"Light", L"Dark"});
     SendMessageW(g_theme, CB_SETCURSEL, g_themeMode, 0);
+    g_layoutLabel = CreateWindowExW(0, L"STATIC", L"Layout:", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
+                                    (HMENU)IDC_LAYOUT_LABEL, g_inst, nullptr);
+    g_layoutCombo = MakeCombo(hwnd, IDC_LAYOUT, {L"Table", L"Grid"});
 
     g_list = CreateWindowExW(0, WC_LISTVIEWW, L"",
                              WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_BORDER | LVS_REPORT | LVS_OWNERDATA |
                                  LVS_SHOWSELALWAYS,
                              0, 0, 0, 0, hwnd, (HMENU)IDC_LIST, g_inst, nullptr);
     SendMessageW(g_list, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
-                 LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP | LVS_EX_INFOTIP);
+                 LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP | LVS_EX_INFOTIP |
+                     LVS_EX_HEADERDRAGDROP);  // columns can be reordered by dragging
     SetWindowSubclass(g_list, ListSubclassProc, 1, 0);
 
     struct {
-        const wchar_t* title;
         int width;
         int fmt;
-    } cols[ColCount] = {{L"Name", 220, LVCFMT_LEFT},   {L"ID", 190, LVCFMT_LEFT},    {L"Version", 70, LVCFMT_LEFT},
-                        {L"Latest", 110, LVCFMT_LEFT}, {L"Status", 90, LVCFMT_LEFT}, {L"Users", 70, LVCFMT_RIGHT},
-                        {L"Author", 130, LVCFMT_LEFT}, {L"Description", 380, LVCFMT_LEFT}};
+    } cols[ColCount] = {{220, LVCFMT_LEFT}, {190, LVCFMT_LEFT}, {70, LVCFMT_LEFT},  {110, LVCFMT_LEFT},
+                        {90, LVCFMT_LEFT},  {70, LVCFMT_RIGHT}, {130, LVCFMT_LEFT}, {380, LVCFMT_LEFT}};
     for (int i = 0; i < ColCount; i++) {
         LVCOLUMNW c{};
         c.mask = LVCF_TEXT | LVCF_WIDTH | LVCF_FMT;
-        c.pszText = (LPWSTR)cols[i].title;
+        c.pszText = (LPWSTR)kColNames[i];
         c.cx = Scale(cols[i].width);
         c.fmt = cols[i].fmt;
         SendMessageW(g_list, LVM_INSERTCOLUMNW, i, (LPARAM)&c);
     }
 
+    g_grid = CreateWindowExW(0, L"WindhawkModManagerGrid", L"", WS_CHILD | WS_TABSTOP | WS_VSCROLL, 0, 0, 0, 0, hwnd,
+                             (HMENU)IDC_GRID, g_inst, nullptr);
+
     const wchar_t* labels[BtnCount] = {L"&Toggle", L"&Update", L"Update &all", L"&Install", L"Uninstall",
-                                       L"Mod &page"};
+                                       L"Mod &page", L""};
     for (int i = 0; i < BtnCount; i++)
-        g_buttons[i] = CreateWindowExW(0, L"BUTTON", labels[i], WS_CHILD | WS_VISIBLE | WS_TABSTOP, 0, 0, 0, 0, hwnd,
+        g_buttons[i] = CreateWindowExW(0, L"BUTTON", labels[i],
+                                       WS_CHILD | WS_VISIBLE | WS_TABSTOP | (i == BtnWindhawk ? BS_ICON : 0), 0, 0, 0, 0, hwnd,
                                        (HMENU)(INT_PTR)(IDC_TOGGLE + i), g_inst, nullptr);
+
+    g_tooltip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX, 0, 0,
+                                0, 0, hwnd, nullptr, g_inst, nullptr);
+    struct {
+        HWND h;
+        const wchar_t* text;
+    } tips[] = {{g_buttons[BtnPage], L"Open the selected mod on windhawk.net"},
+                {g_buttons[BtnWindhawk], L"Open Windhawk"}};
+    for (auto& t : tips) {
+        TTTOOLINFOW ti{sizeof(ti)};
+        ti.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+        ti.hwnd = hwnd;
+        ti.uId = (UINT_PTR)t.h;
+        ti.lpszText = (LPWSTR)t.text;
+        SendMessageW(g_tooltip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
+    }
 
     // A plain static as the status line (the status bar control has no dark style).
     g_status = CreateWindowExW(0, L"STATIC", L"",
                                WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS | SS_CENTERIMAGE, 0, 0, 0, 0,
                                hwnd, (HMENU)IDC_STATUS, g_inst, nullptr);
+    g_credit = CreateWindowExW(0, L"WindhawkModManagerCredit", L"", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
+                               (HMENU)IDC_CREDIT, g_inst, nullptr);
+    TTTOOLINFOW ti{sizeof(ti)};
+    ti.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+    ti.hwnd = hwnd;
+    ti.uId = (UINT_PTR)g_credit;
+    ti.lpszText = (LPWSTR)L"Developer homepage";
+    SendMessageW(g_tooltip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
     ApplyFont();
+}
+
+// Search, filters and sorting are saved on exit and restored on start
+// (theme, layout and the window placement are saved separately).
+// Table columns: order (dragged) and widths, saved as "2,0,1,..." and
+// widths in 96-DPI units.
+static wstring JoinInts(const int* v, int n) {
+    wstring r;
+    for (int i = 0; i < n; i++) r += (i ? L"," : L"") + std::to_wstring(v[i]);
+    return r;
+}
+
+static int SplitInts(const wstring& s, int* out, int max) {
+    int n = 0;
+    size_t pos = 0;
+    while (n < max && pos <= s.size()) {
+        size_t comma = s.find(L',', pos);
+        wstring part = s.substr(pos, comma == wstring::npos ? wstring::npos : comma - pos);
+        if (part.empty() || part.find_first_not_of(L"0123456789") != wstring::npos || part.size() > 6) return -1;
+        out[n++] = std::stoi(part);
+        if (comma == wstring::npos) break;
+        pos = comma + 1;
+    }
+    return n;
+}
+
+static void SaveColumns() {
+    int order[ColCount], widths[ColCount];
+    if (!SendMessageW(g_list, LVM_GETCOLUMNORDERARRAY, ColCount, (LPARAM)order)) return;
+    for (int c = 0; c < ColCount; c++)
+        widths[c] = MulDiv((int)SendMessageW(g_list, LVM_GETCOLUMNWIDTH, c, 0), 96, (int)g_dpi);
+    SaveSettingStr(L"ColumnOrder", JoinInts(order, ColCount));
+    SaveSettingStr(L"ColumnWidths", JoinInts(widths, ColCount));
+}
+
+static void RestoreColumns() {
+    int order[ColCount], widths[ColCount];
+    if (SplitInts(LoadSettingStr(L"ColumnOrder"), order, ColCount) == ColCount) {
+        // Must be a permutation of 0..ColCount-1.
+        bool seen[ColCount] = {};
+        bool valid = true;
+        for (int v : order) {
+            valid = valid && v >= 0 && v < ColCount && !seen[v];
+            if (valid) seen[v] = true;
+        }
+        if (valid) SendMessageW(g_list, LVM_SETCOLUMNORDERARRAY, ColCount, (LPARAM)order);
+    }
+    if (SplitInts(LoadSettingStr(L"ColumnWidths"), widths, ColCount) == ColCount)
+        for (int c = 0; c < ColCount; c++)
+            if (widths[c] > 0 && widths[c] < 5000) SendMessageW(g_list, LVM_SETCOLUMNWIDTH, c, Scale(widths[c]));
+}
+
+static void SaveFilters() {
+    SaveColumns();
+    SaveSettingStr(L"Search", WindowTextOf(g_search));
+    SaveSetting(L"Regex", SendMessageW(g_regex, BM_GETCHECK, 0, 0) == BST_CHECKED);
+    SaveSetting(L"View", (DWORD)std::max(0, CurSel(g_view)));
+    SaveSetting(L"Source", (DWORD)std::max(0, CurSel(g_source)));
+    SaveSettingStr(L"Author", g_authorFilter);
+    SaveSetting(L"SortColumn", (DWORD)g_sortCol);
+    SaveSetting(L"SortAscending", g_sortAsc);
+}
+
+static void RestoreFilters() {
+    g_authorUpdating = true;  // no filtering while the controls are set up
+    SetWindowTextW(g_author, LoadSettingStr(L"Author").c_str());
+    SetAuthorFilter(WindowTextOf(g_author));
+    g_authorUpdating = false;
+    SendMessageW(g_regex, BM_SETCHECK, LoadSetting(L"Regex", 0) ? BST_CHECKED : BST_UNCHECKED, 0);
+    DWORD view = LoadSetting(L"View", ViewInstalled), source = LoadSetting(L"Source", SourceAll);
+    SendMessageW(g_view, CB_SETCURSEL, view < ViewCount ? view : ViewInstalled, 0);
+    SendMessageW(g_source, CB_SETCURSEL, source <= SourceOnline ? source : SourceAll, 0);
+    DWORD col = LoadSetting(L"SortColumn", ColName);
+    g_sortCol = col < ColCount ? (int)col : ColName;
+    g_sortAsc = LoadSetting(L"SortAscending", 1) != 0;
+    RestoreColumns();
+    SetWindowTextW(g_search, LoadSettingStr(L"Search").c_str());
 }
 
 static LRESULT OnNotify(NMHDR* nm) {
@@ -1954,20 +2922,13 @@ static LRESULT OnNotify(NMHDR* nm) {
             }
             return 0;
         }
-        case LVN_COLUMNCLICK: {
-            int col = ((NMLISTVIEW*)nm)->iSubItem;
-            if (col == g_sortCol) {
-                g_sortAsc = !g_sortAsc;
-            } else {
-                g_sortCol = col;
-                g_sortAsc = !(col == ColUsers || col == ColLatest);
-            }
-            RebuildRows();
+        case LVN_COLUMNCLICK:
+            SortBy(((NMLISTVIEW*)nm)->iSubItem);
             return 0;
-        }
         case LVN_ITEMCHANGED:
         case LVN_ODSTATECHANGED:
             UpdateButtons();
+            if (g_layout == LayoutGrid) InvalidateRect(g_grid, nullptr, FALSE);
             return 0;
         case NM_DBLCLK:
             ToggleSelected();
@@ -2015,10 +2976,12 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             CreateControls(hwnd);
             ApplyTheme();
             Layout();
+            RestoreFilters();
             ReloadAll();
+            SetLayoutMode((int)LoadSetting(L"Layout", LayoutGrid));
             StartRegistryWatcher(hwnd);
             StartCatalogLoad();
-            SetFocus(g_list);
+            SetFocus(g_layout == LayoutGrid ? g_grid : g_list);
             return 0;
         case WM_SIZE:
             Layout();
@@ -2031,12 +2994,23 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_DPICHANGED: {
             g_dpi = HIWORD(wp);
             ApplyFont();
-            auto* r = (RECT*)lp;
-            SetWindowPos(hwnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
-                         SWP_NOZORDER | SWP_NOACTIVATE);
+            // Not while restoring the saved placement: that size is already
+            // right for the target monitor.
+            if (!g_restoringPlacement) {
+                auto* r = (RECT*)lp;
+                SetWindowPos(hwnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
+                             SWP_NOZORDER | SWP_NOACTIVATE);
+            }
             Layout();
+            GridRefresh();
             return 0;
         }
+        case WM_CONTEXTMENU:
+            if ((HWND)wp == g_list || (HWND)wp == g_grid) {
+                ShowModMenu((HWND)wp, {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)});
+                return 0;
+            }
+            break;
         case WM_ERASEBKGND: {
             RECT rc;
             GetClientRect(hwnd, &rc);
@@ -2099,7 +3073,26 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     }
                     break;
                 case IDC_AUTHOR:
-                    if (HIWORD(wp) == CBN_SELCHANGE) RebuildRows();
+                    if (g_authorUpdating) break;
+                    if (HIWORD(wp) == CBN_EDITCHANGE) {
+                        OnAuthorTyped();
+                        RebuildRows();
+                    } else if (HIWORD(wp) == CBN_SELCHANGE) {
+                        // The box's text isn't updated yet at this point.
+                        int i = CurSel(g_author);
+                        SetAuthorFilter(i > 0 ? ComboText(g_author) : L"");
+                        RebuildRows();
+                        PostMessageW(hwnd, WM_APP_AUTHORSYNC, 0, 0);
+                    } else if (HIWORD(wp) == CBN_CLOSEUP) {
+                        PostMessageW(hwnd, WM_APP_AUTHORSYNC, 0, 0);
+                    }
+                    break;
+                case IDC_LAYOUT:
+                    if (HIWORD(wp) == CBN_SELCHANGE) SetLayoutMode(CurSel(g_layoutCombo));
+                    break;
+                case IDM_LAYOUT_TABLE:
+                case IDM_LAYOUT_GRID:
+                    SetLayoutMode(LOWORD(wp) - IDM_LAYOUT_TABLE);
                     break;
                 case IDC_REFRESH:
                 case IDM_REFRESH:
@@ -2118,8 +3111,29 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 case IDC_INSTALL: DoInstallSelected(); break;
                 case IDC_UNINSTALL: DoUninstallSelected(); break;
                 case IDC_PAGE: OpenModPage(); break;
+                case IDC_WINDHAWK: OpenWindhawk(); break;
+                default:
+                    if (LOWORD(wp) >= IDM_SORT_BASE && LOWORD(wp) < IDM_SORT_BASE + (int)ColCount)
+                        SortBy(LOWORD(wp) - IDM_SORT_BASE);
             }
             return 0;
+        case WM_APP_AUTHORSYNC: {
+            // After the drop-down closed or an item was picked: "All authors"
+            // in the box becomes an empty box, and the list and the filter
+            // follow the final text.
+            if (SendMessageW(g_author, CB_GETDROPPEDSTATE, 0, 0)) return 0;
+            wstring text = TrimW(WindowTextOf(g_author));
+            if (!text.empty() && IsAllAuthors(text)) {
+                g_authorUpdating = true;
+                SetWindowTextW(g_author, L"");
+                g_authorUpdating = false;
+            }
+            wstring before = g_authorFilter;
+            SetAuthorFilter(text);
+            FillAuthorItems();
+            if (before != g_authorFilter) RebuildRows();
+            return 0;
+        }
         case WM_APP_REGCHANGED:
             // Changes come in bursts (an install writes several values):
             // reload once things settle.
@@ -2167,6 +3181,8 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             DestroyWindow(hwnd);
             return 0;
         case WM_DESTROY:
+            SavePlacement(hwnd);
+            SaveFilters();
             if (g_watchStop) SetEvent(g_watchStop);
             PostQuitMessage(0);
             return 0;
@@ -2192,8 +3208,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
         return 1;
     }
 
+    // The embedded icon (app.rc), at the sizes for the title bar / taskbar.
     HICON icon = nullptr, iconSmall = nullptr;
-    if (!g_cfg.root.empty()) ExtractIconExW((g_cfg.root + L"\\windhawk.exe").c_str(), 0, &icon, &iconSmall, 1);
+    LoadIconWithScaleDown(inst, MAKEINTRESOURCEW(1), GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), &icon);
+    LoadIconWithScaleDown(inst, MAKEINTRESOURCEW(1), GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON),
+                          &iconSmall);
 
     WNDCLASSEXW wc{sizeof(wc)};
     wc.lpfnWndProc = WndProc;
@@ -2205,12 +3224,37 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
     wc.hIconSm = iconSmall ? iconSmall : wc.hIcon;
     RegisterClassExW(&wc);
 
+    WNDCLASSEXW gc{sizeof(gc)};
+    gc.style = CS_DBLCLKS;
+    gc.lpfnWndProc = GridProc;
+    gc.hInstance = inst;
+    gc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    gc.lpszClassName = L"WindhawkModManagerGrid";
+    RegisterClassExW(&gc);
+
+    WNDCLASSEXW cc{sizeof(cc)};
+    cc.lpfnWndProc = CreditProc;
+    cc.hInstance = inst;
+    cc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    cc.lpszClassName = L"WindhawkModManagerCredit";
+    RegisterClassExW(&cc);
+
+    // Default size: compact (the minimum width), remembered afterwards.
     UINT dpi = GetDpiForSystem();
-    HWND hwnd = CreateWindowExW(WS_EX_CONTROLPARENT, wc.lpszClassName, L"Windhawk Mod Manager", WS_OVERLAPPEDWINDOW,
-                                CW_USEDEFAULT, CW_USEDEFAULT, MulDiv(1200, dpi, 96), MulDiv(720, dpi, 96), nullptr,
-                                nullptr, inst, nullptr);
+    HWND hwnd = CreateWindowExW(WS_EX_CONTROLPARENT, wc.lpszClassName, L"Windhawk Mod Manager",
+                                WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT,
+                                MulDiv(820, dpi, 96), MulDiv(455, dpi, 96), nullptr, nullptr, inst, nullptr);
     if (!hwnd) return 1;
-    ShowWindow(hwnd, show);
+    WINDOWPLACEMENT wp{};
+    if (LoadPlacement(wp)) {
+        wp.flags = 0;
+        wp.showCmd = wp.showCmd == SW_SHOWMAXIMIZED ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+        g_restoringPlacement = true;
+        SetWindowPlacement(hwnd, &wp);
+        g_restoringPlacement = false;
+    } else {
+        ShowWindow(hwnd, show);
+    }
     UpdateWindow(hwnd);
 
     ACCEL accels[] = {{FCONTROL | FVIRTKEY, 'F', IDM_FOCUS_SEARCH}, {FVIRTKEY, VK_F5, IDM_REFRESH}};
