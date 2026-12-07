@@ -2926,6 +2926,7 @@ struct WindowState {
     // Back, forward, up and refresh in the address bar row, and whether File
     // Explorer has them enabled.
     winrt::weak_ref<wf::IInspectable> navButtons[4];
+    mux::Thickness navButtonBase[4]{};  // Their margins before the mod.
     bool navEnabled[4] = {true, true, true, true};
     mux::Thickness navBase{};
     mux::Thickness commandBase{};
@@ -3706,9 +3707,28 @@ void FindBarExtents(mux::FrameworkElement const& bar,
     }
 }
 
-// File Explorer pads the address bar row more than the command bar, so its
-// first button and the search box are moved out to line up with the command
-// bar's first and last items. Checked each time the header is laid out, so
+// The visible left edge of a control in `bar`'s coordinates. A command bar
+// button draws its background on an inner border, inset from its bounds.
+double VisibleLeft(mux::FrameworkElement const& control,
+                   mux::FrameworkElement const& bar) {
+    mux::FrameworkElement visible = control;
+    for (PCWSTR name : {L"AppBarButtonInnerBorder",
+                        L"AppBarToggleButtonInnerBorder"}) {
+        if (auto inner = FindByName(control, name)) {
+            if (inner.Visibility() == mux::Visibility::Visible &&
+                inner.ActualWidth() > 0) {
+                visible = inner;
+                break;
+            }
+        }
+    }
+    return visible.TransformToVisual(bar).TransformPoint({0, 0}).X;
+}
+
+// File Explorer pads the address bar row differently from the command bar,
+// so its first button and the search box are moved to leave the same space
+// to the panel's edges as the command bar's first button (from its visible
+// background, not its bounds). Checked each time the header is laid out, so
 // that it follows the command bar's items as they load; once lined up, the
 // differences are 0 and nothing changes.
 void AlignHeaderInsets(WindowState* s) {
@@ -3721,16 +3741,25 @@ void AlignHeaderInsets(WindowState* s) {
             return;
         auto navBar = navObject.as<mux::FrameworkElement>();
         auto commandBar = commandObject.as<mux::FrameworkElement>();
-        if (navBar.ActualWidth() <= 0 || commandBar.ActualWidth() <= 0)
+        double commandWidth = commandBar.ActualWidth();
+        if (navBar.ActualWidth() <= 0 || commandWidth <= 0)
             return;
         BarExtents nav, command;
         FindBarExtents(navBar, navBar, nav);
         FindBarExtents(commandBar, commandBar, command);
         if (!nav.first || !nav.last || !command.first || !command.last)
             return;
-        double leftDelta = nav.left - command.left;
-        double rightDelta = (navBar.ActualWidth() - nav.right) -
-                            (commandBar.ActualWidth() - command.right);
+        // Everything in the command bar's coordinates, whose edges are the
+        // panel's.
+        double inset = VisibleLeft(command.first, commandBar);
+        double navLeft =
+            nav.first.TransformToVisual(commandBar).TransformPoint({0, 0}).X;
+        double navRight = nav.last.TransformToVisual(commandBar)
+                              .TransformPoint({0, 0})
+                              .X +
+                          nav.last.ActualWidth();
+        double leftDelta = navLeft - inset;
+        double rightDelta = (commandWidth - navRight) - inset;
         if (std::abs(leftDelta) >= 1) {
             auto margin = nav.first.Margin();
             margin.Left -= leftDelta;
@@ -3744,9 +3773,9 @@ void AlignHeaderInsets(WindowState* s) {
                        winrt::box_value(margin));
         }
         if (std::abs(leftDelta) >= 1 || std::abs(rightDelta) >= 1) {
-            Wh_Log(L"Address bar insets moved by %.1f, %.1f (%s .. %s, "
-                   L"%s .. %s)",
-                   leftDelta, rightDelta,
+            Wh_Log(L"Address bar insets moved by %.1f, %.1f to %.1f (%s .. "
+                   L"%s, %s .. %s)",
+                   leftDelta, rightDelta, inset,
                    winrt::get_class_name(nav.first).c_str(),
                    winrt::get_class_name(nav.last).c_str(),
                    winrt::get_class_name(command.first).c_str(),
@@ -3855,6 +3884,44 @@ void UpdateCaptionTint(WindowState* s) {
     }
 }
 
+// Hides the address bar's navigation buttons, or sets the gap between them.
+// Also run each time the header is laid out: when the header is first
+// applied the buttons may not be created yet, and they may be recreated.
+void ApplyNavButtons(WindowState* s, mux::FrameworkElement const& navBar) {
+    static PCWSTR const kNavButtonNames[] = {L"backButton", L"forwardButton",
+                                             L"upButton", L"refreshButton"};
+    for (int i = 0; i < 4; i++) try {
+        mux::FrameworkElement button{nullptr};
+        if (auto object = s->navButtons[i].get())
+            button = object.try_as<mux::FrameworkElement>();
+        if (!button || !muxm::VisualTreeHelper::GetParent(button)) {
+            button = FindByName(navBar, kNavButtonNames[i]);
+            s->navButtons[i] = button ? TryMakeWeak(button) : nullptr;
+            s->navButtonBase[i] = button ? button.Margin() : mux::Thickness{};
+        }
+        if (!button)
+            continue;
+        if (g_settings.navButtonsInSidebar) {
+            if (button.Visibility() != mux::Visibility::Collapsed) {
+                SaveAndSet(s, button, mux::UIElement::VisibilityProperty(),
+                           winrt::box_value(mux::Visibility::Collapsed));
+            }
+        } else if (g_settings.navButtonGap != 0 && i < 3) {
+            // Only the right side: AlignHeaderInsets moves the first
+            // button's left side.
+            auto margin = button.Margin();
+            double right = s->navButtonBase[i].Right + g_settings.navButtonGap;
+            if (margin.Right != right) {
+                margin.Right = right;
+                SaveAndSet(s, button, mux::FrameworkElement::MarginProperty(),
+                           winrt::box_value(margin));
+            }
+        }
+    } catch (...) {
+        Wh_Log(L"Error %08X", winrt::to_hresult().value);
+    }
+}
+
 bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
     auto content = xamlRoot.Content();
     if (!content)
@@ -3884,22 +3951,7 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
                winrt::box_value(s->navBase));
     s->navBar = TryMakeWeak(navBar);
 
-    static PCWSTR const kNavButtonNames[] = {L"backButton", L"forwardButton",
-                                             L"upButton", L"refreshButton"};
-    for (int i = 0; i < 4; i++) {
-        auto button = FindByName(navBar, kNavButtonNames[i]);
-        s->navButtons[i] = button ? TryMakeWeak(button) : nullptr;
-        if (!button)
-            continue;
-        if (g_settings.navButtonsInSidebar) {
-            SaveAndSet(s, button, mux::UIElement::VisibilityProperty(),
-                       winrt::box_value(mux::Visibility::Collapsed));
-        } else if (g_settings.navButtonGap != 0 && i < 3) {
-            SaveAndSet(s, button, mux::FrameworkElement::MarginProperty(),
-                       winrt::box_value(AddThickness(
-                           button.Margin(), 0, g_settings.navButtonGap)));
-        }
-    }
+    ApplyNavButtons(s, navBar);
     if (auto grid = FindByName(navBar, L"NavigationBarControlGrid")
                         .try_as<muxc::Grid>()) {
         SaveAndSet(s, grid, muxc::Panel::BackgroundProperty(), panelBrush);
@@ -8188,8 +8240,11 @@ void PaintToggle(Painter& p, D2D1_RECT_F r) {
 
 // Back, forward, up and refresh, right-aligned to `right`. Returns the left
 // edge of the first button.
-float PaintNavButtonsRow(Painter& p, float right, float top, float height) {
-    const float width = 28;
+float PaintNavButtonsRow(Painter& p,
+                         float right,
+                         float top,
+                         float height,
+                         float width = 28) {
     float left = right - 4 * width;
     for (int i = 0; i < 4; i++) {
         D2D1_RECT_F r{left + i * width, top, left + (i + 1) * width,
@@ -8356,8 +8411,13 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             PaintToggle(p, {right - 34, y, right, y + 34});
             right -= 38;
         }
-        if (NavButtonsInSidebar(s))
-            right = PaintNavButtonsRow(p, right, y, 34) - 4;
+        if (NavButtonsInSidebar(s)) {
+            // Without Home, the buttons share the row's whole width.
+            float navWidth = g_settings.showHome
+                                 ? 28.0f
+                                 : std::max((right - x0) / 4, 28.0f);
+            right = PaintNavButtonsRow(p, right, y, 34, navWidth) - 4;
+        }
         if (g_settings.showHome) {
             D2D1_RECT_F r{x0, y, std::max(right, x0 + 34), y + 34};
             int hit = p.AddHit(r, kHitHome, 0);
@@ -20720,6 +20780,8 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             s->layoutPosted = false;
             if (!s->headerApplied)
                 return 0;
+            if (auto object = s->navBar.get())
+                ApplyNavButtons(s, object.as<mux::FrameworkElement>());
             AlignHeaderInsets(s);
             RECT navRect;
             if (MeasureXamlElement(s, s->navBar, &navRect) &&
