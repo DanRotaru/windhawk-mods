@@ -17,6 +17,12 @@ mod: a single `*.wh.cpp` source file plus its own README.
 | [Explorer New Look](explorer-new-look/) | Gives File Explorer a Mica sidebar with favorites, drives and a shelf, and a rounded content panel with roomier rows and rounded selections. | `explorer.exe`, Windows 11 24H2 / 25H2 / 26H2 |
 | [Start Menu Groups](start-menu-groups/) | Adds your own app groups to the Windows 11 Start menu in the style of Start's category view, with resizable tiles, programs, websites, custom icons and a drag & drop settings window. | `StartMenuExperienceHost.exe`, `explorer.exe`, Windows 11 |
 
+## Tools
+
+| Tool | Description |
+| --- | --- |
+| [Windhawk Mod Manager](windhawk-mod-manager/) | A small, fast, native Win32 app for managing your Windhawk mods: enable, disable, update, install and remove them without opening the full Windhawk UI. Grid or table view, search with regex, filters, live refresh, light and dark theme. Download `WindhawkModManager.exe` from the [Releases page](https://github.com/DanRotaru/windhawk-mods/releases). |
+
 ## Installing a mod
 
 1. Install [Windhawk](https://windhawk.net/).
