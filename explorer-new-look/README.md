@@ -83,8 +83,9 @@ Explorer).
 | Navigation buttons in the sidebar | off | Back, forward, up and refresh next to Home; the address bar gets their space |
 | Gap between navigation buttons | -10 | In the address bar row; negative brings them closer |
 | Sidebar sections | all on | Home, favorites (grid or list, 3 columns, names on/off, label off), drives, shelf, Settings. Also from the sidebar's right-click menu (on empty space or on Home). Hiding Home hides the separator after it too |
-| Show the user item in This PC | off | On the Layout page: your user name above the drives in This PC; click it to open your profile folder |
+| Show the user item in This PC | off | On the Sidebar page: your user name above the drives in This PC; click it to open your profile folder |
 | Separators | after Home, below the command bar | Each separator can be turned on or off, also one after the favorites |
+| Item font | File Explorer's font, size 0 | Font family (picked from the installed fonts) and size in points of the file list |
 | Extra row height | 8 | 0 keeps File Explorer's spacing |
 | Selection | rounded, radius 6, accent color | Also the drag-selection rectangle |
 | Open the custom context menu with a middle-click | off | Replaces File Explorer's middle-click (open a folder in a new tab) |
@@ -92,7 +93,7 @@ Explorer).
 | Default folder | File Explorer's setting | What new windows and tabs open to: Home (the mod's Home page), This PC or a specific folder (path with Browse; environment variables allowed) |
 | Use a single File Explorer window | off | When on, a folder opened from outside File Explorer (desktop, taskbar, Win+E, other apps) opens as a new tab of the open window instead of another window |
 | Double-click empty space to go up | on | A double-click on an empty part of the file list opens the parent folder |
-| Modern drive usage bars | on | On the Layout page. Thin rounded bars in the accent color in This PC (red when a drive is nearly full) |
+| Modern drive usage bars | on | On the Appearance page. Thin rounded bars in the accent color in This PC (red when a drive is nearly full) |
 
 ## How it works
 

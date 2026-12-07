@@ -298,6 +298,14 @@ tested and may not work well in every case.
   - afterCommandBar: true
     $name: Below the command bar
   $name: Separators
+- itemFont: ""
+  $name: Item font
+  $description: >-
+    Font family of the file list (e.g. Segoe UI Variable Text). Leave empty to
+    keep File Explorer's font
+- itemFontSize: 0
+  $name: Item font size
+  $description: In points. 0 keeps File Explorer's size
 - itemPadding:
   - left: 2
     $name: Left
@@ -733,6 +741,8 @@ struct Settings {
     bool showUserFolder = false;
     bool showShelf = true;
     bool showSettings = true;
+    WCHAR itemFont[LF_FACESIZE] = {};  // Empty: File Explorer's font.
+    int itemFontSize = 0;              // In points; 0: File Explorer's size.
     int itemPaddingLeft = 2;
     int itemPaddingRight = 2;
     int itemPaddingTop = 4;
@@ -1026,6 +1036,15 @@ void LoadSettings() {
         if (shown >= 0)
             s.*section.field = shown != 0;
     }
+    PCWSTR itemFont = Wh_GetStringSetting(L"itemFont");
+    if (itemFont) {
+        std::wstring face = itemFont;
+        face.erase(0, face.find_first_not_of(L" \t"));
+        face.erase(face.find_last_not_of(L" \t") + 1);
+        wcsncpy_s(s.itemFont, face.c_str(), _TRUNCATE);
+    }
+    Wh_FreeStringSetting(itemFont);
+    s.itemFontSize = std::clamp(Wh_GetIntSetting(L"itemFontSize"), 0, 36);
     s.itemPaddingLeft = std::clamp(Wh_GetIntSetting(L"itemPadding.left"), 0, 48);
     s.itemPaddingRight =
         std::clamp(Wh_GetIntSetting(L"itemPadding.right"), 0, 48);
@@ -10247,7 +10266,11 @@ constexpr UINT kMsgBrowseFolder = WM_APP + 27;
 ////////////////////////////////////////////////////////////////////////////////
 // The settings, page by page
 
-enum class Kind { Page, Header, Bool, Int, Choice, Color, Folder, MenuItems };
+// Used as a field's glyph for the git branch icon of the bottom bar (see
+// MakeGitIcon).
+constexpr WCHAR kGitGlyph[] = L"git";
+
+enum class Kind { Page, Header, Bool, Int, Choice, Color, Folder, Font, MenuItems };
 
 struct Choice {
     PCWSTR value;
@@ -10359,15 +10382,51 @@ constexpr Field Folder(PCWSTR key,
     return {Kind::Folder, key, title, description, glyph, 0, 0, nullptr, 0};
 }
 
+// A font family, chosen from the installed fonts.
+constexpr Field Font(PCWSTR key,
+                     PCWSTR title,
+                     PCWSTR description,
+                     PCWSTR glyph) {
+    return {Kind::Font, key, title, description, glyph, 0, 0, nullptr, 0};
+}
+
 // The list of the custom context menu items, edited on its own.
 constexpr Field MenuList() {
     return {Kind::MenuItems, nullptr, nullptr, nullptr, nullptr, 0, 0, nullptr, 0};
 }
 
+// The installed font families, sorted, without the vertical (@) ones.
+std::vector<std::wstring> InstalledFontFamilies() {
+    std::set<std::wstring> names;
+    HDC dc = GetDC(nullptr);
+    if (dc) {
+        LOGFONTW filter{};
+        filter.lfCharSet = DEFAULT_CHARSET;
+        EnumFontFamiliesExW(
+            dc, &filter,
+            [](const LOGFONTW* font, const TEXTMETRICW*, DWORD,
+               LPARAM param) -> int {
+                if (font->lfFaceName[0] && font->lfFaceName[0] != L'@') {
+                    reinterpret_cast<std::set<std::wstring>*>(param)->insert(
+                        font->lfFaceName);
+                }
+                return 1;
+            },
+            reinterpret_cast<LPARAM>(&names), 0);
+        ReleaseDC(nullptr, dc);
+    }
+    std::vector<std::wstring> sorted(names.begin(), names.end());
+    std::sort(sorted.begin(), sorted.end(),
+              [](std::wstring const& a, std::wstring const& b) {
+                  return _wcsicmp(a.c_str(), b.c_str()) < 0;
+              });
+    return sorted;
+}
+
 const Field kFields[] = {
     Page(L"layout", L"Layout",
-         L"The sidebar, the content panel, what is shown around the file "
-         L"list and the mouse.",
+         L"New windows and tabs, the navigation buttons, what is shown at the "
+         L"bottom of the panel and the mouse.",
          L"\xE8A9"),
     Header(L"New windows and tabs"),
     Pick(L"defaultFolder", L"Default folder",
@@ -10382,20 +10441,6 @@ const Field kFields[] = {
          L"Folders opened from outside File Explorer open as tabs of the "
          L"open window.",
          L"\xE8A7"),
-    Header(L"Sidebar and panel"),
-    Int(L"sidebarWidth", L"Sidebar width",
-        L"In pixels at 100% scaling.", L"\xE799", 120, 600),
-    Int(L"panelGap", L"Panel spacing",
-        L"Space between the content panel and the right and bottom edges of "
-        L"the window, in pixels at 100% scaling.",
-        L"\xE740", 0, 48),
-    Int(L"panelRadius", L"Panel corner radius", L"In pixels at 100% scaling.",
-        L"\xE739", 0, 24),
-    Bool(L"headerInPanel",
-         L"Move the address bar and command bar into the panel",
-         L"Uses File Explorer's own address bar and command bar, and draws "
-         L"the tabs as rounded pills.",
-         L"\xE71B"),
     Header(L"Navigation buttons"),
     Bool(L"navButtonsInSidebar", L"Navigation buttons in the sidebar",
          L"Moves the back, forward, up and refresh buttons next to Home in "
@@ -10414,7 +10459,7 @@ const Field kFields[] = {
          L"The Git icon and the branch of the current folder in the bottom "
          L"left corner of the panel, when Git is installed and the folder is "
          L"in a Git repository.",
-         L"\xE943"),
+         kGitGlyph),
     Bool(L"showViewButtons", L"Show the view buttons",
          L"Details and Large icons buttons in the bottom right corner of the "
          L"panel (not shown in This PC).",
@@ -10428,19 +10473,10 @@ const Field kFields[] = {
          L"A double-click on an empty part of the file list opens the parent "
          L"folder.",
          L"\xE74A"),
-    Header(L"This PC"),
-    Bool(L"modernDriveBars", L"Modern drive usage bars",
-         L"Draws the drive usage bars in This PC as thin rounded bars in the "
-         L"accent color.",
-         L"\xEDA2"),
-    Bool(L"sidebar.showUserFolder", L"Show the user item in This PC",
-         L"Your user name in the sidebar's This PC group, above the drives. "
-         L"Click it to open your profile folder.",
-         L"\xE77B"),
 
     Page(L"appearance", L"Appearance",
-         L"The backdrop of the window, the look of the content panel, the "
-         L"separators, the selection and the row padding.",
+         L"The backdrop of the window, the content panel and its separators, "
+         L"the selection, the row padding and the drive bars of This PC.",
          L"\xE790"),
     // Shown as a gallery of tiles under a "Themes" header.
     Pick(L"theme", L"Theme",
@@ -10464,10 +10500,17 @@ const Field kFields[] = {
           L"Background of the panel. Auto matches the file list (191919 in "
           L"dark mode, FFFFFF in light mode).",
           L"\xE771"),
-    Header(L"Sidebar separators"),
-    Bool(L"separators.afterHome", L"After Home", L"", L"\xE76F"),
-    Bool(L"separators.afterFavorites", L"After the favorites", L"",
-         L"\xE76F"),
+    Int(L"panelRadius", L"Panel corner radius", L"In pixels at 100% scaling.",
+        L"\xE739", 0, 24),
+    Int(L"panelGap", L"Panel spacing",
+        L"Space between the content panel and the right and bottom edges of "
+        L"the window, in pixels at 100% scaling.",
+        L"\xE740", 0, 48),
+    Bool(L"headerInPanel",
+         L"Move the address bar and command bar into the panel",
+         L"Uses File Explorer's own address bar and command bar, and draws "
+         L"the tabs as rounded pills.",
+         L"\xE71B"),
     Header(L"Panel separators"),
     Bool(L"separators.afterNavigationBar",
          L"Between the address bar and the command bar", L"", L"\xE76F"),
@@ -10483,6 +10526,12 @@ const Field kFields[] = {
           L"Auto uses the Windows accent color.", L"\xE790"),
     Bool(L"selection.roundedMarquee", L"Rounded drag-selection rectangle",
          L"", L"\xE8B3"),
+    Header(L"Item font"),
+    Font(L"itemFont", L"Font family",
+         L"The font of the file list.",
+         L"\xE8D2"),
+    Int(L"itemFontSize", L"Font size",
+        L"In points. 0 keeps File Explorer's size.", L"\xE8E9", 0, 36),
     Header(L"Item padding"),
     Int(L"itemPadding.left", L"Left",
         L"Added inside each row of the Details and List views, in pixels at "
@@ -10491,9 +10540,17 @@ const Field kFields[] = {
     Int(L"itemPadding.right", L"Right", L"", L"\xE76C", 0, 48),
     Int(L"itemPadding.top", L"Top", L"", L"\xE70E", 0, 24),
     Int(L"itemPadding.bottom", L"Bottom", L"", L"\xE70D", 0, 24),
+    Header(L"This PC"),
+    Bool(L"modernDriveBars", L"Modern drive usage bars",
+         L"Draws the drive usage bars in This PC as thin rounded bars in the "
+         L"accent color.",
+         L"\xEDA2"),
 
     Page(L"sidebar", L"Sidebar",
-         L"What the Mica sidebar shows.", L"\xE90C"),
+         L"The size of the Mica sidebar, what it shows and its separators.",
+         L"\xE90C"),
+    Int(L"sidebarWidth", L"Width",
+        L"In pixels at 100% scaling.", L"\xE799", 120, 600),
     Header(L"Favorites"),
     Bool(L"sidebar.showFavorites", L"Show favorites",
          L"The folders pinned to Quick access.", L"\xE734"),
@@ -10516,12 +10573,20 @@ const Field kFields[] = {
          L"\xE80F"),
     Bool(L"sidebar.showDrives", L"Show This PC", L"This PC and its drives.",
          L"\xEDA2"),
+    Bool(L"sidebar.showUserFolder", L"Show the user item in This PC",
+         L"Your user name in the sidebar's This PC group, above the drives. "
+         L"Click it to open your profile folder.",
+         L"\xE77B"),
     Bool(L"sidebar.showShelf", L"Show the shelf",
          L"A temporary holding area for files.", L"\xE7B8"),
     Bool(L"showSettings", L"Show the Settings button",
          L"Opens this window. When hidden, the settings can still be changed "
          L"in Windhawk.",
          L"\xE713"),
+    Header(L"Separators"),
+    Bool(L"separators.afterHome", L"After Home", L"", L"\xE76F"),
+    Bool(L"separators.afterFavorites", L"After the favorites", L"",
+         L"\xE76F"),
 
     Page(L"customMenu", L"Custom Context Menu",
          L"Hold Alt and right-click in the file list to show your own menu "
@@ -10556,7 +10621,7 @@ bool IsValueField(Field const& field) {
 
 bool IsStringField(Field const& field) {
     return field.kind == Kind::Choice || field.kind == Kind::Color ||
-           field.kind == Kind::Folder;
+           field.kind == Kind::Folder || field.kind == Kind::Font;
 }
 
 struct Value {
@@ -10606,6 +10671,8 @@ const FieldDefault kFieldDefaults[] = {
     {L"separators.afterFavorites", 0, L""},
     {L"separators.afterNavigationBar", 0, L""},
     {L"separators.afterCommandBar", 1, L""},
+    {L"itemFont", 0, L""},
+    {L"itemFontSize", 0, L""},
     {L"itemPadding.left", 2, L""},
     {L"itemPadding.right", 2, L""},
     {L"itemPadding.top", 4, L""},
@@ -10658,6 +10725,8 @@ std::wstring DescribeDefaultValue(Field const& field, Value const& value) {
             return value.text.empty() ? L"Auto" : value.text;
         case Kind::Folder:
             return value.text.empty() ? L"Empty" : value.text;
+        case Kind::Font:
+            return value.text.empty() ? L"File Explorer's font" : value.text;
         default:
             return L"";
     }
@@ -11518,6 +11587,7 @@ bool ImportSettingsText(std::wstring const& text,
             }
             case Kind::Color:
             case Kind::Folder:
+            case Kind::Font:
                 value.text = TrimText(it->second);
                 break;
             default:
@@ -11751,6 +11821,26 @@ muxc::FontIcon MakeGlyph(PCWSTR glyph, double size) {
     icon.Glyph(glyph);
     icon.FontSize(size);
     return icon;
+}
+
+// The bottom bar's git branch icon (see PaintGitIcon), `size` DIPs large: on
+// the same 24 x 24 grid, the line and the branch thicker than the rings.
+mux::FrameworkElement MakeGitIcon(double size) {
+    std::wstring xaml =
+        L"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/"
+        L"presentation' Width='" +
+        std::to_wstring(size) + L"' Height='" + std::to_wstring(size) +
+        L"'><Canvas Width='24' Height='24'>"
+        L"<Path Stroke='{ThemeResource TextFillColorPrimaryBrush}' "
+        L"StrokeThickness='3' "
+        L"Data='M7,5.7 L7,18.3 M17,9.4 C17,13 11,12.5 7,15'/>"
+        L"<Path Stroke='{ThemeResource TextFillColorPrimaryBrush}' "
+        L"StrokeThickness='2' "
+        L"Data='M9.4,3.3 A2.4,2.4 0 1 1 4.6,3.3 A2.4,2.4 0 1 1 9.4,3.3 "
+        L"M9.4,20.7 A2.4,2.4 0 1 1 4.6,20.7 A2.4,2.4 0 1 1 9.4,20.7 "
+        L"M19.4,7 A2.4,2.4 0 1 1 14.6,7 A2.4,2.4 0 1 1 19.4,7'/>"
+        L"</Canvas></Viewbox>";
+    return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
 }
 
 muxc::Button MakeTextButton(PCWSTR text) {
@@ -12750,7 +12840,9 @@ muxc::Border Window::MakeCard(PCWSTR glyph,
     int textColumn = 0;
     if (glyph) {
         AddGridColumn(grid, AutoLength());
-        auto icon = MakeGlyph(glyph, 20);
+        mux::FrameworkElement icon = wcscmp(glyph, kGitGlyph) == 0
+                                         ? MakeGitIcon(20)
+                                         : MakeGlyph(glyph, 20);
         icon.VerticalAlignment(mux::VerticalAlignment::Center);
         grid.Children().Append(icon);
         textColumn = 1;
@@ -12906,6 +12998,47 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
 
         case Kind::Color:
             return MakeColorControl(index);
+
+        case Kind::Font: {
+            // The first entry keeps File Explorer's font.
+            muxc::ComboBox comboBox;
+            comboBox.MinWidth(240);
+            comboBox.MaxDropDownHeight(400);
+            std::vector<std::wstring> families = InstalledFontFamilies();
+            std::wstring current = m_values[index].text;
+            if (!current.empty() &&
+                std::find_if(families.begin(), families.end(),
+                             [&](std::wstring const& family) {
+                                 return _wcsicmp(family.c_str(),
+                                                 current.c_str()) == 0;
+                             }) == families.end()) {
+                families.insert(families.begin(), current);
+            }
+            comboBox.Items().Append(BoxString(L"File Explorer's font"));
+            int selected = 0;
+            for (size_t i = 0; i < families.size(); i++) {
+                comboBox.Items().Append(BoxString(families[i]));
+                if (!current.empty() &&
+                    _wcsicmp(families[i].c_str(), current.c_str()) == 0) {
+                    selected = static_cast<int>(i) + 1;
+                }
+            }
+            comboBox.SelectedIndex(selected);
+            comboBox.SelectionChanged(
+                [this, index, families](wf::IInspectable const& sender,
+                                        muxc::SelectionChangedEventArgs const&) {
+                    int selected =
+                        sender.as<muxc::ComboBox>().SelectedIndex();
+                    if (selected < 0 ||
+                        selected > static_cast<int>(families.size())) {
+                        return;
+                    }
+                    m_values[index].text =
+                        selected == 0 ? L"" : families[selected - 1];
+                    OnModelChanged();
+                });
+            return comboBox;
+        }
 
         case Kind::Folder: {
             muxc::StackPanel panel;
@@ -13486,6 +13619,22 @@ void Window::ResetField(int index) {
                             break;
                         }
                     }
+                }
+                break;
+            case Kind::Font:
+                // The first entry is File Explorer's font.
+                if (auto comboBox = control.try_as<muxc::ComboBox>()) {
+                    int selected = 0;
+                    auto items = comboBox.Items();
+                    for (uint32_t i = 1;
+                         !defaultValue.text.empty() && i < items.Size(); i++) {
+                        if (winrt::unbox_value_or<winrt::hstring>(
+                                items.GetAt(i), L"") == defaultValue.text) {
+                            selected = static_cast<int>(i);
+                            break;
+                        }
+                    }
+                    comboBox.SelectedIndex(selected);
                 }
                 break;
             default:
@@ -22177,6 +22326,105 @@ BOOL WINAPI BitBlt_Hook(HDC hdc,
     return BitBlt_Original(hdc, x, y, cx, cy, hdcSrc, x1, y1, rop);
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Item font
+
+// File Explorer's item font (the icon title font) at 96 DPI, read once.
+WCHAR g_iconFontFace[LF_FACESIZE];
+float g_iconFontPt;
+std::once_flag g_iconFontOnce;
+
+void ReadIconFont() {
+    LOGFONTW font{};
+    if (SystemParametersInfoForDpi(SPI_GETICONTITLELOGFONT, sizeof(font),
+                                   &font, 0, 96)) {
+        wcscpy_s(g_iconFontFace, font.lfFaceName);
+        g_iconFontPt = std::abs(font.lfHeight) * 72.0f / 96;
+    }
+}
+
+// The fonts of the mod which replace File Explorer's, by the font they
+// replace. Keyed by what the font looks like rather than its handle, as
+// handles are reused once a font is deleted. Replaced when the settings
+// change; the old ones are kept, as a device context may still use them.
+struct ItemFontKey {
+    LONG height, width, weight;
+    BYTE italic, underline, strikeOut, charSet, quality;
+    UINT dpi;
+    auto operator<=>(ItemFontKey const&) const = default;
+};
+std::mutex g_itemFontMutex;
+std::map<ItemFontKey, HFONT> g_itemFonts;
+std::vector<HFONT> g_oldItemFonts;
+
+bool ItemFontActive() {
+    return g_settings.itemFont[0] || g_settings.itemFontSize > 0;
+}
+
+// The font to draw with instead of `font`, or null to keep it: fonts in the
+// item font's family get the chosen family, and those of its size the chosen
+// size.
+HFONT ItemFontFor(HFONT font) {
+    LOGFONTW logFont;
+    if (GetObjectW(font, sizeof(logFont), &logFont) != sizeof(logFont))
+        return nullptr;
+    std::call_once(g_iconFontOnce, ReadIconFont);
+    if (!g_iconFontFace[0] ||
+        _wcsicmp(logFont.lfFaceName, g_iconFontFace) != 0) {
+        return nullptr;
+    }
+    UINT dpi = t_dpi ? t_dpi : 96;
+    ItemFontKey key{logFont.lfHeight,    logFont.lfWidth,
+                    logFont.lfWeight,    logFont.lfItalic,
+                    logFont.lfUnderline, logFont.lfStrikeOut,
+                    logFont.lfCharSet,   logFont.lfQuality,
+                    dpi};
+    std::lock_guard<std::mutex> lock(g_itemFontMutex);
+    auto it = g_itemFonts.find(key);
+    if (it != g_itemFonts.end())
+        return it->second;
+    bool changed = false;
+    if (g_settings.itemFontSize > 0 && logFont.lfHeight < 0) {
+        float pt = -logFont.lfHeight * 72.0f / dpi;
+        if (std::abs(pt - g_iconFontPt) < 0.6f) {
+            logFont.lfHeight = -MulDiv(g_settings.itemFontSize, dpi, 72);
+            logFont.lfWidth = 0;
+            changed = true;
+        }
+    }
+    if (g_settings.itemFont[0]) {
+        wcscpy_s(logFont.lfFaceName, g_settings.itemFont);
+        changed = true;
+    }
+    HFONT replacement = changed ? CreateFontIndirectW(&logFont) : nullptr;
+    g_itemFonts[key] = replacement;
+    return replacement;
+}
+
+// Called when the item font settings change.
+void ResetItemFonts() {
+    std::lock_guard<std::mutex> lock(g_itemFontMutex);
+    for (auto const& [key, font] : g_itemFonts) {
+        if (font)
+            g_oldItemFonts.push_back(font);
+    }
+    g_itemFonts.clear();
+}
+
+// The file list draws and measures its text with the font selected into the
+// device context, so the font is replaced there. That way a change applies
+// to the open windows too (DirectUI keeps the fonts it created).
+using SelectObject_t = decltype(&SelectObject);
+SelectObject_t SelectObject_Original;
+HGDIOBJ WINAPI SelectObject_Hook(HDC hdc, HGDIOBJ object) {
+    if (t_attachedWindows > 0 && !g_unloading && object && ItemFontActive() &&
+        GetObjectType(object) == OBJ_FONT) {
+        if (HFONT replacement = ItemFontFor(static_cast<HFONT>(object)))
+            object = replacement;
+    }
+    return SelectObject_Original(hdc, object);
+}
+
 bool IsTabPartWindow(HWND hWnd) {
     for (PCWSTR className : {L"SHELLDLL_DefView", L"DirectUIHWND",
                              L"DUIViewWndClassName", L"ShellTabWindowClass",
@@ -23319,6 +23567,8 @@ BOOL Wh_ModInit() {
     WindhawkUtils::SetFunctionHook(WindowFromPoint, WindowFromPoint_Hook,
                                    &WindowFromPoint_Original);
     WindhawkUtils::SetFunctionHook(BitBlt, BitBlt_Hook, &BitBlt_Original);
+    WindhawkUtils::SetFunctionHook(SelectObject, SelectObject_Hook,
+                                   &SelectObject_Original);
     WindhawkUtils::SetFunctionHook(FillRect, FillRect_Hook, &FillRect_Original);
     WindhawkUtils::SetFunctionHook(GetSysColor, GetSysColor_Hook,
                                    &GetSysColor_Original);
@@ -23426,9 +23676,16 @@ void Wh_ModSettingsChanged() {
     int oldPadding[4] = {g_settings.itemPaddingLeft, g_settings.itemPaddingTop,
                          g_settings.itemPaddingRight,
                          g_settings.itemPaddingBottom};
+    std::wstring oldFont = g_settings.itemFont;
+    int oldFontSize = g_settings.itemFontSize;
     LoadSettings();
+    bool fontChanged = oldFont != g_settings.itemFont ||
+                       oldFontSize != g_settings.itemFontSize;
+    if (fontChanged)
+        ResetItemFonts();
+    // The rows are measured again for the new padding or font.
     g_rowPaddingChanged =
-        oldPadding[0] != g_settings.itemPaddingLeft ||
+        fontChanged || oldPadding[0] != g_settings.itemPaddingLeft ||
         oldPadding[1] != g_settings.itemPaddingTop ||
         oldPadding[2] != g_settings.itemPaddingRight ||
         oldPadding[3] != g_settings.itemPaddingBottom;
