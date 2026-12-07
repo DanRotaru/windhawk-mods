@@ -94,6 +94,7 @@ Explorer).
 | Use a single File Explorer window | off | When on, a folder opened from outside File Explorer (desktop, taskbar, Win+E, other apps) opens as a new tab of the open window instead of another window |
 | Double-click empty space to go up | on | A double-click on an empty part of the file list opens the parent folder |
 | Modern drive usage bars | on | On the Appearance page. Thin rounded bars in the accent color in This PC (red when a drive is nearly full) |
+| Home-style drag image | on | On the Appearance page. Files and folders dragged from the file list follow the pointer as a rounded tile with their icon and name, like on the Home page, instead of File Explorer's white box |
 
 ## How it works
 

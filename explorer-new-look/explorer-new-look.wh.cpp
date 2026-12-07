@@ -36,6 +36,9 @@ Gives the Windows 11 File Explorer a modern two-part layout:
 - **Rounded selections**: hover, selection and the drag-selection rectangle
   are drawn as rounded rectangles with a 1 px margin, so neighbouring selected
   rows stay visually separate.
+- **Home-style drag image**: files and folders dragged from the file list
+  follow the pointer as a translucent rounded tile with their icon and name,
+  like items dragged on the Home page, instead of File Explorer's white box.
 
 Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File
 Explorer.
@@ -330,6 +333,12 @@ tested and may not work well in every case.
   - roundedMarquee: true
     $name: Rounded drag-selection rectangle
   $name: Selection
+- homeStyleDragImage: true
+  $name: Home-style drag image
+  $description: >-
+    Files and folders dragged from the file list follow the pointer as a
+    rounded tile with their icon and name, like on the Home page, instead of
+    File Explorer's white box
 - modernDriveBars: true
   $name: Modern drive usage bars
   $description: >-
@@ -753,6 +762,7 @@ struct Settings {
     COLORREF selectionColor = RGB(0x00, 0x78, 0xD4);
     bool roundedMarquee = true;
     bool modernDriveBars = true;
+    bool homeStyleDragImage = true;
     bool separatorAfterHome = true;
     bool separatorAfterFavorites = false;
     bool separatorAfterNavigationBar = false;
@@ -1060,6 +1070,7 @@ void LoadSettings() {
 
     s.roundedMarquee = Wh_GetIntSetting(L"selection.roundedMarquee") != 0;
     s.modernDriveBars = Wh_GetIntSetting(L"modernDriveBars") != 0;
+    s.homeStyleDragImage = Wh_GetIntSetting(L"homeStyleDragImage") != 0;
     s.separatorAfterHome = Wh_GetIntSetting(L"separators.afterHome") != 0;
     s.separatorAfterFavorites =
         Wh_GetIntSetting(L"separators.afterFavorites") != 0;
@@ -2924,6 +2935,7 @@ enum HitKind {
     kHitSettings,
     kHitToggle,
     kHitHomeItem,
+    kHitHomeDrive,  // A drive on the Home page; index into `drives`.
     kHitHomeAdd,
     kHitHomeGroup,
     kHitNav,
@@ -3009,6 +3021,10 @@ struct WindowState {
     // sidebar button in the tab row, and the backdrop tint right of the
     // panel. Elements drawn by the sidebar window can't be clicked there.
     muxc::Primitives::Popup zonePopup{nullptr};
+    // Over the top of the Home page, where the hidden address bar and command
+    // bar are: their island would take the clicks otherwise.
+    muxc::Primitives::Popup homeHeaderPopup{nullptr};
+    SIZE homeHeaderSize{};
     muxc::Primitives::Popup togglePopup{nullptr};
     muxc::Primitives::Popup rightPopup{nullptr};
     std::vector<std::pair<winrt::weak_ref<wf::IInspectable>,
@@ -3223,6 +3239,7 @@ struct WindowState {
     std::vector<HomeEntry> home;
     std::unordered_map<std::wstring, winrt::com_ptr<ID2D1Bitmap>> homeBitmaps;
     std::set<int> homeSelection;  // Indexes into `home`.
+    int homeDriveSelected = -1;   // Index into `drives`.
     // The drag-selection rectangle on the Home page, in DIPs.
     bool homeMarquee = false;
     D2D1_POINT_2F homeMarqueeStart{};
@@ -3297,8 +3314,20 @@ std::atomic<int> g_homeGrouped{-1};
 bool HomeGrouped() {
     int value = g_homeGrouped.load();
     if (value < 0) {
-        value = Wh_GetIntValue(L"homeGrouped", 1) != 0;
+        value = Wh_GetIntValue(L"homeGrouped", 0) != 0;
         g_homeGrouped = value;
+    }
+    return value != 0;
+}
+
+// Whether the Home page shows the drives at its top.
+std::atomic<int> g_homeShowDrives{-1};
+
+bool HomeShowDrives() {
+    int value = g_homeShowDrives.load();
+    if (value < 0) {
+        value = Wh_GetIntValue(L"homeShowDrives", 0) != 0;
+        g_homeShowDrives = value;
     }
     return value != 0;
 }
@@ -3771,6 +3800,7 @@ void SaveAndSet(WindowState* s,
 
 void TeardownRoundedTabs(WindowState* s);
 void UpdateRoundedTabs(WindowState* s);
+void UpdateHeaderForHome(WindowState* s);
 
 void RestoreHeader(WindowState* s) {
     if (s->layoutRevoker) {
@@ -4409,6 +4439,9 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
     s->headerApplied = true;
     if (commandBarControl)
         StyleCommandBar(s, commandBarControl);
+    // The Home page may have opened before the header was found.
+    if (s->homeOpen)
+        UpdateHeaderForHome(s);
 
     // Room for the sidebar button left of the tabs, where the tabs were last
     // lined up.
@@ -4558,6 +4591,8 @@ void StyleCommandBar(WindowState* s,
                        mux::FrameworkElement::MarginProperty(),
                        winrt::box_value(s->commandBase));
             s->commandBarControl = TryMakeWeak(commandBarControl);
+            if (s->homeOpen)
+                UpdateHeaderForHome(s);
         }
         muxc::Grid rootGrid = CommandBarRootGrid(commandBarControl);
         if (rootGrid) {
@@ -5422,6 +5457,11 @@ RECT SplitButtonRect(WindowState* s, int centerY) {
 }
 
 void MeasureHeader(WindowState* s) {
+    // While the header is applied, a failed measurement (the address bar
+    // being rebuilt for a moment) keeps the last position: dropping it moves
+    // the panel's top down to the file list for a frame, which flickers.
+    int lastTop = s->headerApplied ? s->headerTopPx : -1;
+    int lastBottom = s->headerApplied ? s->navBottomPx : -1;
     s->headerTopPx = -1;
     s->toggleRect = {};
     s->splitRect = {};
@@ -5433,6 +5473,9 @@ void MeasureHeader(WindowState* s) {
     if (MeasureXamlElement(s, s->navBar, &navRect)) {
         s->headerTopPx = navRect.top;
         s->navBottomPx = navRect.bottom;
+    } else {
+        s->headerTopPx = lastTop;
+        s->navBottomPx = lastBottom;
     }
 
     RECT tabsRect;
@@ -6152,10 +6195,28 @@ bool MeasureActiveTab(WindowState* s, HWND tab) {
 }
 
 RECT HomeRect(WindowState* s) {
+    // The address bar and the command bar are hidden while the Home page is
+    // open (UpdateHeaderForHome); the page takes their place.
+    LONG top = s->headerApplied && s->panelTop < s->tabTop
+                   ? s->panelTop
+                   : s->tabTop;
     // In the split view, over the active pane only.
-    if (s->splitOn && s->activePane >= 0)
-        return s->paneRect[s->activePane];
-    return {s->asideW, s->tabTop, s->panelRight, s->contentBottom};
+    if (s->splitOn && s->activePane >= 0) {
+        RECT pane = s->paneRect[s->activePane];
+        pane.top = top;
+        return pane;
+    }
+    return {s->asideW, top, s->panelRight, s->contentBottom};
+}
+
+// The part of the Home page over the hidden address bar and command bar
+// (empty when the Home page is closed).
+RECT HomeHeaderRect(WindowState* s) {
+    if (!s->homeOpen)
+        return {};
+    RECT area = HomeRect(s);
+    area.bottom = std::min<LONG>(area.bottom, s->tabTop);
+    return area.bottom > area.top ? area : RECT{};
 }
 
 // Where the sidebar window's part of the sidebar starts.
@@ -6690,14 +6751,44 @@ std::wstring FormatStatus(int count,
     return text;
 }
 
+// Hides File Explorer's address bar and command bar while the Home page is
+// open, and shows them again when it closes. They keep their place (only
+// invisible), so nothing else moves; the Home page's top takes their clicks
+// (homeHeaderPopup).
+void UpdateHeaderForHome(WindowState* s) {
+    if (!s->headerApplied)
+        return;
+    bool hide = s->homeOpen;
+    try {
+        for (auto const* weak : {&s->navBar, &s->commandBarControl}) {
+            auto object = weak->get();
+            auto element =
+                object ? object.try_as<mux::FrameworkElement>() : nullptr;
+            if (!element)
+                continue;
+            if (element.Opacity() != (hide ? 0.0 : 1.0)) {
+                SaveAndSet(s, element, mux::UIElement::OpacityProperty(),
+                           winrt::box_value(hide ? 0.0 : 1.0));
+            }
+        }
+    } catch (...) {
+        Wh_Log(L"Error %08X", winrt::to_hresult().value);
+    }
+}
+
 void CloseHome(WindowState* s) {
     if (!s->homeOpen)
         return;
     s->homeOpen = false;
+    UpdateHeaderForHome(s);
     s->hover = -1;
     Relayout(s);
     UpdateRegion(s);
-    InvalidateRect(s->overlay, nullptr, FALSE);
+    // Painted right away: the address bar and the command bar show again at
+    // once, over what the Home page left under them, and File Explorer is
+    // usually busy opening a folder now, which would hold the paint back.
+    RedrawWindow(s->overlay, nullptr, nullptr,
+                 RDW_INVALIDATE | RDW_UPDATENOW);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -7563,7 +7654,7 @@ void RequestLoad(WindowState* s, bool force) {
         return;
 
     auto* params = new LoadParams{s->overlay, g_settings.showFavorites,
-                                  g_settings.showDrives,
+                                  g_settings.showDrives || HomeShowDrives(),
                                   g_settings.showUserFolder};
     g_workerCount++;
     HANDLE thread = CreateThread(nullptr, 0, LoadThread, params, 0, nullptr);
@@ -7640,6 +7731,7 @@ void OnSideData(WindowState* s, SideData* data) {
     FreeItems(s->drives);
     s->favorites = std::move(data->favorites);
     s->drives = std::move(data->drives);
+    s->homeDriveSelected = -1;
     delete data;
     InvalidateRect(s->overlay, nullptr, FALSE);
 }
@@ -8625,18 +8717,15 @@ winrt::com_ptr<ID2D1Bitmap> CreateBitmapFromIcon(ID2D1RenderTarget* rt,
     return bitmap;
 }
 
-// The shell's icon of a path, `size` pixels large.
-winrt::com_ptr<ID2D1Bitmap> CreateShellItemBitmap(ID2D1RenderTarget* rt,
-                                                  std::wstring const& path,
-                                                  int size) {
+// An image of a shell item from its image factory, `size` pixels large.
+winrt::com_ptr<ID2D1Bitmap> CreateImageFactoryBitmap(
+    ID2D1RenderTarget* rt,
+    IShellItemImageFactory* factory,
+    int size,
+    SIIGBF flags) {
     winrt::com_ptr<ID2D1Bitmap> result;
-    winrt::com_ptr<IShellItemImageFactory> factory;
     HBITMAP hBitmap = nullptr;
-    if (SUCCEEDED(SHCreateItemFromParsingName(path.c_str(), nullptr,
-                                              IID_PPV_ARGS(factory.put()))) &&
-        SUCCEEDED(factory->GetImage({size, size},
-                                    SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK,
-                                    &hBitmap)) &&
+    if (factory && SUCCEEDED(factory->GetImage({size, size}, flags, &hBitmap)) &&
         hBitmap) {
         BITMAP bm{};
         GetObjectW(hBitmap, sizeof(bm), &bm);
@@ -8662,6 +8751,19 @@ winrt::com_ptr<ID2D1Bitmap> CreateShellItemBitmap(ID2D1RenderTarget* rt,
         DeleteObject(hBitmap);
     }
     return result;
+}
+
+// The shell's icon of a path, `size` pixels large.
+winrt::com_ptr<ID2D1Bitmap> CreateShellItemBitmap(ID2D1RenderTarget* rt,
+                                                  std::wstring const& path,
+                                                  int size) {
+    winrt::com_ptr<IShellItemImageFactory> factory;
+    if (FAILED(SHCreateItemFromParsingName(path.c_str(), nullptr,
+                                           IID_PPV_ARGS(factory.put())))) {
+        return nullptr;
+    }
+    return CreateImageFactoryBitmap(rt, factory.get(), size,
+                                    SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK);
 }
 
 // An image file, scaled down to fit `size` pixels.
@@ -9593,6 +9695,11 @@ void PaintPanelOverGlass(WindowState* s, HPAINTBUFFER buffer,
     auto e0 = edges(shapes[0]);
     auto e1 = edges(shapes[1]);
     RECT home = s->homeOpen ? HomeRect(s) : RECT{};
+    // The Home page reaches up over the (hidden) header; that part has its
+    // color added already by the header area, and adding it twice shows a
+    // lighter band.
+    home.top = std::max<LONG>(
+        home.top, HeaderBottom(s, s->splitOn ? s->activePane : 0));
     auto eh = s->splitOn ? edges(shapes[s->activePane]) : edges(shapes[0]);
     Area areas[] = {
         {{shapes[0].left, s->panelTop, shapes[0].right, HeaderBottom(s, 0)},
@@ -9929,6 +10036,72 @@ void PaintHome(Painter& p) {
     }
     y += 52;
 
+    const float tileW = kHomeTileW;
+    const float tileH = kHomeTileH;
+    const float tileGap = 8;
+    int columns = std::max(1, static_cast<int>((x1 - x0 + tileGap) /
+                                               (tileW + tileGap)));
+    int iconPx = MulDiv(40, s->dpi, 96);
+    bool grouped = HomeGrouped();
+
+    // The drives, at the top. Like the items, a click selects one and a
+    // double click opens it.
+    if (HomeShowDrives()) {
+        std::vector<int> drives;
+        for (size_t i = 0; i < s->drives.size(); i++) {
+            if (!s->drives[i].glyph)  // Not the user folder.
+                drives.push_back(static_cast<int>(i));
+        }
+        if (!drives.empty()) {
+            if (grouped) {
+                p.Text(L"Drives", g_text.section.get(), {x0, y, x1, y + 28},
+                       p.palette.text);
+                y += 32;
+            } else {
+                y += 4;
+            }
+            for (size_t n = 0; n < drives.size(); n++) {
+                auto const& drive = s->drives[drives[n]];
+                int row = static_cast<int>(n) / columns;
+                int column = static_cast<int>(n) % columns;
+                D2D1_RECT_F r{x0 + column * (tileW + tileGap),
+                              y + row * (tileH + tileGap),
+                              x0 + column * (tileW + tileGap) + tileW,
+                              y + row * (tileH + tileGap) + tileH};
+                int hit = p.AddHit(r, kHitHomeDrive, drives[n]);
+                p.ItemBackground(hit, r, s->homeDriveSelected == drives[n],
+                                 8);
+                float cx = (r.left + r.right) / 2;
+                ID2D1Bitmap* bitmap = nullptr;
+                if (s->rt) {
+                    std::wstring key = L"drive:" + drive.parsing;
+                    auto it = s->homeBitmaps.find(key);
+                    if (it == s->homeBitmaps.end()) {
+                        it = s->homeBitmaps
+                                 .emplace(key, CreateShellItemBitmap(
+                                                   s->rt.get(), drive.parsing,
+                                                   iconPx))
+                                 .first;
+                    }
+                    bitmap = it->second.get();
+                }
+                if (bitmap) {
+                    p.BitmapFit(bitmap,
+                                {cx - 20, r.top + 12, cx + 20, r.top + 52},
+                                1.0f);
+                } else if (drive.icon) {
+                    p.Icon(drive.icon,
+                           {cx - 16, r.top + 16, cx + 16, r.top + 48});
+                }
+                p.Text(drive.name.c_str(), g_text.tile.get(),
+                       {r.left + 6, r.top + 60, r.right - 6, r.top + 82},
+                       p.palette.text);
+            }
+            int rows = static_cast<int>((drives.size() + columns - 1) / columns);
+            y += rows * (tileH + tileGap) + 16;
+        }
+    }
+
     if (s->home.empty()) {
         p.Text(L"\uE718", g_text.icon32.get(), {x0, y + 40, x1, y + 90},
                p.palette.textSecondary);
@@ -9940,13 +10113,6 @@ void PaintHome(Painter& p) {
         y += 160;
     }
 
-    const float tileW = kHomeTileW;
-    const float tileH = kHomeTileH;
-    const float tileGap = 8;
-    int columns = std::max(1, static_cast<int>((x1 - x0 + tileGap) /
-                                               (tileW + tileGap)));
-    int iconPx = MulDiv(40, s->dpi, 96);
-
     struct Section {
         HomeKind kind;
         PCWSTR title;  // null: all items, without a heading
@@ -9957,7 +10123,6 @@ void PaintHome(Painter& p) {
                                        {HomeKind::Command, L"Commands"},
                                        {HomeKind::Website, L"Websites"}};
     static const Section kTogether[] = {{HomeKind::Folder, nullptr}};
-    bool grouped = HomeGrouped();
     Section const* sectionsBegin = grouped ? kGrouped : kTogether;
     Section const* sectionsEnd =
         grouped ? std::end(kGrouped) : std::end(kTogether);
@@ -10063,6 +10228,432 @@ void PaintHome(Painter& p) {
     if (s->homeScroll > s->homeMaxScroll)
         s->homeScroll = s->homeMaxScroll;
     ClipHits(s, firstHit, top, bottom);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Home-style drag image
+//
+// Windows draws dragged items in a window of its own (SysDragImage), which in
+// File Explorer puts them on a white box, whatever image it is given. So for
+// drags started in the file list that window is cloaked, and the mod shows a
+// layered window of its own instead, a tile like a dragged item on the Home
+// page with the drop description ("Move to ...") below it. DoDragDrop calls
+// the drop source's GiveFeedback after every pointer move, which is where the
+// window follows the pointer.
+
+constexpr float kDragImageMargin = 12;  // Room for the count badge.
+constexpr float kDragCaptionGap = 6;
+constexpr float kDragCaptionH = 26;
+constexpr PCWSTR kDragImageClassName = L"ExplorerNewLookDragImage";
+std::atomic<bool> g_dragImageClassRegistered;
+std::atomic<int> g_customDrags;  // Drags showing the mod's window.
+
+struct DragImage {
+    HWND hWnd = nullptr;
+    winrt::com_ptr<IDataObject> data;
+    winrt::com_ptr<IShellItem> first;
+    std::wstring name;
+    UINT count = 0;
+    float scale = 1;
+    std::wstring caption;
+    bool rendered = false;
+    SIZE size{};
+    POINT hotspot{};  // The pointer in the window.
+    std::vector<HWND> cloaked;
+};
+
+// "Move to %1" with its insert, as the drop target set it.
+std::wstring ReadDropDescription(IDataObject* data) {
+    static CLIPFORMAT format = static_cast<CLIPFORMAT>(
+        RegisterClipboardFormatW(CFSTR_DROPDESCRIPTION));
+    FORMATETC fe{format, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    STGMEDIUM medium{};
+    if (!data || FAILED(data->GetData(&fe, &medium)))
+        return {};
+    std::wstring text;
+    if (medium.tymed == TYMED_HGLOBAL && medium.hGlobal &&
+        GlobalSize(medium.hGlobal) >= sizeof(DROPDESCRIPTION)) {
+        if (auto* desc =
+                static_cast<DROPDESCRIPTION*>(GlobalLock(medium.hGlobal))) {
+            if (desc->type != DROPIMAGE_INVALID &&
+                desc->type != DROPIMAGE_NONE) {
+                WCHAR message[MAX_PATH];
+                WCHAR insert[MAX_PATH];
+                wcsncpy_s(message, desc->szMessage, _TRUNCATE);
+                wcsncpy_s(insert, desc->szInsert, _TRUNCATE);
+                text = message;
+                size_t at = text.find(L"%1");
+                if (at != std::wstring::npos)
+                    text.replace(at, 2, insert);
+            }
+            GlobalUnlock(medium.hGlobal);
+        }
+    }
+    ReleaseStgMedium(&medium);
+    return text;
+}
+
+// Draws the tile (and the caption) into the window, sized to fit.
+void RenderDragImage(DragImage* d) {
+    float scale = d->scale;
+    float tileW = kHomeTileW + 2 * kDragImageMargin;
+    float tileH = kHomeTileH + 2 * kDragImageMargin;
+
+    winrt::com_ptr<IDWriteTextLayout> layout;
+    float captionW = 0;
+    if (!d->caption.empty() && g_dwriteFactory && g_text.status) {
+        if (SUCCEEDED(g_dwriteFactory->CreateTextLayout(
+                d->caption.c_str(), static_cast<UINT32>(d->caption.size()),
+                g_text.status.get(), 480, kDragCaptionH, layout.put()))) {
+            DWRITE_TEXT_METRICS metrics{};
+            layout->GetMetrics(&metrics);
+            captionW = std::min(480.0f, metrics.width) + 20;
+            layout->SetMaxWidth(captionW - 20);
+            layout->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        }
+    }
+    float widthDip = std::max(tileW, captionW + 2);
+    float heightDip =
+        tileH + (layout ? kDragCaptionGap + kDragCaptionH + 2 - kDragImageMargin
+                        : 0);
+    UINT width = static_cast<UINT>(std::ceil(widthDip * scale));
+    UINT height = static_cast<UINT>(std::ceil(heightDip * scale));
+
+    BITMAPINFO bmi{};
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth = static_cast<LONG>(width);
+    bmi.bmiHeader.biHeight = -static_cast<LONG>(height);
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biBitCount = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+    void* bits = nullptr;
+    HDC screen = GetDC(nullptr);
+    HDC dc = CreateCompatibleDC(screen);
+    HBITMAP dib =
+        CreateDIBSection(screen, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    if (!dib || !bits) {
+        if (dib)
+            DeleteObject(dib);
+        DeleteDC(dc);
+        ReleaseDC(nullptr, screen);
+        return;
+    }
+    HGDIOBJ old = SelectObject(dc, dib);
+
+    winrt::com_ptr<ID2D1DCRenderTarget> rt;
+    winrt::com_ptr<ID2D1SolidColorBrush> brush;
+    bool drawn = false;
+    auto props = D2D1::RenderTargetProperties(
+        D2D1_RENDER_TARGET_TYPE_SOFTWARE,
+        D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,
+                          D2D1_ALPHA_MODE_PREMULTIPLIED),
+        96 * scale, 96 * scale);
+    RECT bounds{0, 0, static_cast<LONG>(width), static_cast<LONG>(height)};
+    if (g_d2dFactory &&
+        SUCCEEDED(g_d2dFactory->CreateDCRenderTarget(&props, rt.put())) &&
+        SUCCEEDED(rt->BindDC(dc, &bounds)) &&
+        SUCCEEDED(rt->CreateSolidColorBrush(D2D1::ColorF(0, 0, 0, 0),
+                                            brush.put()))) {
+        rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+
+        // Fetched again only when the caption changes.
+        int iconPx = static_cast<int>(std::lround(40 * scale));
+        winrt::com_ptr<ID2D1Bitmap> icon;
+        winrt::com_ptr<IShellItemImageFactory> imageFactory;
+        if (d->first && SUCCEEDED(d->first->QueryInterface(
+                            IID_PPV_ARGS(imageFactory.put())))) {
+            icon = CreateImageFactoryBitmap(rt.get(), imageFactory.get(),
+                                            iconPx, SIIGBF_BIGGERSIZEOK);
+        }
+
+        Palette palette = GetPalette();
+        COLORREF neutral = g_darkMode ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0);
+        auto fill = [&](D2D1_RECT_F rect, D2D1_COLOR_F color, float radius) {
+            brush->SetColor(color);
+            rt->FillRoundedRectangle(D2D1::RoundedRect(rect, radius, radius),
+                                     brush.get());
+        };
+        auto stroke = [&](D2D1_RECT_F rect, float radius) {
+            brush->SetColor(ColorF(neutral, g_darkMode ? 0.12f : 0.1f));
+            D2D1_RECT_F inner{rect.left + 0.5f, rect.top + 0.5f,
+                              rect.right - 0.5f, rect.bottom - 0.5f};
+            rt->DrawRoundedRectangle(D2D1::RoundedRect(inner, radius, radius),
+                                     brush.get(), 1);
+        };
+        float tileLeft = (widthDip - tileW) / 2 + kDragImageMargin;
+        D2D1_RECT_F r{tileLeft, kDragImageMargin, tileLeft + kHomeTileW,
+                      kDragImageMargin + kHomeTileH};
+
+        rt->BeginDraw();
+        rt->Clear(D2D1::ColorF(0, 0, 0, 0));
+        // Like the Home page's dragged tile, translucent over the panel; here
+        // the panel color is part of the tile, so it reads on any backdrop.
+        rt->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), nullptr,
+                                            D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+                                            D2D1::IdentityMatrix(), 0.9f),
+                      nullptr);
+        fill(r, palette.panel, 8);
+        fill(r, palette.selectedFill, 8);
+        stroke(r, 8);
+        float cx = (r.left + r.right) / 2;
+        ID2D1Bitmap* iconBitmap = icon.get();
+        if (iconBitmap) {
+            D2D1_SIZE_U px = iconBitmap->GetPixelSize();
+            float fit = std::min(40.0f / std::max(1u, px.width),
+                                 40.0f / std::max(1u, px.height));
+            float w = px.width * fit;
+            float h = px.height * fit;
+            float top = r.top + 12 + (40 - h) / 2;
+            rt->DrawBitmap(iconBitmap, {cx - w / 2, top, cx + w / 2, top + h},
+                           1.0f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        } else if (g_text.icon32) {
+            brush->SetColor(palette.textSecondary);
+            PCWSTR glyph = L"\uE8A5";  // Document.
+            rt->DrawText(glyph, 1, g_text.icon32.get(),
+                         {cx - 24, r.top + 8, cx + 24, r.top + 56},
+                         brush.get());
+        }
+        if (!d->name.empty() && g_text.tile) {
+            brush->SetColor(palette.text);
+            rt->DrawText(d->name.c_str(), static_cast<UINT32>(d->name.size()),
+                         g_text.tile.get(),
+                         {r.left + 6, r.top + 60, r.right - 6, r.top + 82},
+                         brush.get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
+        rt->PopLayer();
+
+        if (d->count > 1 && g_text.tile) {
+            WCHAR text[16];
+            swprintf_s(text, ARRAYSIZE(text), L"%u", d->count);
+            float badgeW = std::max(24.0f, 12.0f + 7.0f * wcslen(text));
+            D2D1_RECT_F badge{r.right - badgeW + 10, r.top - 8, r.right + 10,
+                              r.top + 12};
+            fill(badge, ColorF(SelectionColor(), 1.0f), 10);
+            brush->SetColor(D2D1::ColorF(1, 1, 1, 1));
+            rt->DrawText(text, static_cast<UINT32>(wcslen(text)),
+                         g_text.tile.get(), badge, brush.get(),
+                         D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
+
+        if (layout) {
+            float top = r.bottom + kDragCaptionGap;
+            float left = (widthDip - captionW) / 2;
+            D2D1_RECT_F pill{left, top, left + captionW, top + kDragCaptionH};
+            D2D1_COLOR_F back = palette.panel;
+            back.a = 0.95f;
+            fill(pill, back, 6);
+            fill(pill, palette.selectedFill, 6);
+            stroke(pill, 6);
+            brush->SetColor(palette.text);
+            rt->DrawTextLayout({left + 10, top}, layout.get(), brush.get(),
+                               D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
+        drawn = SUCCEEDED(rt->EndDraw());
+    }
+
+    if (drawn) {
+        float tileCenter = widthDip / 2;
+        d->hotspot = {static_cast<LONG>(tileCenter * scale),
+                      static_cast<LONG>((kDragImageMargin + 58) * scale)};
+        d->size = {static_cast<LONG>(width), static_cast<LONG>(height)};
+        POINT cursor{};
+        GetCursorPos(&cursor);
+        POINT dst{cursor.x - d->hotspot.x, cursor.y - d->hotspot.y};
+        POINT src{0, 0};
+        BLENDFUNCTION blend{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+        UpdateLayeredWindow(d->hWnd, screen, &dst, &d->size, dc, &src, 0,
+                            &blend, ULW_ALPHA);
+        d->rendered = true;
+    }
+    SelectObject(dc, old);
+    DeleteObject(dib);
+    DeleteDC(dc);
+    ReleaseDC(nullptr, screen);
+}
+
+void MoveDragImage(DragImage* d) {
+    std::wstring caption = ReadDropDescription(d->data.get());
+    if (!d->rendered || caption != d->caption) {
+        d->caption = std::move(caption);
+        RenderDragImage(d);
+        if (d->rendered)
+            ShowWindow(d->hWnd, SW_SHOWNOACTIVATE);
+        return;
+    }
+    POINT cursor{};
+    GetCursorPos(&cursor);
+    SetWindowPos(d->hWnd, HWND_TOPMOST, cursor.x - d->hotspot.x,
+                 cursor.y - d->hotspot.y, 0, 0,
+                 SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+void CloakWindow(HWND hWnd, bool cloak) {
+    BOOL value = cloak;
+    auto set = DwmSetWindowAttribute_Original ? DwmSetWindowAttribute_Original
+                                              : DwmSetWindowAttribute;
+    set(hWnd, DWMWA_CLOAK, &value, sizeof(value));
+}
+
+// Windows' drag image windows of this process.
+std::vector<HWND> SystemDragImageWindows() {
+    std::vector<HWND> result;
+    EnumWindows(
+        [](HWND hWnd, LPARAM param) -> BOOL {
+            DWORD pid = 0;
+            GetWindowThreadProcessId(hWnd, &pid);
+            if (pid == GetCurrentProcessId() &&
+                IsWindowClass(hWnd, L"SysDragImage")) {
+                reinterpret_cast<std::vector<HWND>*>(param)->push_back(hWnd);
+            }
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&result));
+    return result;
+}
+
+// Wraps File Explorer's drop source to move the window with the pointer.
+class DragImageDropSource : public IDropSource {
+   public:
+    DragImageDropSource(IDropSource* inner, DragImage* image)
+        : image(image) {
+        this->inner.copy_from(inner);
+    }
+
+    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid,
+                                             void** ppv) override {
+        if (!ppv)
+            return E_POINTER;
+        if (riid == IID_IUnknown || riid == IID_IDropSource) {
+            *ppv = static_cast<IDropSource*>(this);
+            AddRef();
+            return S_OK;
+        }
+        // IDropSourceNotify and the like go to File Explorer's.
+        return inner->QueryInterface(riid, ppv);
+    }
+    ULONG STDMETHODCALLTYPE AddRef() override { return ++refs; }
+    ULONG STDMETHODCALLTYPE Release() override {
+        ULONG count = --refs;
+        if (!count)
+            delete this;
+        return count;
+    }
+    HRESULT STDMETHODCALLTYPE QueryContinueDrag(BOOL escape,
+                                                DWORD keys) override {
+        return inner->QueryContinueDrag(escape, keys);
+    }
+    HRESULT STDMETHODCALLTYPE GiveFeedback(DWORD effect) override {
+        if (image && image->hWnd)
+            MoveDragImage(image);
+        return inner->GiveFeedback(effect);
+    }
+
+    DragImage* image;
+
+   private:
+    std::atomic<ULONG> refs{1};
+    winrt::com_ptr<IDropSource> inner;
+};
+
+LRESULT CALLBACK DragImageWndProc(HWND hWnd,
+                                  UINT msg,
+                                  WPARAM wParam,
+                                  LPARAM lParam) {
+    if (msg == WM_NCHITTEST)
+        return HTTRANSPARENT;
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+// The File Explorer window a drag on this thread starts from, if any.
+HWND DragSourceExplorerWindow() {
+    HWND hWnd = GetForegroundWindow();
+    if (!hWnd ||
+        GetWindowThreadProcessId(hWnd, nullptr) != GetCurrentThreadId()) {
+        return nullptr;
+    }
+    return IsWindowClass(hWnd, L"CabinetWClass") ? hWnd : nullptr;
+}
+
+// Sets the drag up, or returns false to leave it to Windows.
+bool BeginDragImage(DragImage* d, IDataObject* data) {
+    HWND explorer = DragSourceExplorerWindow();
+    if (!explorer)
+        return false;
+    winrt::com_ptr<IShellItemArray> items;
+    DWORD count = 0;
+    if (FAILED(SHCreateShellItemArrayFromDataObject(
+            data, IID_PPV_ARGS(items.put()))) ||
+        FAILED(items->GetCount(&count)) || count == 0 ||
+        FAILED(items->GetItemAt(0, d->first.put()))) {
+        return false;
+    }
+    PWSTR display = nullptr;
+    if (SUCCEEDED(d->first->GetDisplayName(SIGDN_NORMALDISPLAY, &display)) &&
+        display) {
+        d->name = display;
+        CoTaskMemFree(display);
+    }
+    d->count = count;
+    d->data.copy_from(data);
+    UINT dpi = GetDpiForWindow(explorer);
+    d->scale = (dpi ? dpi : 96) / 96.0f;
+
+    if (!g_dragImageClassRegistered.exchange(true)) {
+        WNDCLASSEXW wc{sizeof(wc)};
+        wc.lpfnWndProc = DragImageWndProc;
+        wc.hInstance = GetCurrentModuleHandle();
+        wc.lpszClassName = kDragImageClassName;
+        RegisterClassExW(&wc);
+    }
+    d->hWnd = CreateWindowExW(
+        WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW |
+            WS_EX_NOACTIVATE | WS_EX_TOPMOST,
+        kDragImageClassName, L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr,
+        GetCurrentModuleHandle(), nullptr);
+    if (!d->hWnd)
+        return false;
+
+    g_customDrags++;
+    d->cloaked = SystemDragImageWindows();
+    for (HWND hWnd : d->cloaked)
+        CloakWindow(hWnd, true);
+    MoveDragImage(d);
+    return true;
+}
+
+void EndDragImage(DragImage* d) {
+    if (d->hWnd)
+        DestroyWindow(d->hWnd);
+    d->hWnd = nullptr;
+    if (--g_customDrags == 0) {
+        for (HWND hWnd : SystemDragImageWindows())
+            CloakWindow(hWnd, false);
+    }
+}
+
+// Called for each new window: one Windows creates for a drag the mod shows.
+void OnWindowCreatedForDrag(HWND hWnd) {
+    if (g_customDrags > 0 && IsWindowClass(hWnd, L"SysDragImage"))
+        CloakWindow(hWnd, true);
+}
+
+using DoDragDrop_t = decltype(&DoDragDrop);
+DoDragDrop_t DoDragDrop_Original;
+HRESULT WINAPI DoDragDrop_Hook(LPDATAOBJECT data,
+                               LPDROPSOURCE source,
+                               DWORD okEffects,
+                               LPDWORD effect) {
+    if (!g_settings.homeStyleDragImage || g_unloading || !data || !source)
+        return DoDragDrop_Original(data, source, okEffects, effect);
+    DragImage image;
+    if (!BeginDragImage(&image, data))
+        return DoDragDrop_Original(data, source, okEffects, effect);
+    auto* wrapper = new DragImageDropSource(source, &image);
+    HRESULT hr = DoDragDrop_Original(data, wrapper, okEffects, effect);
+    wrapper->image = nullptr;
+    wrapper->Release();
+    EndDragImage(&image);
+    return hr;
 }
 
 void PaintBackdropTint(Painter& p) {
@@ -10545,6 +11136,12 @@ const Field kFields[] = {
          L"Draws the drive usage bars in This PC as thin rounded bars in the "
          L"accent color.",
          L"\xEDA2"),
+    Header(L"Dragging"),
+    Bool(L"homeStyleDragImage", L"Home-style drag image",
+         L"Files and folders dragged from the file list follow the pointer as "
+         L"a rounded tile with their icon and name, like on the Home page, "
+         L"instead of File Explorer's white box.",
+         L"çC2"),
 
     Page(L"sidebar", L"Sidebar",
          L"The size of the Mica sidebar, what it shows and its separators.",
@@ -10682,6 +11279,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"selection.color", 0, L""},
     {L"selection.roundedMarquee", 1, L""},
     {L"modernDriveBars", 1, L""},
+    {L"homeStyleDragImage", 1, L""},
     {L"doubleClickUp", 1, L""},
     {L"defaultFolder", 0, L"explorer"},
     {L"defaultFolderPath", 0, L""},
@@ -14647,8 +15245,10 @@ void OpenHome(WindowState* s) {
     s->homeOpenedAt = s->currentParsing;
     s->homeScroll = 0;
     s->homeSelection.clear();
+    s->homeDriveSelected = -1;
     s->homeMarquee = false;
     SyncHome(s);
+    UpdateHeaderForHome(s);
     Relayout(s);
     UpdateRegion(s);
     InvalidateRect(s->overlay, nullptr, FALSE);
@@ -17154,6 +17754,27 @@ void SetHomeGrouped(WindowState* s, bool grouped) {
         InvalidateRect(overlay, nullptr, FALSE);
 }
 
+void SetHomeShowDrives(WindowState* s, bool show) {
+    g_homeShowDrives = show ? 1 : 0;
+    Wh_SetIntValue(L"homeShowDrives", show ? 1 : 0);
+    s->homeScroll = 0;
+    // The drives are loaded only for the sidebar's This PC otherwise.
+    std::vector<HWND> overlays;
+    {
+        std::lock_guard<std::mutex> lock(g_windowsMutex);
+        for (auto const& [hWnd, other] : g_windows) {
+            if (other->overlay)
+                overlays.push_back(other->overlay);
+        }
+    }
+    for (HWND overlay : overlays) {
+        // On each window's own thread.
+        if (show && !g_settings.showDrives)
+            PostMessageW(overlay, kMsgFavoritesChanged, 0, 0);
+        InvalidateRect(overlay, nullptr, FALSE);
+    }
+}
+
 void AppendGroupingItems(HMENU popup, UINT groupedId, UINT togetherId) {
     bool grouped = HomeGrouped();
     AppendMenuW(popup, MF_STRING, groupedId, L"Group by type");
@@ -17164,16 +17785,21 @@ void AppendGroupingItems(HMENU popup, UINT groupedId, UINT togetherId) {
 
 // The dropdown right of Add.
 void ShowHomeGroupMenu(WindowState* s, POINT pt) {
-    enum { kGrouped = 1, kTogether };
+    enum { kGrouped = 1, kTogether, kShowDrives };
     HMENU popup = CreatePopupMenu();
     if (!popup)
         return;
     AppendGroupingItems(popup, kGrouped, kTogether);
+    AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(popup, MF_STRING | (HomeShowDrives() ? MF_CHECKED : 0),
+                kShowDrives, L"Show drives");
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                     pt.x, pt.y, s->overlay, nullptr);
     DestroyMenu(popup);
     if (command == kGrouped || command == kTogether)
         SetHomeGrouped(s, command == kGrouped);
+    else if (command == kShowDrives)
+        SetHomeShowDrives(s, !HomeShowDrives());
 }
 
 // Right click on empty space of the Home page.
@@ -17472,7 +18098,18 @@ void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
         case kHitToggle:
             ToggleSidebar(s);
             break;
+        case kHitHomeDrive:
+            if (hit.index >= (int)s->drives.size())
+                break;
+            if (newWindow) {
+                Navigate(s, s->drives[hit.index].pidl, true);
+            } else {
+                s->homeDriveSelected = hit.index;
+                s->homeSelection.clear();
+            }
+            break;
         case kHitHomeItem:
+            s->homeDriveSelected = -1;
             if (newWindow) {
                 ActivateHomeItem(s, hit.index, true);
             } else if (GetKeyState(VK_CONTROL) & 0x8000) {
@@ -18193,6 +18830,10 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
                                          : item.target + L" " + item.args;
             }
             return L"";
+        case kHitHomeDrive:
+            return hit.index < (int)s->drives.size()
+                       ? s->drives[hit.index].parsing
+                       : L"";
         case kHitHomeGroup:
             return L"Grouping";
         case kHitShelfClear:
@@ -18573,7 +19214,8 @@ enum class ZoneInput { Move, Press, Release, Leave, Wheel };
 void ForwardZoneInput(HWND hWnd,
                       mux::UIElement const& root,
                       mux::Input::PointerRoutedEventArgs const& e,
-                      ZoneInput kind) {
+                      ZoneInput kind,
+                      bool homeHeader) {
     if (g_unloading)
         return;
     WindowState* s = FindWindowState(hWnd);
@@ -18583,8 +19225,13 @@ void ForwardZoneInput(HWND hWnd,
     auto position = point.Position();
     auto properties = point.Properties();
     double scale = root.XamlRoot() ? root.XamlRoot().RasterizationScale() : 1;
-    POINT client{static_cast<LONG>(std::lround(position.X * scale)),
-                 s->zoneTop + static_cast<LONG>(std::lround(position.Y * scale))};
+    POINT origin{0, s->zoneTop};
+    if (homeHeader) {
+        RECT area = HomeHeaderRect(s);
+        origin = {area.left, area.top};
+    }
+    POINT client{origin.x + static_cast<LONG>(std::lround(position.X * scale)),
+                 origin.y + static_cast<LONG>(std::lround(position.Y * scale))};
 
     WPARAM keys = 0;
     if (properties.IsLeftButtonPressed())
@@ -18644,7 +19291,10 @@ void ForwardZoneInput(HWND hWnd,
     t_forwardingInput = false;
 }
 
-mux::UIElement BuildZoneCatcher(WindowState* s, double width, double height) {
+mux::UIElement BuildZoneCatcher(WindowState* s,
+                                double width,
+                                double height,
+                                bool homeHeader = false) {
     muxc::Grid root;
     root.Width(width);
     root.Height(height);
@@ -18653,11 +19303,12 @@ mux::UIElement BuildZoneCatcher(WindowState* s, double width, double height) {
 
     HWND hWnd = s->hWnd;
     auto weak = winrt::make_weak(root);
-    auto handler = [hWnd, weak](ZoneInput kind) {
-        return [hWnd, weak, kind](wf::IInspectable const&,
-                                  mux::Input::PointerRoutedEventArgs const& e) {
+    auto handler = [hWnd, weak, homeHeader](ZoneInput kind) {
+        return [hWnd, weak, kind, homeHeader](
+                   wf::IInspectable const&,
+                   mux::Input::PointerRoutedEventArgs const& e) {
             if (auto element = weak.get())
-                ForwardZoneInput(hWnd, element, e, kind);
+                ForwardZoneInput(hWnd, element, e, kind, homeHeader);
         };
     };
     auto moved = root.PointerMoved(handler(ZoneInput::Move));
@@ -18700,6 +19351,8 @@ void TeardownXamlSidebar(WindowState* s) {
     }
     s->xamlRevokers.clear();
     ClosePopup(s->zonePopup);
+    ClosePopup(s->homeHeaderPopup);
+    s->homeHeaderSize = {};
     ClosePopup(s->togglePopup);
     ClosePopup(s->rightPopup);
     ClosePopup(s->splitPopup);
@@ -19474,6 +20127,27 @@ void UpdateXamlSidebar(WindowState* s) {
                 popup.IsOpen(true);
         } else {
             ClosePopup(s->zonePopup);
+        }
+
+        // The top of the Home page, over the hidden header.
+        RECT homeHeader = HomeHeaderRect(s);
+        if (!IsRectEmpty(&homeHeader)) {
+            SIZE size{homeHeader.right - homeHeader.left,
+                      homeHeader.bottom - homeHeader.top};
+            auto popup = EnsurePopup(s->homeHeaderPopup, xamlRoot);
+            if (rebuild || !popup.Child() || size.cx != s->homeHeaderSize.cx ||
+                size.cy != s->homeHeaderSize.cy) {
+                popup.Child(BuildZoneCatcher(s, dip(size.cx), dip(size.cy),
+                                             true));
+                s->homeHeaderSize = size;
+            }
+            popup.HorizontalOffset(dip(homeHeader.left - islandRect.left));
+            popup.VerticalOffset(dip(homeHeader.top - islandRect.top));
+            if (!popup.IsOpen())
+                popup.IsOpen(true);
+        } else {
+            ClosePopup(s->homeHeaderPopup);
+            s->homeHeaderSize = {};
         }
 
         // The tint right of the panel, over the island.
@@ -21827,6 +22501,18 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 return 0;
             }
             if (uMsg == WM_LBUTTONDBLCLK && hit >= 0 &&
+                s->hits[hit].kind == kHitHomeDrive) {
+                int index = s->hits[hit].index;
+                if (index >= 0 && index < (int)s->drives.size()) {
+                    s->homeDriveSelected = -1;
+                    Navigate(s, s->drives[index].pidl, false);
+                    CloseHome(s);
+                }
+                if (IsWindow(hWnd))
+                    InvalidateRect(hWnd, nullptr, FALSE);
+                return 0;
+            }
+            if (uMsg == WM_LBUTTONDBLCLK && hit >= 0 &&
                 s->hits[hit].kind == kHitHomeItem) {
                 int index = s->hits[hit].index;
                 s->homeSelection = {index};
@@ -21842,6 +22528,7 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 if (x >= zone.left && x < zone.right && y >= zone.top &&
                     y < zone.bottom) {
                     bool add = GetKeyState(VK_CONTROL) & 0x8000;
+                    s->homeDriveSelected = -1;
                     if (!add)
                         s->homeSelection.clear();
                     s->homeMarqueeBase = s->homeSelection;
@@ -21935,7 +22622,8 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             if (hit >= 0) {
                 Hit target = s->hits[hit];
                 if (target.kind == kHitFavorite || target.kind == kHitDrive ||
-                    target.kind == kHitHomeItem) {
+                    target.kind == kHitHomeItem ||
+                    target.kind == kHitHomeDrive) {
                     POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
                     ClientToScreen(hWnd, &pt);
                     Activate(s, target, true, pt);
@@ -21978,8 +22666,14 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             } else if (target.kind == kHitFavorite &&
                 target.index < (int)s->favorites.size()) {
                 ShowShellContextMenu(s, s->favorites[target.index].pidl, pt);
-            } else if (target.kind == kHitDrive &&
+            } else if ((target.kind == kHitDrive ||
+                        target.kind == kHitHomeDrive) &&
                        target.index < (int)s->drives.size()) {
+                if (target.kind == kHitHomeDrive) {
+                    s->homeDriveSelected = target.index;
+                    s->homeSelection.clear();
+                    InvalidateRect(hWnd, nullptr, FALSE);
+                }
                 ShowShellContextMenu(s, s->drives[target.index].pidl, pt);
             } else if (target.kind == kHitShelfItem) {
                 std::wstring path = ShelfPathAt(target.index);
@@ -23185,6 +23879,8 @@ HWND WINAPI CreateWindowExW_Hook(DWORD dwExStyle,
     }
     if (hWnd && hWndParent && !g_unloading)
         RenameBox::TryAttach(hWnd, hWndParent);
+    if (hWnd)
+        OnWindowCreatedForDrag(hWnd);
     return hWnd;
 }
 
@@ -23572,6 +24268,8 @@ BOOL Wh_ModInit() {
     WindhawkUtils::SetFunctionHook(FillRect, FillRect_Hook, &FillRect_Original);
     WindhawkUtils::SetFunctionHook(GetSysColor, GetSysColor_Hook,
                                    &GetSysColor_Original);
+    WindhawkUtils::SetFunctionHook(DoDragDrop, DoDragDrop_Hook,
+                                   &DoDragDrop_Original);
 
     HookDirectUI();
     HookExplorerFrameSymbols();
@@ -23647,6 +24345,8 @@ void Wh_ModUninit() {
         UnregisterClassW(kOverlayClassName, GetCurrentModuleHandle());
         UnregisterClassW(kBackingClassName, GetCurrentModuleHandle());
     }
+    if (g_dragImageClassRegistered)
+        UnregisterClassW(kDragImageClassName, GetCurrentModuleHandle());
 
     NinePatch::Uninitialize();
     FreeGlassBuffers();
