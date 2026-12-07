@@ -69,7 +69,7 @@ Explorer).
 | Setting | Default | |
 | --- | --- | --- |
 | Sidebar width | 200 | Pixels at 100% scaling (collapsed: 52) |
-| Theme | Windows | Accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Forest, Darken, Sunset, Midnight, Mocha. Picked from a gallery of tiles at the top of Appearance, with a reset button next to the Themes header |
+| Theme | Windows | Accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Forest, Sunset, Midnight, Mocha, Darken, and the solid File Explorer (its own colors), Onyx and Slate, which cover the backdrop instead of tinting it. Picked from a gallery of tiles at the top of Appearance, with a reset button next to the Themes header |
 | Window backdrop | Mica | Mica, Mica Alt, Acrylic or File Explorer's own |
 | Backdrop darkness | 15% | Tint over the backdrop behind the sidebar and tabs |
 | Panel style | Dark | The backdrop shows through the panel and the file list (dark mode). Dark: darker than the backdrop (*Panel darkness*, 65%). Light: a bit lighter |

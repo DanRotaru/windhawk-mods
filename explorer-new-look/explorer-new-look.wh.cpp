@@ -163,8 +163,10 @@ tested and may not work well in every case.
   $description: >-
     The accent color (selection, drop zones, highlights) and the tint of the
     sidebar, the top bar and the file list. Windows follows the system accent
-    color and keeps the backdrop neutral. The panel color and selection color
-    settings override it.
+    color and keeps the backdrop neutral. File Explorer, Onyx and Slate are
+    solid: they cover the backdrop (no Mica) with fixed colors; File Explorer
+    uses its own colors and the system accent. The panel color and selection
+    color settings override it.
   $options:
   - windows: Windows
   - arkeOrange: Arke orange
@@ -179,10 +181,13 @@ tested and may not work well in every case.
   - graphite: Graphite
   - ocean: Ocean
   - forest: Forest
-  - darken: Darken
   - sunset: Sunset
   - midnight: Midnight
   - mocha: Mocha
+  - darken: Darken
+  - explorer: File Explorer
+  - onyx: Onyx
+  - slate: Slate
 - backdrop: mica
   $name: Window backdrop
   $options:
@@ -627,6 +632,9 @@ constexpr int kBackdropDefault = -1;
 constexpr int kBackdropMica = 2;     // DWMSBT_MAINWINDOW
 constexpr int kBackdropAcrylic = 3;  // DWMSBT_TRANSIENTWINDOW
 constexpr int kBackdropMicaAlt = 4;  // DWMSBT_TABBEDWINDOW
+constexpr int kBackdropNone = 1;     // DWMSBT_NONE
+constexpr DWORD kDwmwaCaptionColor = 35;
+constexpr COLORREF kDwmColorDefault = 0xFFFFFFFF;
 
 // The themes: the accent color (selection, highlights) and the hue of the
 // background tint (sidebar, top bar, file list), as 0xRRGGBB.
@@ -634,6 +642,19 @@ struct ColorPreset {
     PCWSTR value;
     UINT32 color;
     UINT32 tint;
+    // Solid themes cover the backdrop (no Mica showing through) with exact
+    // colors: the sidebar and top bar, and the panel (file list), in dark and
+    // light mode. The dark panel can't be darker than File Explorer's file
+    // list (0x191919): the mod only adds to its color (see GlassTint).
+    bool solid = false;
+    UINT32 darkBackdrop = 0;
+    UINT32 darkPanel = 0;
+    UINT32 lightBackdrop = 0;
+    UINT32 lightPanel = 0;
+    // The accent in light mode, if `color` would be too light there.
+    UINT32 lightColor = 0;
+    // The accent follows the system's, like the Windows theme.
+    bool systemAccent = false;
 };
 
 // The first theme (Windows) follows the system accent color and has no tint.
@@ -651,12 +672,25 @@ const ColorPreset kThemes[] = {
     {L"graphite", 0x7E868C, 0x7E868C},
     {L"ocean", 0x22B8E0, 0x1C6FA8},
     {L"forest", 0x6CCB5F, 0x2E7D4A},
-    // Neutral near-black surfaces with a light gray accent (shadcn/ui-like).
-    {L"darken", 0xD4D4D4, 0x0A0A0A},
     {L"sunset", 0xFF7A59, 0xB0407A},
     {L"midnight", 0x7AA2FF, 0x2C3AA8},
     {L"mocha", 0xD39A62, 0x8A5A3C},
+    // Neutral near-black surfaces with a light gray accent (shadcn/ui-like).
+    {L"darken", 0xD4D4D4, 0x0A0A0A, false, 0, 0, 0, 0, 0x404040},
+    // File Explorer's own colors without Mica, with the system accent.
+    {L"explorer", 0, 0, true, 0x202020, 0x191919, 0xF3F3F3, 0xFFFFFF, 0,
+     true},
+    // Black sidebar and top bar (OLED), light gray accent.
+    {L"onyx", 0xE5E5E5, 0, true, 0x000000, 0x191919, 0xEDEDED, 0xFFFFFF,
+     0x3A3A3A},
+    // Cool blue-gray surfaces, soft blue accent.
+    {L"slate", 0x8AB4F8, 0, true, 0x15181E, 0x1C2028, 0xE8ECF2, 0xFAFBFD,
+     0x3A62B0},
 };
+
+bool IsSolidTheme(int theme) {
+    return theme > 0 && theme < (int)ARRAYSIZE(kThemes) && kThemes[theme].solid;
+}
 
 // The index of a preset by its value, the first one if unknown.
 template <size_t N>
@@ -1090,20 +1124,20 @@ COLORREF SubtractColor(COLORREF a, COLORREF b) {
 }
 
 COLORREF ThemeAccent(int theme, COLORREF systemAccent) {
-    // Darken's light gray accent would vanish on light surfaces: a dark gray
-    // in light mode.
-    if (theme > 0 && theme < (int)ARRAYSIZE(kThemes) &&
-        wcscmp(kThemes[theme].value, L"darken") == 0 && !g_darkMode) {
-        return RGB(0x40, 0x40, 0x40);
+    if (theme <= 0 || theme >= (int)ARRAYSIZE(kThemes) ||
+        kThemes[theme].systemAccent) {
+        return systemAccent;
     }
-    return theme > 0 && theme < (int)ARRAYSIZE(kThemes)
-               ? PresetColor(kThemes[theme].color)
-               : systemAccent;
+    // A light gray accent would vanish on light surfaces.
+    if (kThemes[theme].lightColor && !g_darkMode)
+        return PresetColor(kThemes[theme].lightColor);
+    return PresetColor(kThemes[theme].color);
 }
 
-// The hue of a theme's background tint; false for none (Windows).
+// The hue of a theme's background tint; false for none (Windows) and for
+// solid themes, which have exact colors instead.
 bool ThemeTint(int theme, COLORREF* hue) {
-    if (theme <= 0 || theme >= (int)ARRAYSIZE(kThemes))
+    if (theme <= 0 || theme >= (int)ARRAYSIZE(kThemes) || kThemes[theme].solid)
         return false;
     *hue = PresetColor(kThemes[theme].tint);
     return true;
@@ -1111,6 +1145,10 @@ bool ThemeTint(int theme, COLORREF* hue) {
 
 // The file list color, with the theme's tint.
 COLORREF ThemePanel(int theme, bool dark) {
+    if (IsSolidTheme(theme)) {
+        return PresetColor(dark ? kThemes[theme].darkPanel
+                                : kThemes[theme].lightPanel);
+    }
     COLORREF base = dark ? RGB(0x19, 0x19, 0x19) : RGB(0xFF, 0xFF, 0xFF);
     COLORREF hue;
     if (!ThemeTint(theme, &hue))
@@ -1125,6 +1163,12 @@ struct BackdropTintColor {
 };
 
 BackdropTintColor ComputeBackdropTint(int theme, bool dark, int darkness) {
+    // Opaque: the backdrop doesn't show at all.
+    if (IsSolidTheme(theme)) {
+        return {PresetColor(dark ? kThemes[theme].darkBackdrop
+                                 : kThemes[theme].lightBackdrop),
+                1.0f};
+    }
     COLORREF hue;
     if (!ThemeTint(theme, &hue)) {
         return {dark ? RGB(0, 0, 0) : RGB(0xFF, 0xFF, 0xFF),
@@ -1152,6 +1196,11 @@ COLORREF SelectionColor() {
 BackdropTintColor BackdropTint() {
     return ComputeBackdropTint(g_settings.theme, g_darkMode,
                                g_settings.backdropDarkness);
+}
+
+// The window's backdrop: none for solid themes, which cover it anyway.
+int EffectiveBackdrop() {
+    return IsSolidTheme(g_settings.theme) ? kBackdropNone : g_settings.backdrop;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2836,6 +2885,9 @@ struct WindowState {
     int panelBottom = 0;
     int contentBottom = 0;
     bool translucent = false;
+    // The backdrop and caption color were applied again once the window was
+    // shown (see OnTick).
+    bool backdropShown = false;
     RECT regionKey[12] = {};
     RECT geometryKey[2] = {};
 
@@ -2915,7 +2967,18 @@ struct WindowState {
     // over (see UpdateCaptionTint).
     muxm::LinearGradientBrush tintGradient{nullptr};
     winrt::weak_ref<wf::IInspectable> tintRow;
+    // An element of the mod at the bottom of the tab row which puts the tint
+    // back under the cleared band below the caption buttons.
+    winrt::weak_ref<wf::IInspectable> captionPatch;
     int captionHover = -1;
+    // Solid themes: where the tint was last kept off the caption buttons, in
+    // the row's 0..1 range (left) and DIPs (top).
+    double captionBand[2]{-1, -1};
+    // Where the caption buttons start and end, in pixels from the left of
+    // their bounds: minimize, maximize and close start, close ends. Measured
+    // once for bounds of this size (see MeasureCaptionButtons).
+    SIZE captionLayoutSize{};
+    int captionEdges[4]{};
     bool layoutPosted = false;
     std::vector<SavedValue> saved;
     winrt::weak_ref<wf::IInspectable> navBar;
@@ -3407,12 +3470,41 @@ HRESULT WINAPI DwmExtendFrameIntoClientArea_Hook(HWND hWnd,
 
 using DwmSetWindowAttribute_t = decltype(&DwmSetWindowAttribute);
 DwmSetWindowAttribute_t DwmSetWindowAttribute_Original;
+bool IsAttachedWindow(HWND hWnd) {
+    std::lock_guard<std::mutex> lock(g_windowsMutex);
+    return g_windows.count(hWnd) != 0;
+}
+
+// Solid themes: the caption color, the theme's (see ApplyBackdrop).
+void ApplyCaptionColor(HWND hWnd) {
+    COLORREF caption = kDwmColorDefault;
+    if (IsSolidTheme(g_settings.theme))
+        caption = BackdropTint().color;
+    DwmSetWindowAttribute_Original(hWnd, kDwmwaCaptionColor, &caption,
+                                   sizeof(caption));
+}
+
 HRESULT WINAPI DwmSetWindowAttribute_Hook(HWND hWnd,
                                           DWORD attribute,
                                           LPCVOID value,
                                           DWORD size) {
+    // Solid themes: File Explorer setting its frame up (dark mode, the
+    // caption color) while a window opens would undo the theme's caption
+    // color, which the buttons are drawn on: it's set again after.
+    if (!g_unloading && IsSolidTheme(g_settings.theme) &&
+        (attribute == kDwmwaCaptionColor ||
+         attribute == 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */) &&
+        IsAttachedWindow(hWnd)) {
+        HRESULT result = S_OK;
+        if (attribute != kDwmwaCaptionColor) {
+            result =
+                DwmSetWindowAttribute_Original(hWnd, attribute, value, size);
+        }
+        ApplyCaptionColor(hWnd);
+        return result;
+    }
     if (!g_unloading && attribute == kDwmwaSystemBackdropType && value &&
-        size == sizeof(int) && g_settings.backdrop != kBackdropDefault) {
+        size == sizeof(int) && EffectiveBackdrop() != kBackdropDefault) {
         bool replace = false;
         {
             std::lock_guard<std::mutex> lock(g_windowsMutex);
@@ -3423,16 +3515,23 @@ HRESULT WINAPI DwmSetWindowAttribute_Hook(HWND hWnd,
             }
         }
         if (replace) {
-            int backdrop = g_settings.backdrop;
-            return DwmSetWindowAttribute_Original(hWnd, attribute, &backdrop,
-                                                  sizeof(backdrop));
+            int backdrop = EffectiveBackdrop();
+            HRESULT result = DwmSetWindowAttribute_Original(
+                hWnd, attribute, &backdrop, sizeof(backdrop));
+            if (IsSolidTheme(g_settings.theme))
+                ApplyCaptionColor(hWnd);
+            return result;
         }
     }
     return DwmSetWindowAttribute_Original(hWnd, attribute, value, size);
 }
 
 void ApplyBackdrop(WindowState* s) {
-    int backdrop = g_settings.backdrop;
+    // Solid themes: the caption buttons are drawn on the window's own
+    // background, which the theme's opaque tint can't cover without hiding
+    // them; without a backdrop it's the caption color, set to the theme's.
+    ApplyCaptionColor(s->hWnd);
+    int backdrop = EffectiveBackdrop();
     if (backdrop == kBackdropDefault) {
         if (s->explorerBackdrop < 0)
             return;
@@ -3586,6 +3685,18 @@ void RestoreHeader(WindowState* s) {
         }
         s->layoutRevoker = nullptr;
     }
+    try {
+        auto object = s->captionPatch.get();
+        auto patch = object ? object.try_as<mux::UIElement>() : nullptr;
+        auto parent =
+            patch ? muxm::VisualTreeHelper::GetParent(patch).try_as<muxc::Panel>()
+                  : nullptr;
+        uint32_t index;
+        if (parent && parent.Children().IndexOf(patch, index))
+            parent.Children().RemoveAt(index);
+    } catch (...) {
+    }
+    s->captionPatch = nullptr;
     s->tintGradient = nullptr;
     s->tintRow = nullptr;
     s->captionHover = -1;
@@ -3805,8 +3916,147 @@ void Relayout(WindowState* s);
 HWND FindIsland(HWND hWnd);
 HWND WindowFromPointReal(POINT pt);
 
+constexpr WCHAR kCaptionPatchName[] = L"ExplorerNewLookCaptionPatch";
+
+// A horizontal gradient: `color` between `left` and `right` (fractions of the
+// width), transparent elsewhere.
+muxm::LinearGradientBrush BandBrush(double left, double right,
+                                   winrt::Windows::UI::Color color) {
+    muxm::LinearGradientBrush brush;
+    brush.StartPoint(wf::Point{0, 0});
+    brush.EndPoint(wf::Point{1, 0});
+    auto clear = color;
+    clear.A = 0;
+    double offsets[4] = {left, left, right, right};
+    for (int i = 0; i < 4; i++) {
+        muxm::GradientStop stop;
+        stop.Color(i == 1 || i == 2 ? color : clear);
+        stop.Offset(offsets[i]);
+        brush.GradientStops().Append(stop);
+    }
+    return brush;
+}
+
+// The element of the mod at the bottom of the tab row (see captionPatch),
+// found by its name so there's only one.
+muxc::Border EnsureCaptionPatch(WindowState* s,
+                                mux::FrameworkElement const& row) {
+    auto grid = row.try_as<muxc::Grid>();
+    if (!grid)
+        return nullptr;
+    auto children = grid.Children();
+    for (uint32_t i = 0; i < children.Size(); i++) {
+        auto border = children.GetAt(i).try_as<muxc::Border>();
+        if (border && border.Name() == kCaptionPatchName)
+            return border;
+    }
+    muxc::Border patch;
+    patch.Name(kCaptionPatchName);
+    patch.IsHitTestVisible(false);
+    patch.Visibility(mux::Visibility::Collapsed);
+    // The background inside the border only: the border is the part below
+    // the caption buttons.
+    patch.BackgroundSizing(muxc::BackgroundSizing::InnerBorderEdge);
+    // Covers the whole row like its background, padding included.
+    auto padding = grid.Padding();
+    patch.Margin(mux::Thickness{-padding.Left, -padding.Top, -padding.Right,
+                                -padding.Bottom});
+    muxc::Grid::SetRowSpan(patch, 16);
+    muxc::Grid::SetColumnSpan(patch, 16);
+    children.InsertAt(0, patch);
+    s->captionPatch = TryMakeWeak(patch);
+    return patch;
+}
+
+// The window of File Explorer's title bar which handles the caption buttons:
+// it hit-tests them as HTMINBUTTON, HTMAXBUTTON and HTCLOSE, at the same
+// places the system draws them and their hover.
+HWND FindTitleBarWindow(HWND hWnd) {
+    for (HWND child = GetWindow(hWnd, GW_CHILD); child;
+         child = GetWindow(child, GW_HWNDNEXT)) {
+        if (IsWindowVisible(child) &&
+            IsWindowClass(child, L"TITLE_BAR_SCAFFOLDING_WINDOW_CLASS")) {
+            return child;
+        }
+    }
+    return nullptr;
+}
+
+// The caption button at a point in screen pixels: 0 minimize, 1 maximize,
+// 2 close, -1 none.
+int CaptionButtonAt(HWND titleBar, int x, int y) {
+    DWORD_PTR result = HTNOWHERE;
+    if (!SendMessageTimeoutW(titleBar, WM_NCHITTEST, 0, MAKELPARAM(x, y),
+                             SMTO_ABORTIFHUNG, 50, &result)) {
+        return -1;
+    }
+    switch (static_cast<LRESULT>(result)) {
+        case HTMINBUTTON:
+            return 0;
+        case HTMAXBUTTON:
+            return 1;
+        case HTCLOSE:
+            return 2;
+    }
+    return -1;
+}
+
+// Without the title bar window: the buttons are at the right of their
+// bounds, which have some extra room left of them (about 8 DIPs at 125%).
+double EstimateCaptionButtonWidth(HWND hWnd, RECT const& bounds) {
+    UINT dpi = GetDpiForWindow(hWnd);
+    double extra = 8.0 * (dpi ? dpi : 96) / 96;
+    int width = bounds.right - bounds.left;
+    return (width > extra * 2 ? width - extra : width) / 3.0;
+}
+
+// Finds the caption buttons' edges (captionEdges) by hit-testing the title
+// bar, once for each size of their bounds. Hit-testing also moves the title
+// bar's hover to the point tested, so this tests as few points as it can
+// (a binary search per edge) and then tests the cursor again, which puts the
+// hover back on the button under it before anything is drawn.
+bool MeasureCaptionButtons(WindowState* s,
+                           HWND titleBar,
+                           RECT const& bounds,
+                           POINT cursor) {
+    SIZE size{bounds.right - bounds.left, bounds.bottom - bounds.top};
+    if (size.cx == s->captionLayoutSize.cx &&
+        size.cy == s->captionLayoutSize.cy) {
+        return true;
+    }
+    // Along a row the hit-test goes: caption, minimize, maximize, close.
+    // Edge k is the first x whose button is k or further right.
+    int edges[4];
+    for (int k = 0; k < 3; k++) {
+        int lo = bounds.left, hi = bounds.right;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (CaptionButtonAt(titleBar, mid, cursor.y) >= k)
+                hi = mid;
+            else
+                lo = mid + 1;
+        }
+        edges[k] = lo - bounds.left;
+    }
+    edges[3] = size.cx;
+    CaptionButtonAt(titleBar, cursor.x, cursor.y);
+    for (int k = 0; k < 3; k++) {
+        if (edges[k] >= edges[k + 1])
+            return false;
+    }
+    std::copy(std::begin(edges), std::end(edges), s->captionEdges);
+    s->captionLayoutSize = size;
+    return true;
+}
+
 // Clears the tab row's tint under the caption button the mouse is over
 // (minimize, maximize, close), and puts it back once the mouse leaves.
+// Solid themes: their opaque tint would hide the buttons, which the system
+// draws under the island. It's kept off all three for good (kCaptionAll):
+// there the window's caption color is the theme's (ApplyBackdrop), and the
+// buttons and their own hover show as they are.
+constexpr int kCaptionAll = 3;
+
 void UpdateCaptionTint(WindowState* s) {
     if (!s->tintGradient)
         return;
@@ -3814,21 +4064,56 @@ void UpdateCaptionTint(WindowState* s) {
     RECT bounds{};
     RECT window{};
     POINT cursor{};
-    if (GetCursorPos(&cursor) && GetWindowRect(s->hWnd, &window) &&
+    HWND titleBar = nullptr;
+    double buttonWidth = 0;
+    bool haveBounds =
+        GetWindowRect(s->hWnd, &window) &&
         SUCCEEDED(DwmGetWindowAttribute(s->hWnd, DWMWA_CAPTION_BUTTON_BOUNDS,
                                         &bounds, sizeof(bounds))) &&
-        bounds.right > bounds.left &&
-        GetAncestor(WindowFromPointReal(cursor), GA_ROOT) == s->hWnd) {
+        bounds.right > bounds.left;
+    if (haveBounds)
         OffsetRect(&bounds, window.left, window.top);
+    if (haveBounds && GetCursorPos(&cursor) &&
+        GetAncestor(WindowFromPointReal(cursor), GA_ROOT) == s->hWnd) {
         if (PtInRect(&bounds, cursor)) {
-            int width = (bounds.right - bounds.left) / 3;
-            hover = width > 0 ? std::min(2, (int)(cursor.x - bounds.left) /
-                                                width)
-                              : -1;
+            titleBar = FindTitleBarWindow(s->hWnd);
+            if (titleBar) {
+                hover = CaptionButtonAt(titleBar, cursor.x, cursor.y);
+            } else {
+                buttonWidth = EstimateCaptionButtonWidth(s->hWnd, bounds);
+                int fromRight =
+                    buttonWidth > 0
+                        ? (int)((bounds.right - cursor.x) / buttonWidth)
+                        : 3;
+                if (fromRight < 3)
+                    hover = 2 - fromRight;
+            }
         }
     }
-    if (hover == s->captionHover)
+    if (IsSolidTheme(g_settings.theme)) {
+        if (!haveBounds)
+            return;
+        hover = kCaptionAll;
+    }
+    // The band under all three buttons follows the window's size (below).
+    if (hover == s->captionHover && hover != kCaptionAll)
         return;
+
+    // The hovered button's left and right edges, in screen pixels.
+    double buttonLeft = 0, buttonRight = 0;
+    if (hover == kCaptionAll) {
+        buttonLeft = bounds.left;
+        buttonRight = bounds.right;
+    } else if (hover >= 0 && titleBar && MeasureCaptionButtons(s, titleBar, bounds,
+                                                        cursor)) {
+        buttonLeft = bounds.left + s->captionEdges[hover];
+        buttonRight = bounds.left + s->captionEdges[hover + 1];
+    } else if (hover >= 0) {
+        if (buttonWidth <= 0)
+            buttonWidth = EstimateCaptionButtonWidth(s->hWnd, bounds);
+        buttonLeft = bounds.right - (3 - hover) * buttonWidth;
+        buttonRight = bounds.right - (2 - hover) * buttonWidth;
+    }
 
     try {
         auto object = s->tintRow.get();
@@ -3836,49 +4121,81 @@ void UpdateCaptionTint(WindowState* s) {
         HWND island = FindIsland(s->hWnd);
         RECT islandRect{};
         double width = row ? row.ActualWidth() : 0;
+        double height = row ? row.ActualHeight() : 0;
         if (!row || !row.XamlRoot() || !island ||
             !GetWindowRect(island, &islandRect) || width <= 0) {
             return;
         }
-        s->captionHover = hover;
         auto stops = s->tintGradient.GradientStops();
         if (stops.Size() != 6)
             return;
         auto tintColor = stops.GetAt(0).Color();
+        auto clearColor = tintColor;
+        clearColor.A = 0;
         // Close: cleared, its own red is opaque. Minimize and maximize: their
         // hover is a faint white, so cleared they'd show the bare backdrop;
         // the tint stays there, lighter and weaker, so the button brightens
         // while keeping the theme's color.
-        auto hoverColor = tintColor;
-        if (hover == 2) {
-            hoverColor.A = 0;
-        } else {
+        auto hoverColor = clearColor;
+        if (hover != 2 && hover != kCaptionAll) {
             COLORREF lighter = MixColor(
                 RGB(tintColor.R, tintColor.G, tintColor.B),
                 g_darkMode ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0), 0.08f);
             hoverColor = XamlColor(
                 lighter, static_cast<BYTE>(std::lround(tintColor.A * 0.55)));
         }
-        double left = 1, right = 1;
+        double left = 1, right = 1, top = 0;
         if (hover >= 0) {
             double scale = row.XamlRoot().RasterizationScale();
             auto origin = row.TransformToVisual(nullptr).TransformPoint(
                 wf::Point{0, 0});
-            int buttonWidth = (bounds.right - bounds.left) / 3;
-            auto toRow = [&](int screenX) {
+            auto toRow = [&](double screenX) {
                 double x = (screenX - islandRect.left) / scale - origin.X;
                 return std::clamp(x / width, 0.0, 1.0);
             };
-            left = toRow(bounds.left + hover * buttonWidth);
-            right = hover == 2 ? 1.0
-                               : toRow(bounds.left + (hover + 1) * buttonWidth);
+            left = toRow(buttonLeft);
+            right = hover == 2 || hover == kCaptionAll ? 1.0
+                                                       : toRow(buttonRight);
+            // The tab row is taller than the buttons.
+            top = std::clamp(
+                (bounds.bottom - islandRect.top) / scale - origin.Y, 0.0,
+                std::max(height, 0.0));
         }
-        // Tint | clear between left and right | tint.
+        if (hover == kCaptionAll && s->captionHover == kCaptionAll &&
+            std::abs(left - s->captionBand[0]) < 1e-4 &&
+            std::abs(top - s->captionBand[1]) < 0.5) {
+            return;
+        }
+        s->captionHover = hover;
+        s->captionBand[0] = left;
+        s->captionBand[1] = top;
+
+        // The row's gradient is cleared between left and right, over its
+        // whole height. The patch puts the hover color back above the
+        // buttons' bottom and the tint below it. Without the patch the hover
+        // color is used over the whole height.
+        muxc::Border patch{nullptr};
+        try {
+            patch = EnsureCaptionPatch(s, row);
+        } catch (...) {
+        }
+        auto bandColor = patch ? clearColor : hoverColor;
         double offsets[6] = {0, left, left, right, right, 1};
         for (uint32_t i = 0; i < 6; i++) {
             auto stop = stops.GetAt(i);
             stop.Offset(offsets[i]);
-            stop.Color(hover >= 0 && (i == 2 || i == 3) ? hoverColor : tintColor);
+            stop.Color(hover >= 0 && (i == 2 || i == 3) ? bandColor : tintColor);
+        }
+        if (patch) {
+            if (hover < 0) {
+                patch.Visibility(mux::Visibility::Collapsed);
+            } else {
+                patch.Background(BandBrush(left, right, hoverColor));
+                patch.BorderBrush(BandBrush(left, right, tintColor));
+                patch.BorderThickness(
+                    mux::Thickness{0, 0, 0, std::max(height - top, 0.0)});
+                patch.Visibility(mux::Visibility::Visible);
+            }
         }
     } catch (...) {
     }
@@ -3992,6 +4309,9 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
             auto color = XamlColor(
                 tint.color, static_cast<BYTE>(std::lround(tint.alpha * 255)));
             muxm::LinearGradientBrush gradient;
+            // Horizontal: the default is diagonal, which slants the edges.
+            gradient.StartPoint(wf::Point{0, 0});
+            gradient.EndPoint(wf::Point{1, 0});
             for (double offset : {0.0, 1.0, 1.0, 1.0, 1.0, 1.0}) {
                 muxm::GradientStop stop;
                 stop.Color(color);
@@ -5409,6 +5729,10 @@ void UpdateBacking(WindowState* s) {
     }
 }
 
+// How long after a tab is added or comes in front the layout is checked
+// every few milliseconds.
+constexpr ULONGLONG kSettleMs = 3000;
+
 void TrackTabs(WindowState* s) {
     for (HWND child = GetWindow(s->hWnd, GW_CHILD); child;
          child = GetWindow(child, GW_HWNDNEXT)) {
@@ -5418,6 +5742,12 @@ void TrackTabs(WindowState* s) {
         }
         s->intended[child] = GetChildRectInParent(child);
         SetWindowSubclass(child, TabSubclassProc, 0, (DWORD_PTR)s);
+        // A new tab: its contents show up over the next moments (slowly on
+        // a slow PC), and the measurements are checked again meanwhile.
+        if (s->overlay) {
+            s->settleUntil = GetTickCount64() + kSettleMs;
+            SetTimer(s->overlay, kTimerSettle, 15, nullptr);
+        }
     }
     for (auto it = s->intended.begin(); it != s->intended.end();) {
         if (!IsWindow(it->first)) {
@@ -5432,32 +5762,44 @@ void TrackTabs(WindowState* s) {
     }
 }
 
-void MeasureActiveTab(WindowState* s, HWND tab) {
+// Returns whether navOffset or statusH changed. While a tab is still being
+// created (a new tab on a slow PC), neither its file list nor its navigation
+// pane is there or laid out yet: the last measurement is kept then, instead
+// of moving every tab so that the navigation pane shows.
+bool MeasureActiveTab(WindowState* s, HWND tab) {
     RECT tabRect;
-    if (!GetWindowRect(tab, &tabRect))
-        return;
+    if (!GetWindowRect(tab, &tabRect) || tabRect.right <= tabRect.left)
+        return false;
+    int oldNav = s->navOffset;
+    int oldStatus = s->statusH;
 
+    RECT viewRect{};
     HWND defView = FindVisibleDescendant(tab, L"SHELLDLL_DefView");
-    if (defView) {
-        RECT viewRect;
-        GetWindowRect(GetParent(defView), &viewRect);
-        s->navOffset =
-            std::clamp<int>(viewRect.left - tabRect.left, 0, Scale(s, 800));
-        s->statusH =
-            std::clamp<int>(tabRect.bottom - viewRect.bottom, 0, Scale(s, 80));
-        return;
-    }
-
-    HWND tree = FindVisibleDescendant(tab, L"NamespaceTreeControl");
-    if (tree) {
-        RECT treeRect;
-        GetWindowRect(GetParent(tree), &treeRect);
-        s->navOffset = std::clamp<int>(treeRect.right - tabRect.left +
-                                           Scale(s, 4),
-                                       0, Scale(s, 800));
+    if (defView && GetWindowRect(GetParent(defView), &viewRect) &&
+        viewRect.right > viewRect.left && viewRect.bottom > viewRect.top) {
+        int nav = viewRect.left - tabRect.left;
+        RECT treeRect{};
+        HWND tree = FindVisibleDescendant(tab, L"NamespaceTreeControl");
+        bool treeLaidOut = tree &&
+                           GetWindowRect(GetParent(tree), &treeRect) &&
+                           treeRect.right > treeRect.left;
+        // The file list at the tab's left edge while the navigation pane is
+        // visible: not laid out yet.
+        if (!(nav <= 0 && treeLaidOut)) {
+            s->navOffset = std::clamp<int>(nav, 0, Scale(s, 800));
+            s->statusH = std::clamp<int>(tabRect.bottom - viewRect.bottom, 0,
+                                         Scale(s, 80));
+        }
     } else {
-        s->navOffset = 0;
+        RECT treeRect{};
+        HWND tree = FindVisibleDescendant(tab, L"NamespaceTreeControl");
+        if (tree && GetWindowRect(GetParent(tree), &treeRect) &&
+            treeRect.right > treeRect.left) {
+            s->navOffset = std::clamp<int>(
+                treeRect.right - tabRect.left + Scale(s, 4), 0, Scale(s, 800));
+        }
     }
+    return s->navOffset != oldNav || s->statusH != oldStatus;
 }
 
 RECT HomeRect(WindowState* s) {
@@ -5740,7 +6082,7 @@ void RelayoutNow(WindowState* s) {
     UpdateSplit(s, activeTab);
     if (activeTab != s->lastActiveTab) {
         s->lastActiveTab = activeTab;
-        s->settleUntil = GetTickCount64() + 1200;
+        s->settleUntil = GetTickCount64() + kSettleMs;
         SetTimer(s->overlay, kTimerSettle, 15, nullptr);
     }
     {
@@ -9591,9 +9933,10 @@ const Choice kThemeChoices[] = {
     {L"red", L"Red"},         {L"amber", L"Amber"},
     {L"green", L"Green"},     {L"teal", L"Teal"},
     {L"graphite", L"Graphite"}, {L"ocean", L"Ocean"},
-    {L"forest", L"Forest"},   {L"darken", L"Darken"},
-    {L"sunset", L"Sunset"},   {L"midnight", L"Midnight"},
-    {L"mocha", L"Mocha"},
+    {L"forest", L"Forest"},   {L"sunset", L"Sunset"},
+    {L"midnight", L"Midnight"}, {L"mocha", L"Mocha"},
+    {L"darken", L"Darken"},   {L"explorer", L"File Explorer"},
+    {L"onyx", L"Onyx"},       {L"slate", L"Slate"},
 };
 
 static_assert(ARRAYSIZE(kThemeChoices) == ARRAYSIZE(kThemes));
@@ -20201,7 +20544,10 @@ void Detach(WindowState* s, bool destroying) {
         // Let File Explorer set its own frame and backdrop again.
         if (s->haveExplorerMargins)
             DwmExtendFrameIntoClientArea(s->hWnd, &s->explorerMargins);
-        if (g_settings.backdrop != kBackdropDefault) {
+        COLORREF caption = kDwmColorDefault;
+        DwmSetWindowAttribute_Original(s->hWnd, kDwmwaCaptionColor, &caption,
+                                       sizeof(caption));
+        if (EffectiveBackdrop() != kBackdropDefault) {
             int backdrop = s->explorerBackdrop >= 0 ? s->explorerBackdrop
                                                     : kBackdropMicaAlt;
             DwmSetWindowAttribute(s->hWnd, kDwmwaSystemBackdropType, &backdrop,
@@ -20508,6 +20854,19 @@ void UpdateCloneFolder(WindowState* s);
 
 void OnTick(WindowState* s) {
     UpdateCloneFolder(s);
+    // Solid themes: a window that was attached before it was shown keeps the
+    // black of no backdrop until its frame is applied again once visible.
+    if (!s->backdropShown && IsWindowVisible(s->hWnd)) {
+        s->backdropShown = true;
+        if (IsSolidTheme(g_settings.theme)) {
+            ApplyBackdrop(s);
+            SetWindowPos(s->hWnd, nullptr, 0, 0, 0, 0,
+                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
+                             SWP_NOACTIVATE | SWP_FRAMECHANGED);
+            RedrawWindow(s->hWnd, nullptr, nullptr,
+                         RDW_INVALIDATE | RDW_FRAME | RDW_ALLCHILDREN);
+        }
+    }
     // The keyboard focus may move between the panes with Tab.
     if (s->splitOn) {
         HWND focus = GetFocus();
@@ -20751,6 +21110,13 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 if (!g_unloading) {
                     TryStyleCommandBar(s);
                     UpdateHeaderMargins(s);
+                    // The new tab's navigation pane and file list laid out:
+                    // move the tabs right away rather than at the next tick.
+                    HWND activeTab = GetActiveTab(s->hWnd);
+                    if (activeTab && !IsIconic(s->hWnd) &&
+                        MeasureActiveTab(s, activeTab)) {
+                        Relayout(s);
+                    }
                 }
             }
             else if (wParam == kTimerReloadFavorites) {
@@ -21173,7 +21539,12 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
 
 // The opacity of black under the panel, for the Dark panel style.
 BYTE PanelDarkAlpha() {
-    if (!g_darkMode || g_settings.panelTranslucent)
+    if (!g_darkMode)
+        return 0;
+    // Solid themes: opaque, whatever the panel style.
+    if (IsSolidTheme(g_settings.theme) && g_settings.panelColorAuto)
+        return 255;
+    if (g_settings.panelTranslucent)
         return 0;
     return static_cast<BYTE>(MulDiv(g_settings.panelDarkness, 255, 100));
 }
@@ -21182,6 +21553,11 @@ BYTE PanelDarkAlpha() {
 // has the theme's tint like the sidebar. Premultiplied by the panel's alpha.
 COLORREF GlassTint() {
     BYTE alpha = PanelDarkAlpha();
+    // Solid themes: what makes File Explorer's file list the panel color.
+    if (alpha && g_settings.panelColorAuto && IsSolidTheme(g_settings.theme)) {
+        return SubtractColor(ThemePanel(g_settings.theme, true),
+                             g_viewKey.load());
+    }
     COLORREF hue;
     if (!alpha || !g_settings.panelColorAuto ||
         !ThemeTint(g_settings.theme, &hue)) {
