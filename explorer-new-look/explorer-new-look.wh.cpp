@@ -22,7 +22,9 @@ Gives the Windows 11 File Explorer a modern two-part layout:
 - **A Mica sidebar** replaces the navigation pane. It shows Home, your
   Quick access **favorites** as a grid of tiles, your **drives**, a **shelf**
   for collecting files, and a Settings button. It can be collapsed to a narrow
-  icon rail with the button left of the tabs or **Ctrl+B**.
+  icon rail with the button left of the tabs or **Ctrl+B**. With all its
+  sections turned off (right-click it), it's only as wide as the rail, and
+  collapsing it hides it, leaving the same small gap as on the right.
 - **A rounded content panel** holds the address bar, the command bar and the
   file list. The backdrop shows through it, a bit darker, and around it.
 - **A Home page** of your own: pin folders, apps and files to it.
@@ -97,8 +99,8 @@ installed (can be turned off at the end of the **Custom Context Menu** page).
 
 Add, remove, reorder and edit its items on the **Custom Context Menu** page
 of the mod's settings window (the **Settings** button in the sidebar): select
-an item in the list to edit it below, use the buttons above the list to add,
-move, duplicate or delete items, and **Save**. The same list is also in Windhawk's settings for the mod
+an item in the list to edit it below, drag items to reorder them, use the
+buttons above the list to add, move, duplicate or delete items, and **Save**. The same list is also in Windhawk's settings for the mod
 (**Custom context menu items**). Each item has an action:
 
 - **Run a program** with arguments, started in the current folder, optionally
@@ -425,8 +427,11 @@ tested and may not work well in every case.
       $name: Icon
       $description: >-
         An .ico, .exe or .dll file with an optional ",index", for example
-        "shell32.dll,4". Empty picks one automatically (the program's icon for
-        "Run a program" and "Open"); "none" shows no icon.
+        "shell32.dll,4", or a shell item such as
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Empty
+        picks one automatically (the program's icon for "Run a program" and
+        "Open"); "none" shows no icon. A submenu shows the icon of its first
+        item.
     - admin: false
       $name: Run as administrator
       $description: For "Run a program"
@@ -518,38 +523,6 @@ tested and may not work well in every case.
     - submenu: ""
     - icon: ""
     - admin: false
-  - - name: Show hidden items
-    - action: toggleHidden
-    - command: ""
-    - arguments: ""
-    - showFor: always
-    - submenu: View
-    - icon: ""
-    - admin: false
-  - - name: Show file name extensions
-    - action: toggleExtensions
-    - command: ""
-    - arguments: ""
-    - showFor: always
-    - submenu: View
-    - icon: ""
-    - admin: false
-  - - name: Refresh
-    - action: refresh
-    - command: ""
-    - arguments: ""
-    - showFor: always
-    - submenu: View
-    - icon: ""
-    - admin: false
-  - - name: ""
-    - action: separator
-    - command: ""
-    - arguments: ""
-    - showFor: always
-    - submenu: ""
-    - icon: ""
-    - admin: false
   - - name: Properties
     - action: properties
     - command: ""
@@ -625,6 +598,7 @@ tested and may not work well in every case.
 #include <winrt/Microsoft.UI.Text.h>
 #include <winrt/Microsoft.UI.Xaml.h>
 #include <winrt/Microsoft.UI.h>
+#include <winrt/Windows.ApplicationModel.DataTransfer.h>
 #include <winrt/Windows.Data.Json.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Foundation.h>
@@ -3347,7 +3321,22 @@ LONG DipToPx(WindowState* s, float dip) {
 void UpdateXamlSidebar(WindowState* s);
 void TeardownXamlSidebar(WindowState* s);
 
+bool NavButtonsInSidebar(WindowState* s);
+
+// With every section of the sidebar turned off, the expanded sidebar is only
+// as wide as the collapsed one, and the collapsed one is hidden: the panel
+// then starts the panel gap from the window's edge, as on the right. Only
+// while the toggle is in the title bar, where it can bring the sidebar back.
+bool SidebarCanHide(WindowState* s) {
+    return !g_settings.showHome && !g_settings.showFavorites &&
+           !g_settings.showDrives && !g_settings.showShelf &&
+           !g_settings.showSettings && !IsRectEmpty(&s->toggleRect) &&
+           !NavButtonsInSidebar(s);
+}
+
 int SidebarDip(WindowState* s) {
+    if (SidebarCanHide(s))
+        return s->collapsed ? g_settings.panelGap : kRailWidth;
     if (s->collapsed)
         return kRailWidth;
     return g_settings.sidebarWidth;
@@ -6520,6 +6509,13 @@ void RelayoutNow(WindowState* s) {
     }
 
     MeasureHeader(s);
+    // The toggle was just measured, which can hide the sidebar.
+    if (int asideW = std::min(Scale(s, SidebarDip(s)), s->clientW / 2);
+        asideW != s->asideW) {
+        s->asideW = asideW;
+        s->panelRight = std::max<int>(intended.right - gap, s->asideW + 1);
+        UpdateHeaderMargins(s);
+    }
     s->panelTop = s->headerTopPx >= 0 && s->headerTopPx < s->tabTop
                       ? s->headerTopPx
                       : s->tabTop;
@@ -11417,12 +11413,6 @@ MenuItems DefaultMenuItems() {
         item(L"New text document", A::NewTextFile, L"", L"", S::NoSelection,
              L"", false),
         separator(),
-        item(L"Show hidden items", A::ToggleHidden, L"", L"", S::Always,
-             L"View", false),
-        item(L"Show file name extensions", A::ToggleExtensions, L"", L"",
-             S::Always, L"View", false),
-        item(L"Refresh", A::Refresh, L"", L"", S::Always, L"View", false),
-        separator(),
         item(L"Properties", A::Properties, L"", L"", S::Always, L"", false),
     };
 }
@@ -12618,6 +12608,7 @@ class Window {
 
     int m_selectedItem = -1;
     bool m_loadingItemEditor = false;
+    int m_draggedItem = -1;  // Index of the item being dragged in the list.
     muxc::ListView m_itemList{nullptr};
     std::vector<MenuItemRow> m_itemRows;
     muxc::StackPanel m_itemEditorHost{nullptr};
@@ -14615,6 +14606,52 @@ mux::FrameworkElement Window::BuildMenuItemsEditor() {
             return;
         SelectMenuItem(m_itemList.SelectedIndex());
     });
+    // Items are reordered by dragging them. The list moves the row itself;
+    // the item is then moved to the row's new place and the list rebuilt.
+    m_itemList.CanDragItems(true);
+    m_itemList.CanReorderItems(true);
+    m_itemList.AllowDrop(true);
+    m_itemList.DragItemsStarting(
+        [this](auto&&, muxc::DragItemsStartingEventArgs const& args) {
+            m_draggedItem = -1;
+            auto dragged = args.Items();
+            uint32_t index = 0;
+            if (m_itemList && dragged.Size() == 1 &&
+                m_itemList.Items().IndexOf(dragged.GetAt(0), index)) {
+                m_draggedItem = (int)index;
+            } else {
+                args.Cancel(true);
+            }
+        });
+    m_itemList.DragItemsCompleted(
+        [this](auto&&, muxc::DragItemsCompletedEventArgs const& args) {
+            int from = m_draggedItem;
+            m_draggedItem = -1;
+            if (!m_itemList || from < 0 || from >= (int)m_items.size())
+                return;
+            auto dragged = args.Items();
+            uint32_t index = 0;
+            int to = from;
+            if (dragged.Size() == 1 &&
+                m_itemList.Items().IndexOf(dragged.GetAt(0), index)) {
+                to = std::min((int)index, (int)m_items.size() - 1);
+            }
+            // The list is rebuilt after its own drag handling is done.
+            m_itemList.DispatcherQueue().TryEnqueue([this, from, to]() {
+                if (!m_itemList || from >= (int)m_items.size() ||
+                    to >= (int)m_items.size()) {
+                    return;
+                }
+                if (to != from) {
+                    CustomMenuItem moved = std::move(m_items[from]);
+                    m_items.erase(m_items.begin() + from);
+                    m_items.insert(m_items.begin() + to, std::move(moved));
+                }
+                RebuildMenuItemList(to);
+                if (to != from)
+                    OnModelChanged();
+            });
+        });
     listCard.Child(m_itemList);
     editor.Children().Append(listCard);
 
@@ -20722,11 +20759,41 @@ HICON StockIcon(SHSTOCKICONID id) {
     return info.hIcon;
 }
 
+// The icon of a shell item from its parsing name, for example
+// "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App".
+HICON ShellItemIcon(PCWSTR parsingName) {
+    PIDLIST_ABSOLUTE pidl = nullptr;
+    if (FAILED(SHParseDisplayName(parsingName, nullptr, &pidl, 0, nullptr)) ||
+        !pidl) {
+        return nullptr;
+    }
+    SHFILEINFOW info{};
+    SHGetFileInfoW(reinterpret_cast<PCWSTR>(pidl), 0, &info, sizeof(info),
+                   SHGFI_PIDL | SHGFI_ICON | SHGFI_SMALLICON);
+    CoTaskMemFree(pidl);
+    return info.hIcon;
+}
+
+// wt.exe is an app execution alias, whose own icon is a generic one; the
+// Windows Terminal app's icon is used instead.
+HICON WindowsTerminalIcon() {
+    for (PCWSTR app : {L"Microsoft.WindowsTerminal_8wekyb3d8bbwe!App",
+                       L"Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe!App"}) {
+        std::wstring name = std::wstring(L"shell:AppsFolder\\") + app;
+        if (HICON icon = ShellItemIcon(name.c_str()))
+            return icon;
+    }
+    return nullptr;
+}
+
 HICON LoadMenuItemIcon(CustomMenuItem const& item,
                        MenuContext const& c,
                        int size) {
     if (_wcsicmp(item.icon.c_str(), L"none") == 0)
         return nullptr;
+
+    if (_wcsnicmp(item.icon.c_str(), L"shell:", 6) == 0)
+        return ShellItemIcon(ExpandMenuText(item.icon, c).c_str());
 
     if (!item.icon.empty()) {
         std::wstring file = ExpandMenuText(item.icon, c);
@@ -20762,6 +20829,12 @@ HICON LoadMenuItemIcon(CustomMenuItem const& item,
             }
             if (target.empty() || PathIsURLW(target.c_str()))
                 return nullptr;
+            PCWSTR fileName = PathFindFileNameW(target.c_str());
+            if (_wcsicmp(fileName, L"wt.exe") == 0 ||
+                _wcsicmp(fileName, L"wt") == 0) {
+                if (HICON icon = WindowsTerminalIcon())
+                    return icon;
+            }
             if (PathIsRelativeW(target.c_str()) &&
                 !wcschr(target.c_str(), L'\\') &&
                 !wcschr(target.c_str(), L':')) {
@@ -20928,8 +21001,14 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
     HMENU root = CreatePopupMenu();
     if (!root)
         return;
-    // A submenu is placed where its first item is.
-    std::vector<std::pair<std::wstring, HMENU>> submenus;
+    // A submenu is placed where its first item is, and shows the icon of its
+    // first item that has one.
+    struct Submenu {
+        std::wstring name;
+        HMENU menu;
+        bool hasIcon = false;
+    };
+    std::vector<Submenu> submenus;
     std::vector<HBITMAP> bitmaps;
     int iconSize = GetSystemMetricsForDpi(SM_CXSMICON, s->dpi);
     bool hidden = IsShowingHidden();
@@ -20941,11 +21020,14 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
             continue;
 
         HMENU menu = root;
+        Submenu* parent = nullptr;
         if (!item.submenu.empty()) {
             menu = nullptr;
-            for (auto const& [name, submenu] : submenus) {
-                if (name == item.submenu)
-                    menu = submenu;
+            for (auto& submenu : submenus) {
+                if (submenu.name == item.submenu) {
+                    menu = submenu.menu;
+                    parent = &submenu;
+                }
             }
             if (!menu) {
                 menu = CreatePopupMenu();
@@ -20957,6 +21039,7 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
                     continue;
                 }
                 submenus.push_back({item.submenu, menu});
+                parent = &submenus.back();
             }
         }
 
@@ -20983,6 +21066,17 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
                 bitmaps.push_back(bitmap);
                 info.fMask |= MIIM_BITMAP;
                 info.hbmpItem = bitmap;
+                if (parent && !parent->hasIcon) {
+                    parent->hasIcon = true;
+                    for (int j = GetMenuItemCount(root) - 1; j >= 0; j--) {
+                        if (GetSubMenu(root, j) != parent->menu)
+                            continue;
+                        MENUITEMINFOW header{sizeof(header)};
+                        header.fMask = MIIM_BITMAP;
+                        header.hbmpItem = bitmap;
+                        SetMenuItemInfoW(root, j, TRUE, &header);
+                    }
+                }
             }
             DestroyIcon(icon);
         }
@@ -20991,12 +21085,12 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
 
     // Submenus left with only separators are removed (DeleteMenu destroys
     // them).
-    for (auto const& [name, submenu] : submenus) {
-        NormalizeSeparators(submenu);
-        if (GetMenuItemCount(submenu) > 0)
+    for (auto const& submenu : submenus) {
+        NormalizeSeparators(submenu.menu);
+        if (GetMenuItemCount(submenu.menu) > 0)
             continue;
         for (int i = GetMenuItemCount(root) - 1; i >= 0; i--) {
-            if (GetSubMenu(root, i) == submenu)
+            if (GetSubMenu(root, i) == submenu.menu)
                 DeleteMenu(root, i, MF_BYPOSITION);
         }
     }
