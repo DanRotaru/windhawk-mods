@@ -29,15 +29,16 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 - **Mica sidebar** - replaces the navigation pane with Home, your Quick access **favorites** as a grid of tiles, your **drives**, a **shelf** and a Settings button. Collapse it to an icon rail with the button left of the tabs or **Ctrl+B**, or hide every section to keep only the panel.
 - **Your own Home page** - pin folders, files, apps, commands and websites, optionally grouped by type, with custom names, icons, arguments and *Run as administrator*.
-- **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it.
-- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it. The address bar, the search box and the command bar can each be hidden, and the address bar can show the full path as text instead of the breadcrumb.
+- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Dark or light mode** - File Explorer in dark mode (the default), light mode, or following Windows, whatever the Windows app mode is.
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
 - **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create or fetch branches.
 - **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons.
 - **Roomier rows & rounded selections** - extra row padding in the Details, List and Content views, and rounded hover, selection and drag-selection rectangles in the accent color.
 - **Home-style drag image** - dragged files follow the pointer as a rounded tile with their icon and name instead of File Explorer's white box.
-- **Modern drive usage bars** - thin rounded bars in the accent color in This PC, red when a drive is nearly full.
+- **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
 - **Double-click empty space to go up** - opens the parent folder.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
@@ -60,10 +61,11 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Sidebar
 
-- **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop folders on the favorites to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
+- **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop files and folders on a favorite to move them into it (like in File Explorer's navigation pane: moved on the same drive and copied to another one, Shift or Ctrl to choose, right drag for a menu). Drop folders between the favorites (or on the edge of a tile) to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
 - **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder.
 - **Shelf** - see below.
 - **Settings** opens the mod's settings window.
+- Separators can be shown after Home, the favorites, This PC and the shelf (Sidebar page of the settings).
 - Right-click empty space in the sidebar, or Home, to show or hide Home, the favorites, This PC, the shelf and the Settings button. With all sections turned off, the sidebar is only as wide as the rail, and collapsing it hides it completely.
 - The current folder is highlighted, and the mouse wheel scrolls the sidebar when it doesn't fit.
 
@@ -73,7 +75,9 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Themes
 
-Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Forest, Sunset, Midnight, Mocha and Darken. The solid File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+
+**Color mode** sets File Explorer (and the mod) to dark mode (the default) or light mode whatever the Windows *app mode* is, or makes it follow Windows. It applies to the whole explorer.exe process, so the desktop's menus follow it too. Windows already open may need to be reopened to fully switch.
 
 The window backdrop can be Mica, Mica Alt, Acrylic or File Explorer's own, and the backdrop darkness, panel style (dark or light), panel darkness, spacing, corner radius and color are all adjustable.
 
@@ -83,7 +87,7 @@ The window backdrop can be Mica, Mica Alt, Acrylic or File Explorer's own, and t
 
 ## Shelf
 
-The shelf is a temporary holding area: drop files on it from any window, then drag them out again into another folder. Double-click a shelf item to open it, right-click for more options. The shelf is shared by all File Explorer windows and is cleared when File Explorer restarts.
+The shelf is a temporary holding area: drop files on it from any window, then drag them out again into another folder. Select several items with Ctrl+click or Shift+click to drag them out together. Dragging files out moves them by default, or copies them (Sidebar settings, Shelf: "Dragging files out of the shelf"). Files dragged out are removed from the shelf ("Clear moved files from the shelf", on by default); the others stay. Double-click a shelf item to open it, right-click for more options. The shelf is shared by all File Explorer windows and is cleared when File Explorer restarts.
 
 ![Shelf](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/shelf.gif)
 
@@ -180,15 +184,25 @@ The window edits the same settings as Windhawk, so both always show the same con
 - sidebarWidth: 200
   $name: Sidebar width
   $description: In pixels at 100% scaling
+- colorMode: dark
+  $name: Color mode
+  $description: >-
+    Dark or light File Explorer, whatever the Windows setting is. Reopen open
+    windows to fully switch.
+  $options:
+  - dark: Dark
+  - light: Light
+  - auto: Follow Windows
 - theme: windows
   $name: Theme
   $description: >-
     The accent color (selection, drop zones, highlights) and the tint of the
     sidebar, the top bar and the file list. Windows follows the system accent
-    color and keeps the backdrop neutral. File Explorer, Onyx and Slate are
-    solid: they cover the backdrop (no Mica) with fixed colors; File Explorer
-    uses its own colors and the system accent. The panel color and selection
-    color settings override it.
+    color and keeps the backdrop neutral. AMOLED, File Explorer, Onyx and
+    Slate are solid: they cover the backdrop (no Mica) with fixed colors;
+    AMOLED is pure black in dark mode, File Explorer uses its own colors and
+    the system accent. The panel color and selection color settings override
+    it.
   $options:
   - windows: Windows
   - arkeOrange: Arke orange
@@ -202,10 +216,10 @@ The window edits the same settings as Windhawk, so both always show the same con
   - teal: Teal
   - graphite: Graphite
   - ocean: Ocean
-  - forest: Forest
   - sunset: Sunset
   - midnight: Midnight
   - mocha: Mocha
+  - amoled: AMOLED
   - darken: Darken
   - explorer: File Explorer
   - onyx: Onyx
@@ -248,6 +262,27 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description: >-
     Uses File Explorer's own address bar and command bar, and draws the tabs
     as rounded pills
+- showAddressBar: true
+  $name: Show the address bar
+  $description: >-
+    The row with the back, forward, up and refresh buttons, the address bar
+    and the search box. Hidden, the file list (or the command bar) starts
+    right below the tabs; the navigation buttons can be moved to the sidebar.
+- showSearchBox: true
+  $name: Show the search box
+  $description: >-
+    The search box right of the address bar. Hidden, the address bar takes its
+    room.
+- addressFullPath: false
+  $name: Show the full path in the address bar
+  $description: >-
+    The path of the current folder as text (C:\Users\Name\Documents)
+    instead of the breadcrumb buttons. Click it to edit it.
+- showCommandBar: true
+  $name: Show the command bar
+  $description: >-
+    File Explorer's command bar (New, Cut, Copy, Sort, View, ...) below the
+    address bar. Hidden, the file list starts right below the address bar.
 - showStatusBar: true
   $name: Show the item count at the bottom of the panel
 - showGitBranch: true
@@ -303,18 +338,40 @@ The window edits the same settings as Windhawk, so both always show the same con
       Music instead of the regular folder icons.
   - showDrives: true
     $name: Show This PC
+  - hiddenDrives: ""
+    $name: Hidden drives
+    $description: >-
+      The letters of the drives not shown in the sidebar's This PC, e.g. DE
   - showUserFolder: false
     $name: Show the user item in This PC
     $description: >-
       Your user name above the drives; click it to open your profile folder
   - showShelf: true
     $name: Show the shelf
+  - clearShelfAfterMove: true
+    $name: Clear moved files from the shelf
+    $description: >-
+      Files dragged out of the shelf into a folder are removed from it after
+      the drop; the other files stay. Off, they stay too (unless they were
+      moved away).
+  - shelfDropEffect: move
+    $name: Dragging files out of the shelf
+    $description: >-
+      Move them to the folder they're dropped in, or copy them there (the
+      originals stay where they are)
+    $options:
+    - move: Move
+    - copy: Copy
   $name: Sidebar
 - separators:
   - afterHome: true
     $name: After Home
   - afterFavorites: false
     $name: After the favorites
+  - afterThisPc: false
+    $name: After This PC
+  - afterShelf: false
+    $name: After the shelf
   - afterNavigationBar: false
     $name: Between the address bar and the command bar
   - afterCommandBar: true
@@ -363,6 +420,11 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description: >-
     Draws the drive usage bars in This PC as thin rounded bars in the accent
     color
+- modernDriveBarsColor: ""
+  $name: Modern drive usage bars color
+  $description: >-
+    The color of the used part of the bars as RRGGBB. Leave empty to follow
+    the Windows accent color (or the theme's).
 - doubleClickUp: true
   $name: Double-click empty space to go up
   $description: >-
@@ -679,10 +741,14 @@ const ColorPreset kThemes[] = {
     {L"teal", 0x1E9494, 0x1E9494},
     {L"graphite", 0x7E868C, 0x7E868C},
     {L"ocean", 0x22B8E0, 0x1C6FA8},
-    {L"forest", 0x6CCB5F, 0x2E7D4A},
     {L"sunset", 0xFF7A59, 0xB0407A},
     {L"midnight", 0x7AA2FF, 0x2C3AA8},
     {L"mocha", 0xD39A62, 0x8A5A3C},
+    // Pure black sidebar, top bar and file list in dark mode (OLED screens),
+    // with the system accent. A black panel is made from File Explorer's
+    // file list (see BlackPanel); light mode uses File Explorer's colors.
+    {L"amoled", 0, 0, true, 0x000000, 0x000000, 0xF3F3F3, 0xFFFFFF, 0,
+     true},
     // Neutral near-black surfaces with a light gray accent (shadcn/ui-like).
     {L"darken", 0xD4D4D4, 0x0A0A0A, false, 0, 0, 0, 0, 0x404040},
     // File Explorer's own colors without Mica, with the system accent.
@@ -700,6 +766,11 @@ bool IsSolidTheme(int theme) {
     return theme > 0 && theme < (int)ARRAYSIZE(kThemes) && kThemes[theme].solid;
 }
 
+// A solid theme whose dark panel is pure black (AMOLED).
+bool IsBlackPanelTheme(int theme) {
+    return IsSolidTheme(theme) && kThemes[theme].darkPanel == 0;
+}
+
 // The index of a preset by its value, the first one if unknown.
 template <size_t N>
 int FindPreset(const ColorPreset (&presets)[N], PCWSTR value) {
@@ -710,8 +781,21 @@ int FindPreset(const ColorPreset (&presets)[N], PCWSTR value) {
     return 0;
 }
 
+// The index of a theme by its value. Removed themes map to a close one.
+int FindTheme(PCWSTR value) {
+    if (value && wcscmp(value, L"forest") == 0)
+        value = L"green";
+    return FindPreset(kThemes, value);
+}
+
+// colorMode: File Explorer's (and the mod's) dark or light mode.
+constexpr int kColorModeDark = 0;
+constexpr int kColorModeLight = 1;
+constexpr int kColorModeAuto = 2;
+
 struct Settings {
     int sidebarWidth = 200;
+    int colorMode = kColorModeDark;
     int theme = 0;
     int backdrop = kBackdropMica;
     int backdropDarkness = 15;
@@ -723,6 +807,10 @@ struct Settings {
     bool panelColorAuto = true;
     COLORREF panelColor = RGB(0x19, 0x19, 0x19);
     bool headerInPanel = true;
+    bool showCommandBar = true;
+    bool showAddressBar = true;
+    bool showSearchBox = true;
+    bool addressFullPath = false;
     bool roundedTabs = true;
     bool showStatusBar = true;
     bool showGitBranch = true;
@@ -740,6 +828,10 @@ struct Settings {
     bool showDrives = true;
     bool showUserFolder = false;
     bool showShelf = true;
+    bool clearShelfAfterMove = true;
+    // The letters (A-Z) of the drives hidden in the sidebar's This PC.
+    std::wstring hiddenDrives;
+    bool shelfCopy = false;
     bool showSettings = true;
     WCHAR itemFont[LF_FACESIZE] = {};  // Empty: File Explorer's font.
     int itemFontSize = 0;              // In points; 0: File Explorer's size.
@@ -753,9 +845,13 @@ struct Settings {
     COLORREF selectionColor = RGB(0x00, 0x78, 0xD4);
     bool roundedMarquee = true;
     bool modernDriveBars = true;
+    bool driveBarColorAuto = true;
+    COLORREF driveBarColor = RGB(0x00, 0x78, 0xD4);
     bool homeStyleDragImage = true;
     bool separatorAfterHome = true;
     bool separatorAfterFavorites = false;
+    bool separatorAfterThisPc = false;
+    bool separatorAfterShelf = false;
     bool separatorAfterNavigationBar = false;
     bool separatorAfterCommandBar = true;
     bool customMenu = true;
@@ -987,8 +1083,16 @@ void LoadSettings() {
 
     s.backdropDarkness =
         std::clamp(Wh_GetIntSetting(L"backdropDarkness"), 0, 90);
+    PCWSTR colorMode = Wh_GetStringSetting(L"colorMode");
+    if (wcscmp(colorMode, L"light") == 0)
+        s.colorMode = kColorModeLight;
+    else if (wcscmp(colorMode, L"auto") == 0)
+        s.colorMode = kColorModeAuto;
+    else
+        s.colorMode = kColorModeDark;
+    Wh_FreeStringSetting(colorMode);
     PCWSTR theme = Wh_GetStringSetting(L"theme");
-    s.theme = FindPreset(kThemes, theme);
+    s.theme = FindTheme(theme);
     Wh_FreeStringSetting(theme);
     PCWSTR panelStyle = Wh_GetStringSetting(L"panelStyle");
     // "mica" is the old name of the Light style.
@@ -1005,6 +1109,10 @@ void LoadSettings() {
     Wh_FreeStringSetting(panelColor);
 
     s.headerInPanel = Wh_GetIntSetting(L"headerInPanel") != 0;
+    s.showCommandBar = Wh_GetIntSetting(L"showCommandBar") != 0;
+    s.showAddressBar = Wh_GetIntSetting(L"showAddressBar") != 0;
+    s.showSearchBox = Wh_GetIntSetting(L"showSearchBox") != 0;
+    s.addressFullPath = Wh_GetIntSetting(L"addressFullPath") != 0;
     // One toggle for both: the rounded tabs need the header in the panel.
     s.roundedTabs = s.headerInPanel;
     s.showStatusBar = Wh_GetIntSetting(L"showStatusBar") != 0;
@@ -1028,6 +1136,20 @@ void LoadSettings() {
     s.showDrives = Wh_GetIntSetting(L"sidebar.showDrives") != 0;
     s.showUserFolder = Wh_GetIntSetting(L"sidebar.showUserFolder") != 0;
     s.showShelf = Wh_GetIntSetting(L"sidebar.showShelf") != 0;
+    s.clearShelfAfterMove =
+        Wh_GetIntSetting(L"sidebar.clearShelfAfterMove") != 0;
+    PCWSTR hiddenDrives = Wh_GetStringSetting(L"sidebar.hiddenDrives");
+    for (PCWSTR c = hiddenDrives; *c; c++) {
+        WCHAR letter = towupper(*c);
+        if (letter >= L'A' && letter <= L'Z' &&
+            s.hiddenDrives.find(letter) == std::wstring::npos) {
+            s.hiddenDrives += letter;
+        }
+    }
+    Wh_FreeStringSetting(hiddenDrives);
+    PCWSTR shelfDropEffect = Wh_GetStringSetting(L"sidebar.shelfDropEffect");
+    s.shelfCopy = wcscmp(shelfDropEffect, L"copy") == 0;
+    Wh_FreeStringSetting(shelfDropEffect);
     s.showSettings = Wh_GetIntSetting(L"showSettings") != 0;
     for (auto const& section : kSidebarSections) {
         int shown = SidebarSectionOverride(section.key, s.*section.field);
@@ -1058,10 +1180,15 @@ void LoadSettings() {
 
     s.roundedMarquee = Wh_GetIntSetting(L"selection.roundedMarquee") != 0;
     s.modernDriveBars = Wh_GetIntSetting(L"modernDriveBars") != 0;
+    PCWSTR driveBarColor = Wh_GetStringSetting(L"modernDriveBarsColor");
+    s.driveBarColorAuto = !ParseRgb(driveBarColor, &s.driveBarColor);
+    Wh_FreeStringSetting(driveBarColor);
     s.homeStyleDragImage = Wh_GetIntSetting(L"homeStyleDragImage") != 0;
     s.separatorAfterHome = Wh_GetIntSetting(L"separators.afterHome") != 0;
     s.separatorAfterFavorites =
         Wh_GetIntSetting(L"separators.afterFavorites") != 0;
+    s.separatorAfterThisPc = Wh_GetIntSetting(L"separators.afterThisPc") != 0;
+    s.separatorAfterShelf = Wh_GetIntSetting(L"separators.afterShelf") != 0;
     s.separatorAfterNavigationBar =
         Wh_GetIntSetting(L"separators.afterNavigationBar") != 0;
     s.separatorAfterCommandBar =
@@ -1103,11 +1230,187 @@ DWORD ReadUserDword(PCWSTR subKey, PCWSTR value, DWORD fallback) {
     return data;
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Color mode: File Explorer in dark or light mode whatever the Windows
+// setting. Windows' "default app mode" is the AppsUseLightTheme registry
+// value, which File Explorer (Win32 and XAML parts) reads through the
+// registry functions or uxtheme's ShouldAppsUseDarkMode. Both are answered
+// with the chosen mode in this process (explorer.exe), like a per-app theme.
+
+constexpr WCHAR kPersonalizeKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
+
+using RegGetValueW_t = decltype(&RegGetValueW);
+RegGetValueW_t RegGetValueW_Original;
+using RegQueryValueExW_t = decltype(&RegQueryValueExW);
+RegQueryValueExW_t RegQueryValueExW_Original;
+using ShouldAppsUseDarkMode_t = bool(WINAPI*)();
+ShouldAppsUseDarkMode_t ShouldAppsUseDarkMode_Original;
+
+// -1: not spoofed (Follow Windows), 0: light, 1: dark.
+std::atomic<int> g_spoofDark{-1};
+
+// The Windows setting, not the spoofed one.
+bool WindowsAppsUseDarkMode() {
+    DWORD data = 1;
+    DWORD size = sizeof(data);
+    auto get = RegGetValueW_Original ? RegGetValueW_Original : RegGetValueW;
+    get(HKEY_CURRENT_USER, kPersonalizeKey, L"AppsUseLightTheme",
+        RRF_RT_REG_DWORD, nullptr, &data, &size);
+    return data == 0;
+}
+
+void UpdateColorModeSpoof() {
+    int spoof = -1;
+    if (g_settings.colorMode == kColorModeDark)
+        spoof = 1;
+    else if (g_settings.colorMode == kColorModeLight)
+        spoof = 0;
+    g_spoofDark = spoof;
+}
+
+int SpoofedDark() {
+    return g_unloading ? -1 : g_spoofDark.load();
+}
+
+bool EndsWithI(std::wstring_view text, std::wstring_view suffix) {
+    return text.size() >= suffix.size() &&
+           _wcsnicmp(text.data() + text.size() - suffix.size(), suffix.data(),
+                     suffix.size()) == 0;
+}
+
+using NtQueryKey_t = LONG(NTAPI*)(HANDLE, int, PVOID, ULONG, PULONG);
+
+// Whether the key (plus subKey) is the Personalize key of the current user.
+bool IsPersonalizeKey(HKEY key, PCWSTR subKey) {
+    if (subKey && *subKey) {
+        // Relative to HKCU, or to a key above it, so the path ends the same.
+        return EndsWithI(subKey, L"Themes\\Personalize") &&
+               (key == HKEY_CURRENT_USER || EndsWithI(subKey, kPersonalizeKey));
+    }
+    if (key == HKEY_CURRENT_USER || !key)
+        return false;
+    static auto ntQueryKey = reinterpret_cast<NtQueryKey_t>(
+        GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQueryKey"));
+    if (!ntQueryKey)
+        return false;
+    // KEY_NAME_INFORMATION: a ULONG length, then the name (not terminated).
+    alignas(ULONG) BYTE buffer[1024];
+    ULONG length = 0;
+    constexpr int kKeyNameInformation = 3;
+    if (ntQueryKey(key, kKeyNameInformation, buffer, sizeof(buffer),
+                   &length) < 0) {
+        return false;
+    }
+    ULONG nameBytes = *reinterpret_cast<ULONG*>(buffer);
+    if (nameBytes > sizeof(buffer) - sizeof(ULONG))
+        return false;
+    std::wstring_view name(reinterpret_cast<PCWSTR>(buffer + sizeof(ULONG)),
+                           nameBytes / sizeof(WCHAR));
+    return EndsWithI(name,
+                     L"\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\"
+                     L"Personalize");
+}
+
+void SpoofAppsUseLightTheme(LSTATUS status,
+                            HKEY key,
+                            PCWSTR subKey,
+                            PCWSTR valueName,
+                            PVOID data,
+                            LPDWORD dataSize) {
+    int dark = SpoofedDark();
+    if (dark < 0 || status != ERROR_SUCCESS || !valueName || !data ||
+        !dataSize || *dataSize < sizeof(DWORD) ||
+        _wcsicmp(valueName, L"AppsUseLightTheme") != 0 ||
+        !IsPersonalizeKey(key, subKey)) {
+        return;
+    }
+    *static_cast<DWORD*>(data) = dark ? 0 : 1;
+}
+
+LSTATUS WINAPI RegGetValueW_Hook(HKEY key,
+                                 LPCWSTR subKey,
+                                 LPCWSTR value,
+                                 DWORD flags,
+                                 LPDWORD type,
+                                 PVOID data,
+                                 LPDWORD dataSize) {
+    LSTATUS status = RegGetValueW_Original(key, subKey, value, flags, type,
+                                           data, dataSize);
+    SpoofAppsUseLightTheme(status, key, subKey, value, data, dataSize);
+    return status;
+}
+
+LSTATUS WINAPI RegQueryValueExW_Hook(HKEY key,
+                                     LPCWSTR value,
+                                     LPDWORD reserved,
+                                     LPDWORD type,
+                                     LPBYTE data,
+                                     LPDWORD dataSize) {
+    LSTATUS status = RegQueryValueExW_Original(key, value, reserved, type,
+                                               data, dataSize);
+    SpoofAppsUseLightTheme(status, key, nullptr, value, data, dataSize);
+    return status;
+}
+
+bool WINAPI ShouldAppsUseDarkMode_Hook() {
+    int dark = SpoofedDark();
+    return dark >= 0 ? dark != 0 : ShouldAppsUseDarkMode_Original();
+}
+
+void HookColorMode() {
+    HMODULE kernelBase = GetModuleHandleW(L"kernelbase.dll");
+    if (auto regGetValue = reinterpret_cast<RegGetValueW_t>(
+            GetProcAddress(kernelBase, "RegGetValueW"))) {
+        WindhawkUtils::SetFunctionHook(regGetValue, RegGetValueW_Hook,
+                                       &RegGetValueW_Original);
+    }
+    if (auto regQueryValueEx = reinterpret_cast<RegQueryValueExW_t>(
+            GetProcAddress(kernelBase, "RegQueryValueExW"))) {
+        WindhawkUtils::SetFunctionHook(regQueryValueEx, RegQueryValueExW_Hook,
+                                       &RegQueryValueExW_Original);
+    }
+    HMODULE uxtheme = GetModuleHandleW(L"uxtheme.dll");
+    if (!uxtheme) {
+        uxtheme = LoadLibraryExW(L"uxtheme.dll", nullptr,
+                                 LOAD_LIBRARY_SEARCH_SYSTEM32);
+    }
+    // Private export: ShouldAppsUseDarkMode.
+    if (auto shouldAppsUseDarkMode = reinterpret_cast<ShouldAppsUseDarkMode_t>(
+            uxtheme ? GetProcAddress(uxtheme, MAKEINTRESOURCEA(132))
+                    : nullptr)) {
+        WindhawkUtils::SetFunctionHook(shouldAppsUseDarkMode,
+                                       ShouldAppsUseDarkMode_Hook,
+                                       &ShouldAppsUseDarkMode_Original);
+    }
+}
+
+// Whether File Explorer and the mod are in dark mode.
+bool EffectiveDarkMode() {
+    int dark = SpoofedDark();
+    return dark >= 0 ? dark != 0 : WindowsAppsUseDarkMode();
+}
+
+// Tells the windows of this process that the app mode changed, as Windows
+// does when the setting changes, so that File Explorer reads it again.
+void BroadcastColorModeChange() {
+    EnumWindows(
+        [](HWND hWnd, LPARAM) -> BOOL {
+            DWORD processId = 0;
+            GetWindowThreadProcessId(hWnd, &processId);
+            if (processId == GetCurrentProcessId()) {
+                SendMessageTimeoutW(
+                    hWnd, WM_SETTINGCHANGE, 0,
+                    reinterpret_cast<LPARAM>(L"ImmersiveColorSet"),
+                    SMTO_ABORTIFHUNG | SMTO_NORMAL, 500, nullptr);
+            }
+            return TRUE;
+        },
+        0);
+}
+
 void LoadThemeColors() {
-    g_darkMode = ReadUserDword(
-                     L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\"
-                     L"Personalize",
-                     L"AppsUseLightTheme", 1) == 0;
+    g_darkMode = EffectiveDarkMode();
 
     // ABGR.
     DWORD accent = ReadUserDword(L"Software\\Microsoft\\Windows\\DWM",
@@ -1406,7 +1709,11 @@ void UpdateColors() {
     // Drive usage bars: a faint track and a solid fill.
     g_fill[kProgressTrack] = FromColor(neutral, dark ? 0.16f : 0.12f);
     g_border[kProgressTrack] = g_fill[kProgressTrack];
-    g_fill[kProgressFill] = FromColor(accent, 1.0f);
+    g_fill[kProgressFill] = FromColor(
+        g_settings.driveBarColorAuto
+            ? ThemeAccent(g_settings.theme, g_accentColor.load())
+            : g_settings.driveBarColor,
+        1.0f);
     g_border[kProgressFill] = g_fill[kProgressFill];
     COLORREF error = dark ? RGB(0xFF, 0x99, 0xA4) : RGB(0xC4, 0x2B, 0x1C);
     g_fill[kProgressError] = FromColor(error, 1.0f);
@@ -1593,6 +1900,8 @@ int SelectionRadiusPx() {
 BYTE PanelDarkAlpha();
 COLORREF GlassTint();
 std::atomic<COLORREF> g_viewKey{RGB(0x19, 0x19, 0x19)};
+bool BlackPanel();
+COLORREF GlassPanelColor(COLORREF key);
 // Fills a rectangle with a color and an alpha (GDI fills leave the alpha at
 // zero), as the file list's background is shown on glass.
 bool FillGlassRect(HDC hdc, RECT rect, COLORREF color, BYTE alpha);
@@ -1746,7 +2055,7 @@ bool TryDrawListItem(HTHEME theme,
         SetWindowOrgEx(hdc, 0, 0, nullptr);
         FillGlassRect(hdc,
                       {corners[0].x, corners[0].y, corners[1].x, corners[1].y},
-                      alpha ? AddColor(g_viewKey, GlassTint()) : 0, alpha);
+                      alpha ? GlassPanelColor(g_viewKey) : 0, alpha);
         RestoreDC(hdc, saved);
         return true;
     }
@@ -1764,7 +2073,7 @@ bool TryDrawListItem(HTHEME theme,
         BYTE alpha = PanelDarkAlpha();
         return DrawGlassThumb(hdc, *rect, clip, partId == SBP_THUMBBTNVERT,
                               stateId,
-                              alpha ? AddColor(g_viewKey, GlassTint()) : 0,
+                              alpha ? GlassPanelColor(g_viewKey) : 0,
                               alpha);
     }
 
@@ -2400,6 +2709,15 @@ void LoadFavorites(std::vector<SideItem>& favorites) {
     ILFree(folderPidl);
 }
 
+// A drive hidden in the sidebar (the "Hidden drives" setting); not the user
+// item.
+bool DriveHidden(SideItem const& drive) {
+    if (drive.glyph || drive.parsing.size() < 2 || drive.parsing[1] != L':')
+        return false;
+    return g_settings.hiddenDrives.find(towupper(drive.parsing[0])) !=
+           std::wstring::npos;
+}
+
 void LoadDrives(std::vector<SideItem>& drives, bool userFolder) {
     // The user, above the drives: opens the profile folder.
     PIDLIST_ABSOLUTE profile = nullptr;
@@ -2771,6 +3089,11 @@ constexpr UINT_PTR kTimerOpenInTab = 5;
 constexpr UINT_PTR kTimerSettle = 7;
 // Follows the mouse over the caption buttons (UpdateCaptionTint).
 constexpr UINT_PTR kTimerCaption = 8;
+// Asks File Explorer for the header's height again after XAML laid out a
+// change of the header's rows (ScheduleHeaderHeight).
+constexpr UINT_PTR kTimerHeaderHeight = 9;
+// Removes the files dragged out of the shelf which were moved away meanwhile.
+constexpr UINT_PTR kTimerShelfPrune = 10;
 constexpr UINT kMsgGetShellBrowser = WM_USER + 7;
 
 // Width of the collapsed sidebar, and room made left of the tabs for the
@@ -2932,6 +3255,7 @@ struct WindowState {
     SIZE captionLayoutSize{};
     int captionEdges[4]{};
     bool layoutPosted = false;
+    int headerHeightRefreshes = 0;
     std::vector<SavedValue> saved;
     winrt::weak_ref<wf::IInspectable> navBar;
     winrt::weak_ref<wf::IInspectable> commandBarControl;
@@ -3056,6 +3380,13 @@ struct WindowState {
     ULONGLONG lastLoad = 0;
     ULONG drivesNotify = 0;
     std::wstring currentParsing;
+    // The current folder's path as shown in the address bar instead of the
+    // breadcrumb ("Show the full path").
+    std::wstring addressPath;
+    // File Explorer's icons switched to the other mode's file (ApplyThemeIcons),
+    // with their original file.
+    std::vector<std::pair<winrt::weak_ref<wf::IInspectable>, winrt::hstring>>
+        themeIcons;
     std::wstring statusText;
     // The git branch of the current folder (empty when not in a repository
     // or Git isn't installed), the folder it was read for and when.
@@ -3133,8 +3464,17 @@ struct WindowState {
     bool favoritesExpanded = true;
     bool drivesExpanded = true;
     bool shelfExpanded = true;
+    // The selected shelf items (paths), and where a Shift+click range starts.
+    std::set<std::wstring> shelfSelected;
+    std::wstring shelfAnchor;
+    // Dragged out of the shelf: checked again a bit later, as File Explorer
+    // may move them after the drop returned (kTimerShelfPrune).
+    std::vector<std::wstring> shelfPrune;
+    int shelfPruneTicks = 0;
     bool dropHover = false;
     bool favoritesDropHover = false;
+    // The favorite whose folder the dragged items would be dropped into.
+    int favoriteFolderDrop = -1;
     bool sideLoaded = false;
     winrt::com_ptr<IContextMenu2> menu2;
     winrt::com_ptr<IContextMenu3> menu3;
@@ -3224,6 +3564,8 @@ WindowState* FindWindowState(HWND hWnd) {
 constexpr UINT kMsgTryHeader = WM_APP + 9;
 // The header was laid out again: the panel follows it right away.
 constexpr UINT kMsgHeaderLayout = WM_APP + 10;
+// The command bar was hidden: File Explorer measures its header again.
+constexpr UINT kMsgHeaderHeight = WM_APP + 12;
 
 // Where the tabs and the new tab button were moved to, in DIPs, remembered
 // across windows and sessions so that a new window puts them there from the
@@ -3652,6 +3994,21 @@ mux::FrameworkElement FindByName(mux::DependencyObject const& root,
     return FindElement(root, {}, name);
 }
 
+// All elements with the name, depth first.
+void FindAllByName(mux::DependencyObject const& root,
+                   PCWSTR name,
+                   std::vector<mux::FrameworkElement>* found) {
+    int count = muxm::VisualTreeHelper::GetChildrenCount(root);
+    for (int i = 0; i < count; i++) {
+        auto child = muxm::VisualTreeHelper::GetChild(root, i);
+        if (auto element = child.try_as<mux::FrameworkElement>();
+            element && element.Name() == name) {
+            found->push_back(element);
+        }
+        FindAllByName(child, name, found);
+    }
+}
+
 void SaveAndSet(WindowState* s,
                 mux::DependencyObject const& object,
                 mux::DependencyProperty const& property,
@@ -3679,6 +4036,127 @@ void TeardownRoundedTabs(WindowState* s);
 void UpdateRoundedTabs(WindowState* s);
 void UpdateHeaderForHome(WindowState* s);
 
+constexpr WCHAR kPathTextName[] = L"ExplorerNewLookPath";
+
+// The grid of the breadcrumb, where the full path's text goes; it has no
+// text of its own.
+muxc::Grid PathGrid(mux::FrameworkElement const& navBar,
+                    mux::FrameworkElement* breadcrumb = nullptr) {
+    auto bar = FindByName(navBar, L"PART_BreadcrumbBar");
+    if (breadcrumb)
+        *breadcrumb = bar;
+    return bar ? muxm::VisualTreeHelper::GetParent(bar).try_as<muxc::Grid>()
+               : nullptr;
+}
+
+// Removes the text showing the full path ("Show the full path"); with
+// `keep`, all but one, which is returned.
+muxc::TextBlock RemovePathTexts(muxc::Grid const& grid, bool keep) {
+    muxc::TextBlock kept{nullptr};
+    auto children = grid.Children();
+    for (uint32_t i = children.Size(); i-- > 0;) {
+        auto child = children.GetAt(i).try_as<muxc::TextBlock>();
+        if (!child)
+            continue;
+        if (keep && !kept && child.Name() == kPathTextName) {
+            kept = child;
+            continue;
+        }
+        children.RemoveAt(i);
+    }
+    return kept;
+}
+
+// In light mode, the panel's part of the header is opaque. The address bar's
+// grid reaches above its row, into the gap below the tabs, where the sidebar
+// window draws the backdrop's tint over it, cutting off its rounded corners.
+// The grid is left transparent, and this border, from the row's top, draws
+// the panel's top with its corners.
+constexpr WCHAR kPanelTopName[] = L"ExplorerNewLookPanelTop";
+
+winrt::Windows::UI::Color XamlColor(COLORREF color, BYTE alpha);
+
+muxc::Grid PanelTopGrid(mux::FrameworkElement const& navBar) {
+    return FindByName(navBar, L"NavigationBarControlGrid").try_as<muxc::Grid>();
+}
+
+muxc::Border FindPanelTop(muxc::Grid const& grid) {
+    for (auto const& child : grid.Children()) {
+        if (auto border = child.try_as<muxc::Border>();
+            border && border.Name() == kPanelTopName) {
+            return border;
+        }
+    }
+    return nullptr;
+}
+
+void ApplyPanelTop(WindowState* s, mux::FrameworkElement const& navBar) {
+    if (g_darkMode)
+        return;
+    auto grid = PanelTopGrid(navBar);
+    if (!grid)
+        return;
+    // Around the corners, the tab row's tint.
+    if (s->tabRowTinted) {
+        BackdropTintColor tint = BackdropTint();
+        auto color = XamlColor(
+            tint.color, static_cast<BYTE>(std::lround(tint.alpha * 255)));
+        auto brush = grid.Background().try_as<muxm::SolidColorBrush>();
+        if (!brush || brush.Color() != color) {
+            SaveAndSet(s, grid, muxc::Panel::BackgroundProperty(),
+                       muxm::SolidColorBrush(color));
+        }
+    }
+    auto border = FindPanelTop(grid);
+    if (!border) {
+        double radius = g_settings.panelRadius;
+        border = muxc::Border();
+        border.Name(kPanelTopName);
+        border.IsHitTestVisible(false);
+        border.CornerRadius(mux::CornerRadius{radius, radius, 0, 0});
+        border.Background(
+            muxm::SolidColorBrush(XamlColor(PanelColor(), 255)));
+        muxc::Grid::SetRowSpan(border, 16);
+        muxc::Grid::SetColumnSpan(border, 16);
+        grid.Children().InsertAt(0, border);
+    }
+    // Over the grid's padding too.
+    auto padding = grid.Padding();
+    double top = navBar.TransformToVisual(grid).TransformPoint({0, 0}).Y;
+    mux::Thickness margin{-padding.Left, std::max(top, 0.0) - padding.Top,
+                          -padding.Right, -padding.Bottom};
+    auto current = border.Margin();
+    if (current.Left != margin.Left || current.Top != margin.Top ||
+        current.Right != margin.Right || current.Bottom != margin.Bottom) {
+        border.Margin(margin);
+    }
+}
+
+void RemovePanelTop(WindowState* s) {
+    try {
+        auto object = s->navBar.get();
+        auto navBar = object ? object.try_as<mux::FrameworkElement>() : nullptr;
+        auto grid = navBar ? PanelTopGrid(navBar) : nullptr;
+        auto border = grid ? FindPanelTop(grid) : nullptr;
+        uint32_t index;
+        if (border && grid.Children().IndexOf(border, index))
+            grid.Children().RemoveAt(index);
+    } catch (...) {
+    }
+}
+
+void RemovePathTexts(WindowState* s) {
+    try {
+        auto object = s->navBar.get();
+        auto navBar = object ? object.try_as<mux::FrameworkElement>() : nullptr;
+        if (auto grid = navBar ? PathGrid(navBar) : nullptr)
+            RemovePathTexts(grid, false);
+    } catch (...) {
+    }
+}
+
+void RestoreThemeIcons(WindowState* s);
+
 void RestoreHeader(WindowState* s) {
     if (s->layoutRevoker) {
         try {
@@ -3699,6 +4177,9 @@ void RestoreHeader(WindowState* s) {
     } catch (...) {
     }
     s->captionPatch = nullptr;
+    RemovePathTexts(s);
+    RemovePanelTop(s);
+    RestoreThemeIcons(s);
     s->tintGradient = nullptr;
     s->tintRow = nullptr;
     s->captionHover = -1;
@@ -3720,6 +4201,16 @@ void RestoreHeader(WindowState* s) {
         }
     }
     s->saved.clear();
+    // Laid out now, so that the header's height asked for next (the rows may
+    // have been hidden) is the restored one.
+    try {
+        auto object = s->navBar.get();
+        auto navBar = object ? object.try_as<mux::FrameworkElement>() : nullptr;
+        auto xamlRoot = navBar ? navBar.XamlRoot() : nullptr;
+        if (auto content = xamlRoot ? xamlRoot.Content() : nullptr)
+            content.UpdateLayout();
+    } catch (...) {
+    }
     s->navBar = nullptr;
     s->commandBarControl = nullptr;
     s->clearedCommandBar = nullptr;
@@ -3784,6 +4275,9 @@ winrt::Windows::UI::Color XamlColor(COLORREF color, BYTE alpha) {
 bool HeaderGapActive();
 constexpr int kHeaderGapDip = 6;
 
+double CommandBarTrimDip();
+double CommandBarFirstMarginDip();
+
 void UpdateHeaderMargins(WindowState* s) {
     if (!s->headerApplied)
         return;
@@ -3798,8 +4292,10 @@ void UpdateHeaderMargins(WindowState* s) {
             object.as<mux::FrameworkElement>().Margin(margin);
         }
         if (auto object = s->commandBarControl.get()) {
-            object.as<mux::FrameworkElement>().Margin(
-                AddThickness(s->commandBase, left, right));
+            auto margin = AddThickness(s->commandBase, left, right);
+            margin.Top -= CommandBarTrimDip();
+            margin.Top += CommandBarFirstMarginDip();
+            object.as<mux::FrameworkElement>().Margin(margin);
         }
     } catch (...) {
         Wh_Log(L"Error %08X", winrt::to_hresult().value);
@@ -3890,11 +4386,24 @@ void AlignHeaderInsets(WindowState* s) {
         auto navBar = navObject.as<mux::FrameworkElement>();
         auto commandBar = commandObject.as<mux::FrameworkElement>();
         double commandWidth = commandBar.ActualWidth();
-        if (navBar.ActualWidth() <= 0 || commandWidth <= 0)
+        // Only against a shown command bar: just after it's hidden (or the
+        // address bar), its old size is still there until the next layout,
+        // and its items' positions are wrong.
+        if (navBar.ActualWidth() <= 0 || commandWidth <= 0 ||
+            commandBar.Visibility() != mux::Visibility::Visible ||
+            navBar.Visibility() != mux::Visibility::Visible ||
+            commandBar.ActualHeight() <= 0 || !g_settings.showCommandBar ||
+            !g_settings.showAddressBar) {
             return;
+        }
         BarExtents nav, command;
         FindBarExtents(navBar, navBar, nav);
         FindBarExtents(commandBar, commandBar, command);
+        if (!g_settings.showSearchBox) {
+            // The address bar can be wider than the extents' filter allows.
+            if (auto grid = FindByName(navBar, L"FileExplorerAddressBarGrid"))
+                nav.last = grid;
+        }
         if (!nav.first || !nav.last || !command.first || !command.last)
             return;
         // Everything in the command bar's coordinates, whose edges are the
@@ -4288,12 +4797,170 @@ void UpdateCaptionTint(WindowState* s) {
     }
 }
 
+// The "Show the search box" setting: the search box is collapsed, and its
+// column (3* of the address bar row) made Auto, so the address bar takes its
+// room.
+void ApplySearchBox(WindowState* s, mux::FrameworkElement const& navBar) {
+    if (g_settings.showSearchBox)
+        return;
+    auto search = FindByName(navBar, L"FileExplorerSearchBox");
+    if (!search)
+        return;
+    if (search.Visibility() != mux::Visibility::Collapsed) {
+        SaveAndSet(s, search, mux::UIElement::VisibilityProperty(),
+                   winrt::box_value(mux::Visibility::Collapsed));
+    }
+    auto grid =
+        muxm::VisualTreeHelper::GetParent(search).try_as<muxc::Grid>();
+    if (!grid)
+        return;
+    int column = muxc::Grid::GetColumn(search);
+    auto columns = grid.ColumnDefinitions();
+    if (column < 0 || column >= static_cast<int>(columns.Size()))
+        return;
+    auto definition = columns.GetAt(column);
+    if (definition.Width().GridUnitType != mux::GridUnitType::Auto) {
+        SaveAndSet(s, definition, muxc::ColumnDefinition::WidthProperty(),
+                   winrt::box_value(mux::GridLengthHelper::Auto()));
+    }
+}
+
+// The "Show the full path" setting: the breadcrumb is collapsed, and a text
+// with the folder's path shown in its column. Clicks go through the text, so
+// that clicking it still edits the path.
+void ApplyFullPath(WindowState* s, mux::FrameworkElement const& navBar) {
+    if (!g_settings.addressFullPath)
+        return;
+    mux::FrameworkElement breadcrumb{nullptr};
+    auto grid = PathGrid(navBar, &breadcrumb);
+    if (!grid)
+        return;
+    if (breadcrumb.Visibility() != mux::Visibility::Collapsed) {
+        SaveAndSet(s, breadcrumb, mux::UIElement::VisibilityProperty(),
+                   winrt::box_value(mux::Visibility::Collapsed));
+    }
+    // Found in the grid each time (the address bar may be rebuilt).
+    muxc::TextBlock text = RemovePathTexts(grid, true);
+    if (!text) {
+        text = muxc::TextBlock();
+        text.Name(kPathTextName);
+        text.VerticalAlignment(mux::VerticalAlignment::Center);
+        text.TextTrimming(mux::TextTrimming::CharacterEllipsis);
+        text.TextWrapping(mux::TextWrapping::NoWrap);
+        text.IsHitTestVisible(false);
+        text.Margin(mux::Thickness{4, 0, 4, 1});
+        muxc::Grid::SetColumn(text, muxc::Grid::GetColumn(breadcrumb));
+        muxc::Grid::SetRow(text, muxc::Grid::GetRow(breadcrumb));
+        grid.Children().Append(text);
+    }
+    if (text.Text() != s->addressPath)
+        text.Text(s->addressPath);
+}
+
+// Shows the current folder's path in the text, if there is one.
+void UpdatePathText(WindowState* s) {
+    try {
+        auto object = s->navBar.get();
+        auto navBar = object ? object.try_as<mux::FrameworkElement>() : nullptr;
+        auto text = navBar ? FindByName(navBar, kPathTextName)
+                                 .try_as<muxc::TextBlock>()
+                           : nullptr;
+        if (text && text.Text() != s->addressPath)
+            text.Text(s->addressPath);
+    } catch (...) {
+    }
+}
+
+// In light mode, the address bar and the search box have a 70% white
+// background, made for File Explorer's gray header: on the panel (white by
+// default) they would not show. They get a faint gray instead.
+void ApplyLightInputs(WindowState* s, mux::FrameworkElement const& navBar) {
+    if (g_darkMode)
+        return;
+    muxm::SolidColorBrush fill(XamlColor(RGB(0, 0, 0), 0x0D));
+    muxm::SolidColorBrush border(XamlColor(RGB(0, 0, 0), 0x0F));
+    if (auto address = FindByName(navBar, L"FileExplorerAddressBarGrid")) {
+        if (auto root = FindByName(address, L"PART_LayoutRoot")
+                            .try_as<muxc::Panel>()) {
+            if (root.Background() != fill)
+                SaveAndSet(s, root, muxc::Panel::BackgroundProperty(), fill);
+        }
+    }
+    if (auto search = FindByName(navBar, L"FileExplorerSearchBox")
+                          .try_as<muxc::Control>()) {
+        if (search.Background() != fill) {
+            SaveAndSet(s, search, muxc::Control::BackgroundProperty(), fill);
+            SaveAndSet(s, search, muxc::Control::BorderBrushProperty(), border);
+        }
+    }
+}
+
+// Some of File Explorer's icons (New, Details, the preview pane, the address
+// bar's root) are SVG files of its dark or light mode, chosen when they're
+// created: after a mode change (the color mode setting, or Windows), they keep
+// the other mode's colors, white on light or dark on dark. Their files are
+// switched to the current mode's.
+void ApplyThemeIcons(WindowState* s, mux::DependencyObject const& root) {
+    PCWSTR want = g_darkMode ? L"/theme-dark/" : L"/theme-light/";
+    PCWSTR other = g_darkMode ? L"/theme-light/" : L"/theme-dark/";
+    int count = muxm::VisualTreeHelper::GetChildrenCount(root);
+    for (int i = 0; i < count; i++) {
+        auto child = muxm::VisualTreeHelper::GetChild(root, i);
+        if (auto image = child.try_as<muxc::Image>()) {
+            auto svg = image.Source().try_as<muxm::Imaging::SvgImageSource>();
+            auto uri = svg ? svg.UriSource() : nullptr;
+            if (uri) {
+                std::wstring text(uri.AbsoluteUri());
+                size_t at = text.find(other);
+                if (at != std::wstring::npos) {
+                    auto weak = TryMakeWeak(svg);
+                    if (weak) {
+                        s->themeIcons.push_back({weak, uri.AbsoluteUri()});
+                        text.replace(at, wcslen(other), want);
+                        svg.UriSource(wf::Uri(text));
+                    }
+                }
+            }
+            continue;
+        }
+        ApplyThemeIcons(s, child);
+    }
+}
+
+void RestoreThemeIcons(WindowState* s) {
+    for (auto const& [weak, original] : s->themeIcons) {
+        try {
+            if (auto object = weak.get()) {
+                object.as<muxm::Imaging::SvgImageSource>().UriSource(
+                    wf::Uri(original));
+            }
+        } catch (...) {
+        }
+    }
+    s->themeIcons.clear();
+}
+
+void ApplyAddressBarParts(WindowState* s, mux::FrameworkElement const& navBar) {
+    try {
+        ApplyThemeIcons(s, navBar);
+        if (auto object = s->commandBarControl.get())
+            ApplyThemeIcons(s, object.as<mux::DependencyObject>());
+        ApplySearchBox(s, navBar);
+        ApplyFullPath(s, navBar);
+        ApplyLightInputs(s, navBar);
+        ApplyPanelTop(s, navBar);
+    } catch (...) {
+        Wh_Log(L"Error %08X", winrt::to_hresult().value);
+    }
+}
+
 // Hides the address bar's navigation buttons, or sets the gap between them.
 // Also run each time the header is laid out: when the header is first
 // applied the buttons may not be created yet, and they may be recreated.
 void ApplyNavButtons(WindowState* s, mux::FrameworkElement const& navBar) {
     static PCWSTR const kNavButtonNames[] = {L"backButton", L"forwardButton",
                                              L"upButton", L"refreshButton"};
+    ApplyAddressBarParts(s, navBar);
     for (int i = 0; i < 4; i++) try {
         mux::FrameworkElement button{nullptr};
         if (auto object = s->navButtons[i].get())
@@ -4345,10 +5012,7 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
     double radius = g_settings.panelRadius;
     muxm::SolidColorBrush transparent(XamlColor(RGB(0, 0, 0), 0));
     // A translucent panel is drawn as a whole by the sidebar window, behind
-    // the header.
-    muxm::SolidColorBrush panelBrush =
-        g_darkMode ? transparent
-                   : muxm::SolidColorBrush(XamlColor(PanelColor(), 255));
+    // the header; an opaque one by ApplyPanelTop.
 
     s->navBase = navBar.Margin();
     SaveAndSet(s, navBar, mux::FrameworkElement::MarginProperty(),
@@ -4358,7 +5022,8 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
     ApplyNavButtons(s, navBar);
     if (auto grid = FindByName(navBar, L"NavigationBarControlGrid")
                         .try_as<muxc::Grid>()) {
-        SaveAndSet(s, grid, muxc::Panel::BackgroundProperty(), panelBrush);
+        // In light mode, the panel's top is drawn by ApplyPanelTop.
+        SaveAndSet(s, grid, muxc::Panel::BackgroundProperty(), transparent);
         SaveAndSet(s, grid, muxc::Grid::CornerRadiusProperty(),
                    winrt::box_value(mux::CornerRadius{radius, radius, 0, 0}));
     }
@@ -4447,9 +5112,510 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
 
     UpdateHeaderMargins(s);
     UpdateRoundedTabs(s);
+    // The margins (the gap) change the header's height, which File Explorer
+    // only asks for again on a resize: a window that was open while the mod
+    // was reloaded would keep the height it had without the mod, its rows
+    // squeezed.
+    if (s->overlay)
+        PostMessageW(s->overlay, kMsgHeaderHeight, 0, 0);
     Wh_Log(L"Header moved into the panel for window %08X",
            (DWORD)(ULONG_PTR)s->hWnd);
     return true;
+}
+
+// The "Show the command bar" setting: hidden, the command bar is collapsed.
+// File Explorer's header is a grid: the tabs (Auto), then the address bar and
+// the command bar, which share the rest (star rows). So the command bar's row
+// is made Auto (nothing, collapsed), and the header is shortened so that the
+// address bar's row keeps the height it has with the command bar shown
+// (GetDesiredSize hook). The tab row's height and the address bar's share are
+// measured (and remembered, for windows where it's hidden from the start).
+constexpr int kHeaderGap = 6;
+std::atomic<int> g_tabRowDip{-1};
+std::atomic<int> g_navSharePct{-1};
+
+int StoredInt(std::atomic<int>& cache, PCWSTR name, int min, int max) {
+    int value = cache;
+    if (value < 0) {
+        value = Wh_GetIntValue(name, 0);
+        if (value < min || value > max)
+            value = 0;
+        cache = value;
+    }
+    return value;
+}
+
+void StoreInt(std::atomic<int>& cache, PCWSTR name, int value, int min, int max) {
+    if (value < min || value > max ||
+        value == StoredInt(cache, name, min, max)) {
+        return;
+    }
+    Wh_Log(L"%s: %d", name, value);
+    cache = value;
+    Wh_SetIntValue(name, value);
+}
+
+// The height of the tab row, in DIPs; 0 if not known yet.
+int TabRowDip() {
+    return StoredInt(g_tabRowDip, L"tabRow", 16, 120);
+}
+
+// The address bar's share of the room below the tabs with the command bar
+// shown, in percent; 0 if not known yet.
+int NavSharePct() {
+    return StoredInt(g_navSharePct, L"navShare", 10, 90);
+}
+
+// With both rows shown, the gap above the command bar's buttons (to the
+// address bar) is made the same as the one below them (to the command bar's
+// bottom line): File Explorer's gap above is larger. The header is shortened
+// by the difference, the trim. Measured once, in tenths of DIPs, on File
+// Explorer's own layout (star rows) in a new window, and remembered, for the
+// header gap on and off (it changes the address bar's row): the address bar's
+// row height, the command bar's row height, and the trim. Then the address
+// bar's row gets its height (fixed), the command bar's row its height minus
+// the trim, and the command bar a negative top margin of the trim, so that it
+// keeps its height and what's inside it doesn't move.
+struct RowLayout {
+    std::atomic<int> nav{-1};
+    std::atomic<int> commandBar{-1};
+    std::atomic<int> trim{INT_MIN};
+};
+RowLayout g_rowLayout[2];
+
+bool HeaderGapActive();
+extern std::atomic<bool> g_headerGapHooked;
+
+// Whether the header gap is on with the address bar shown: the row heights
+// are measured and used for that state.
+int RowLayoutGap() {
+    return g_headerGapHooked && g_settings.headerInPanel ? 1 : 0;
+}
+
+struct RowLayoutValues {
+    double nav = 0;
+    double commandBar = 0;
+    double trim = 0;
+    bool heightsKnown = false;
+    bool known = false;
+};
+
+RowLayoutValues GetRowLayout() {
+    int gap = HeaderGapActive() ? 1 : 0;
+    auto& layout = g_rowLayout[gap];
+    std::wstring suffix = gap ? L"Gap" : L"";
+    int nav = StoredInt(layout.nav, (L"navRow10" + suffix).c_str(), 200, 1500);
+    int commandBar = StoredInt(layout.commandBar,
+                               (L"commandRow10" + suffix).c_str(), 200, 1500);
+    int trim = layout.trim;
+    if (trim == INT_MIN) {
+        trim = Wh_GetIntValue((L"commandTrim10" + suffix).c_str(), INT_MIN);
+        if (trim != INT_MIN && (trim < 0 || trim > 300))
+            trim = INT_MIN;
+        layout.trim = trim;
+    }
+    RowLayoutValues values;
+    values.heightsKnown = nav && commandBar;
+    values.known =
+        values.heightsKnown && trim != INT_MIN && trim < commandBar;
+    if (values.heightsKnown) {
+        values.nav = nav / 10.0;
+        values.commandBar = commandBar / 10.0;
+    }
+    if (values.known)
+        values.trim = trim / 10.0;
+    return values;
+}
+
+// With a row hidden, the shown one gets the height it has with both shown,
+// so the header's height is exact (no share of the rest, which would depend
+// on how far the rows were laid out when File Explorer asks).
+bool HiddenRowLayoutActive() {
+    return (!g_settings.showAddressBar || !g_settings.showCommandBar) &&
+           GetRowLayout().heightsKnown;
+}
+
+// With the address bar hidden, the command bar is the header's first row and
+// is placed like the address bar: the gap above the panel, then its buttons as
+// far below the panel's top as the address bar is (the inset). The command
+// bar's buttons are further down in it than the address bar is in its row;
+// the difference, in tenths of DIPs, is measured with both rows shown.
+std::atomic<int> g_commandInset10{INT_MIN};
+
+double CommandInsetDip() {
+    int value = g_commandInset10;
+    if (value == INT_MIN) {
+        value = Wh_GetIntValue(L"commandInset10", INT_MIN);
+        if (value != INT_MIN && (value < -200 || value > 200))
+            value = INT_MIN;
+        g_commandInset10 = value;
+    }
+    return value == INT_MIN ? 0 : value / 10.0;
+}
+
+bool CommandInsetKnown() {
+    CommandInsetDip();
+    return g_commandInset10 != INT_MIN;
+}
+
+// Whether the command bar is the header's first row, below the gap.
+bool CommandBarFirstWithGap() {
+    return !g_settings.showAddressBar && g_settings.showCommandBar &&
+           HeaderGapActive();
+}
+
+// The command bar's top margin, added to its own, in that case: the gap,
+// minus the part of the command bar above the inset.
+double CommandBarFirstMarginDip() {
+    return CommandBarFirstWithGap() ? kHeaderGap - CommandInsetDip() : 0;
+}
+
+// Whether the header's rows get the layout above.
+bool RowLayoutActive() {
+    return g_settings.showAddressBar && g_settings.showCommandBar &&
+           GetRowLayout().known;
+}
+
+double CommandBarTrimDip() {
+    return RowLayoutActive() ? GetRowLayout().trim : 0;
+}
+
+void StoreRowLayout(double nav, double commandBar, double trim) {
+    int gap = HeaderGapActive() ? 1 : 0;
+    auto& layout = g_rowLayout[gap];
+    std::wstring suffix = gap ? L"Gap" : L"";
+    int trim10 = static_cast<int>(std::lround(trim * 10));
+    int commandBar10 = static_cast<int>(std::lround(commandBar * 10));
+    if (trim >= 0 && (trim10 > 300 || trim10 >= commandBar10))
+        return;
+    StoreInt(layout.nav, (L"navRow10" + suffix).c_str(),
+             static_cast<int>(std::lround(nav * 10)), 200, 1500);
+    StoreInt(layout.commandBar, (L"commandRow10" + suffix).c_str(),
+             commandBar10, 200, 1500);
+    if (trim < 0)  // Only the heights.
+        return;
+    Wh_Log(L"commandTrim10%s: %d", suffix.c_str(), trim10);
+    layout.trim = trim10;
+    Wh_SetIntValue((L"commandTrim10" + suffix).c_str(), trim10);
+}
+
+// The header grid, and the rows of the tabs, the address bar and the command
+// bar.
+struct HeaderRows {
+    muxc::Grid grid{nullptr};
+    mux::FrameworkElement navBar{nullptr};
+    int tabs = -1;
+    int nav = -1;
+    int commandBar = -1;
+};
+
+HeaderRows GetHeaderRows(mux::FrameworkElement const& commandBarControl) {
+    HeaderRows rows;
+    auto grid =
+        muxm::VisualTreeHelper::GetParent(commandBarControl).try_as<muxc::Grid>();
+    if (!grid)
+        return rows;
+    int count = static_cast<int>(grid.RowDefinitions().Size());
+    int children = muxm::VisualTreeHelper::GetChildrenCount(grid);
+    for (int i = 0; i < children; i++) {
+        auto child = muxm::VisualTreeHelper::GetChild(grid, i)
+                         .try_as<mux::FrameworkElement>();
+        if (!child)
+            continue;
+        auto name = winrt::get_class_name(child);
+        int row = muxc::Grid::GetRow(child);
+        if (name == L"FileExplorerExtensions.FileExplorerTabControl")
+            rows.tabs = row;
+        else if (name == L"FileExplorerExtensions.NavigationBarControl") {
+            rows.nav = row;
+            rows.navBar = child;
+        }
+    }
+    rows.commandBar = muxc::Grid::GetRow(commandBarControl);
+    if (rows.tabs < 0 || rows.nav < 0 || rows.tabs >= count ||
+        rows.nav >= count || rows.commandBar >= count ||
+        rows.nav == rows.commandBar) {
+        return {};
+    }
+    rows.grid = grid;
+    return rows;
+}
+
+// Measures the tab row, and the share of the address bar while the command
+// bar's row is still a star row.
+void MeasureHeaderRows(HeaderRows const& rows) {
+    auto definitions = rows.grid.RowDefinitions();
+    double tabs = definitions.GetAt(rows.tabs).ActualHeight();
+    if (tabs > 0) {
+        StoreInt(g_tabRowDip, L"tabRow", static_cast<int>(std::lround(tabs)),
+                 16, 120);
+    }
+    auto nav = definitions.GetAt(rows.nav).Height();
+    auto commandBar = definitions.GetAt(rows.commandBar).Height();
+    if (nav.GridUnitType == mux::GridUnitType::Star &&
+        commandBar.GridUnitType == mux::GridUnitType::Star &&
+        nav.Value + commandBar.Value > 0) {
+        StoreInt(g_navSharePct, L"navShare",
+                 static_cast<int>(std::lround(
+                     100 * nav.Value / (nav.Value + commandBar.Value))),
+                 10, 90);
+    }
+}
+
+muxc::Grid CommandBarRootGrid(mux::FrameworkElement const& commandBarControl);
+void ApplyCommandBarVisibility(WindowState* s,
+                               mux::FrameworkElement const& commandBarControl);
+
+// Measures the row layout (RowLayout) in a new window, on File Explorer's own
+// layout, and applies it.
+void MeasureCommandInset(WindowState* s) {
+    if (!g_settings.showAddressBar || !g_settings.showCommandBar ||
+        CommandInsetKnown()) {
+        return;
+    }
+    try {
+        auto navObject = s->navBar.get();
+        auto commandObject = s->commandBarControl.get();
+        auto navBar =
+            navObject ? navObject.try_as<mux::FrameworkElement>() : nullptr;
+        auto commandBar = commandObject
+                              ? commandObject.try_as<mux::FrameworkElement>()
+                              : nullptr;
+        if (!navBar || !commandBar ||
+            navBar.Visibility() != mux::Visibility::Visible ||
+            commandBar.Visibility() != mux::Visibility::Visible) {
+            return;
+        }
+        auto address = FindByName(navBar, L"FileExplorerAddressBarGrid");
+        mux::FrameworkElement inner{nullptr};
+        if (auto details = FindByName(commandBar, L"PaneToggle")) {
+            for (PCWSTR name : {L"AppBarToggleButtonInnerBorder",
+                                L"AppBarButtonInnerBorder"}) {
+                if ((inner = FindByName(details, name)))
+                    break;
+            }
+        }
+        if (!address || !inner || address.ActualHeight() <= 0 ||
+            inner.ActualHeight() <= 0) {
+            return;
+        }
+        auto y = [](mux::FrameworkElement const& e,
+                    mux::FrameworkElement const& in) {
+            return e.TransformToVisual(in).TransformPoint({0, 0}).Y;
+        };
+        double inset = y(inner, commandBar) - y(address, navBar);
+        int value = static_cast<int>(std::lround(inset * 10));
+        if (value < -200 || value > 200)
+            return;
+        Wh_Log(L"commandInset10: %d", value);
+        g_commandInset10 = value;
+        Wh_SetIntValue(L"commandInset10", value);
+    } catch (...) {
+    }
+}
+
+void MeasureRowLayout(WindowState* s) {
+    MeasureCommandInset(s);
+    if (!s->fresh || !g_settings.showAddressBar || !g_settings.showCommandBar ||
+        GetRowLayout().known) {
+        return;
+    }
+    try {
+        auto navObject = s->navBar.get();
+        auto commandObject = s->commandBarControl.get();
+        auto navBar =
+            navObject ? navObject.try_as<mux::FrameworkElement>() : nullptr;
+        auto commandBar = commandObject
+                              ? commandObject.try_as<mux::FrameworkElement>()
+                              : nullptr;
+        if (!navBar || !commandBar)
+            return;
+        HeaderRows rows = GetHeaderRows(commandBar);
+        if (!rows.grid)
+            return;
+        auto definitions = rows.grid.RowDefinitions();
+        auto navRow = definitions.GetAt(rows.nav);
+        auto commandRow = definitions.GetAt(rows.commandBar);
+        if (navRow.Height().GridUnitType != mux::GridUnitType::Star ||
+            commandRow.Height().GridUnitType != mux::GridUnitType::Star) {
+            return;
+        }
+        auto address = FindByName(navBar, L"FileExplorerAddressBarGrid");
+        auto rootGrid = CommandBarRootGrid(commandBar);
+        // A plain button of the command bar; its inner border is what
+        // hovering it shows.
+        mux::FrameworkElement inner{nullptr};
+        if (auto details = FindByName(commandBar, L"PaneToggle")) {
+            for (PCWSTR name : {L"AppBarToggleButtonInnerBorder",
+                                L"AppBarButtonInnerBorder"}) {
+                if ((inner = FindByName(details, name)))
+                    break;
+            }
+        }
+        if (!address || !rootGrid || !inner || address.ActualHeight() <= 0 ||
+            inner.ActualHeight() <= 0 || navRow.ActualHeight() <= 0 ||
+            commandRow.ActualHeight() <= 0) {
+            return;
+        }
+        auto y = [&](mux::FrameworkElement const& e) {
+            return e.TransformToVisual(rows.grid).TransformPoint({0, 0}).Y;
+        };
+        double above = y(inner) - (y(address) + address.ActualHeight());
+        double line = y(rootGrid) + rootGrid.ActualHeight() -
+                      rootGrid.BorderThickness().Bottom;
+        double below = line - (y(inner) + inner.ActualHeight());
+        if (above < 0 || below < 0)
+            return;
+        StoreRowLayout(navRow.ActualHeight(), commandRow.ActualHeight(),
+                       std::max(above - below, 0.0));
+        if (GetRowLayout().known) {
+            ApplyCommandBarVisibility(s, commandBar);
+            UpdateHeaderMargins(s);
+        }
+    } catch (...) {
+    }
+}
+
+// With the command bar hidden from the start, the tab row may only be laid
+// out later: measured then, and the header shortened.
+void MeasureHiddenCommandBarHeader(WindowState* s) {
+    if ((g_settings.showCommandBar && g_settings.showAddressBar) || TabRowDip())
+        return;
+    try {
+        auto object = s->commandBarControl.get();
+        auto commandBar =
+            object ? object.try_as<mux::FrameworkElement>() : nullptr;
+        HeaderRows rows =
+            commandBar ? GetHeaderRows(commandBar) : HeaderRows{};
+        if (!rows.grid)
+            return;
+        MeasureHeaderRows(rows);
+        if (TabRowDip() && s->overlay)
+            PostMessageW(s->overlay, kMsgHeaderHeight, 0, 0);
+    } catch (...) {
+    }
+}
+
+// Whether a header row is hidden: its element collapsed, its row Auto.
+bool HeaderRowHidden(HeaderRows const& rows,
+                     mux::FrameworkElement const& element,
+                     int row) {
+    if (element.Visibility() != mux::Visibility::Collapsed)
+        return false;
+    return !rows.grid || rows.grid.RowDefinitions().GetAt(row).Height()
+                                 .GridUnitType == mux::GridUnitType::Auto;
+}
+
+// Whether the "Show the command bar" and "Show the address bar" settings are
+// applied (also checked with the command bar's styling, which is done again
+// when File Explorer resets it).
+bool CommandBarVisibilityApplied(
+    mux::FrameworkElement const& commandBarControl) {
+    HeaderRows rows = GetHeaderRows(commandBarControl);
+    if (g_settings.showCommandBar && g_settings.showAddressBar) {
+        // The row layout (RowLayout).
+        if (!rows.grid || !RowLayoutActive())
+            return true;
+        auto definitions = rows.grid.RowDefinitions();
+        return definitions.GetAt(rows.nav).Height().GridUnitType ==
+                   mux::GridUnitType::Pixel &&
+               definitions.GetAt(rows.commandBar).Height().GridUnitType ==
+                   mux::GridUnitType::Pixel;
+    }
+    if (!g_settings.showCommandBar &&
+        !HeaderRowHidden(rows, commandBarControl, rows.commandBar)) {
+        return false;
+    }
+    if (!g_settings.showAddressBar && rows.grid &&
+        !HeaderRowHidden(rows, rows.navBar, rows.nav)) {
+        return false;
+    }
+    if (HiddenRowLayoutActive() && rows.grid) {
+        auto definitions = rows.grid.RowDefinitions();
+        int shown = g_settings.showAddressBar   ? rows.nav
+                    : g_settings.showCommandBar ? rows.commandBar
+                                                : -1;
+        if (shown >= 0 && definitions.GetAt(shown).Height().GridUnitType !=
+                              mux::GridUnitType::Pixel) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void ApplyCommandBarVisibility(WindowState* s,
+                               mux::FrameworkElement const& commandBarControl) {
+    try {
+        HeaderRows rows = GetHeaderRows(commandBarControl);
+        if (rows.grid) {
+            MeasureHeaderRows(rows);
+            // The row heights for hidden rows, while File Explorer's own
+            // layout is still there (in a new window: one open before may
+            // still have the header's height it had without the mod).
+            auto definitions = rows.grid.RowDefinitions();
+            auto navRow = definitions.GetAt(rows.nav);
+            auto commandRow = definitions.GetAt(rows.commandBar);
+            if (s->fresh && !GetRowLayout().heightsKnown &&
+                navRow.Height().GridUnitType == mux::GridUnitType::Star &&
+                commandRow.Height().GridUnitType == mux::GridUnitType::Star &&
+                rows.navBar.Visibility() == mux::Visibility::Visible &&
+                commandBarControl.Visibility() == mux::Visibility::Visible &&
+                navRow.ActualHeight() > 0 && commandRow.ActualHeight() > 0 &&
+                RowLayoutGap() == (HeaderGapActive() ? 1 : 0)) {
+                StoreRowLayout(navRow.ActualHeight(),
+                               commandRow.ActualHeight(), -1);
+            }
+        }
+        if (CommandBarVisibilityApplied(commandBarControl))
+            return;
+        auto hide = [&](mux::FrameworkElement const& element, int row) {
+            SaveAndSet(s, element, mux::UIElement::VisibilityProperty(),
+                       winrt::box_value(mux::Visibility::Collapsed));
+            if (rows.grid) {
+                SaveAndSet(s, rows.grid.RowDefinitions().GetAt(row),
+                           muxc::RowDefinition::HeightProperty(),
+                           winrt::box_value(mux::GridLengthHelper::Auto()));
+            }
+        };
+        if (RowLayoutActive() && rows.grid) {
+            RowLayoutValues layout = GetRowLayout();
+            auto definitions = rows.grid.RowDefinitions();
+            SaveAndSet(s, definitions.GetAt(rows.nav),
+                       muxc::RowDefinition::HeightProperty(),
+                       winrt::box_value(mux::GridLength{
+                           layout.nav, mux::GridUnitType::Pixel}));
+            SaveAndSet(s, definitions.GetAt(rows.commandBar),
+                       muxc::RowDefinition::HeightProperty(),
+                       winrt::box_value(mux::GridLength{
+                           layout.commandBar - layout.trim,
+                           mux::GridUnitType::Pixel}));
+        }
+        if (!g_settings.showCommandBar)
+            hide(commandBarControl, rows.commandBar);
+        if (!g_settings.showAddressBar && rows.grid)
+            hide(rows.navBar, rows.nav);
+        if (HiddenRowLayoutActive() && rows.grid) {
+            RowLayoutValues layout = GetRowLayout();
+            auto definitions = rows.grid.RowDefinitions();
+            if (g_settings.showAddressBar) {
+                SaveAndSet(s, definitions.GetAt(rows.nav),
+                           muxc::RowDefinition::HeightProperty(),
+                           winrt::box_value(mux::GridLength{
+                               layout.nav, mux::GridUnitType::Pixel}));
+            }
+            if (g_settings.showCommandBar) {
+                SaveAndSet(s, definitions.GetAt(rows.commandBar),
+                           muxc::RowDefinition::HeightProperty(),
+                           winrt::box_value(mux::GridLength{
+                               layout.commandBar + CommandBarFirstMarginDip(),
+                               mux::GridUnitType::Pixel}));
+            }
+        }
+        if (s->overlay)
+            PostMessageW(s->overlay, kMsgHeaderHeight, 0, 0);
+    } catch (...) {
+        Wh_Log(L"Error %08X", winrt::to_hresult().value);
+    }
 }
 
 muxc::Grid CommandBarRootGrid(mux::FrameworkElement const& commandBarControl) {
@@ -4483,6 +5649,8 @@ bool IsPanelBackground(muxm::Brush const& brush, bool allowPanel) {
 bool CommandBarStillStyled(mux::FrameworkElement const& commandBarControl) {
     if (!muxm::VisualTreeHelper::GetParent(commandBarControl))
         return false;
+    if (!CommandBarVisibilityApplied(commandBarControl))
+        return false;
     bool light = !g_darkMode;
     if (auto rootGrid = CommandBarRootGrid(commandBarControl)) {
         if (!IsPanelBackground(rootGrid.Background(), light))
@@ -4503,7 +5671,7 @@ bool CommandBarStillStyled(mux::FrameworkElement const& commandBarControl) {
 void StyleCommandBar(WindowState* s,
                      mux::FrameworkElement const& commandBarControl) {
     double radius = g_settings.panelRadius;
-    (void)radius;
+    ApplyCommandBarVisibility(s, commandBarControl);
     muxm::SolidColorBrush transparent(XamlColor(RGB(0, 0, 0), 0));
     muxm::SolidColorBrush panelBrush =
         g_darkMode ? transparent
@@ -4526,8 +5694,10 @@ void StyleCommandBar(WindowState* s,
         if (rootGrid) {
             SaveAndSet(s, rootGrid, muxc::Panel::BackgroundProperty(),
                        panelBrush);
+            // The panel's top corners, when it's the header's first row.
+            double top = g_settings.showAddressBar ? 0 : radius;
             SaveAndSet(s, rootGrid, muxc::Grid::CornerRadiusProperty(),
-                       winrt::box_value(mux::CornerRadius{0, 0, 0, 0}));
+                       winrt::box_value(mux::CornerRadius{top, top, 0, 0}));
             if (!g_settings.separatorAfterNavigationBar ||
                 !g_settings.separatorAfterCommandBar) {
                 // Its top edge is the line between the address bar and the
@@ -4569,6 +5739,8 @@ muxm::Brush AddressBarBackground(mux::DependencyObject const& content) {
 bool CommandBarHasBackground(mux::FrameworkElement const& commandBarControl,
                              muxm::Brush const& brush) {
     if (!muxm::VisualTreeHelper::GetParent(commandBarControl))
+        return false;
+    if (!CommandBarVisibilityApplied(commandBarControl))
         return false;
     if (auto rootGrid = CommandBarRootGrid(commandBarControl)) {
         if (rootGrid.Background() != brush)
@@ -4620,6 +5792,7 @@ void TryClearCommandBar(WindowState* s) {
                 nullptr);
             if (!commandBarControl)
                 continue;
+            ApplyCommandBarVisibility(s, commandBarControl);
             muxm::SolidColorBrush transparent(XamlColor(RGB(0, 0, 0), 0));
             muxm::Brush brush = AddressBarBackground(content);
             if (!brush)
@@ -4782,6 +5955,8 @@ bool MeasureXamlElement(WindowState* s,
                         RECT* rect);
 void UpdateRegion(WindowState* s);
 
+void HideTabBorders(WindowState* s, muxc::TabViewItem const& item);
+
 void UpdateTabBackgrounds(WindowState* s) {
     COLORREF neutral = g_darkMode ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0);
     RECT selectedRect{};
@@ -4792,6 +5967,7 @@ void UpdateTabBackgrounds(WindowState* s) {
             auto pill = item ? EnsureTabPill(s, item) : nullptr;
             if (!pill)
                 continue;
+            HideTabBorders(s, item);
             bool selected = item.IsSelected();
             // Over glass, the sidebar window draws the selected tab's
             // background, in the panel's color.
@@ -5031,6 +6207,31 @@ void RefreshTabsOfWindow(HWND hWnd) {
         UpdateTabBackgrounds(s);
 }
 
+// The selected tab's border (its visual state sets it again, so it's set
+// back each time the tabs are updated), and the small arcs at its bottom
+// corners, which join it to the line below the tabs. Faint in dark mode,
+// they show as a frame around the pill in light mode.
+void HideTabBorders(WindowState* s, muxc::TabViewItem const& item) {
+    if (auto container =
+            FindByName(item, L"TabContainer").try_as<muxc::Grid>()) {
+        auto thickness = container.BorderThickness();
+        if (thickness.Left || thickness.Top || thickness.Right ||
+            thickness.Bottom) {
+            SaveAndSet(s, container, muxc::Grid::BorderThicknessProperty(),
+                       winrt::box_value(mux::Thickness{0, 0, 0, 0}));
+        }
+    }
+    for (PCWSTR name : {L"LeftRadiusRenderArc", L"RightRadiusRenderArc",
+                        L"BottomBorderLine"}) {
+        if (auto element = FindByName(item, name)) {
+            if (element.Visibility() != mux::Visibility::Collapsed) {
+                SaveAndSet(s, element, mux::UIElement::VisibilityProperty(),
+                           winrt::box_value(mux::Visibility::Collapsed));
+            }
+        }
+    }
+}
+
 void StyleTab(WindowState* s, muxc::TabViewItem const& item) {
     auto root = TabLayoutRoot(item);
     if (!root)
@@ -5055,9 +6256,8 @@ void StyleTab(WindowState* s, muxc::TabViewItem const& item) {
                    transparent);
         SaveAndSet(s, container, muxc::Grid::CornerRadiusProperty(),
                    winrt::box_value(mux::CornerRadius{8, 8, 8, 8}));
-        SaveAndSet(s, container, muxc::Grid::BorderThicknessProperty(),
-                   winrt::box_value(mux::Thickness{0, 0, 0, 0}));
     }
+    HideTabBorders(s, item);
 
     HWND hWnd = s->hWnd;
     void* key = AbiKey(item);
@@ -5104,9 +6304,13 @@ void UpdateRoundedTabs(WindowState* s) {
                     });
                 s->tabSelector = TryMakeWeak(list);
 
+                // Also the ones at the ends of the tab list, which show as
+                // dots next to the tabs in light mode.
                 for (PCWSTR name :
                      {L"LeftBottomBorderLine", L"RightBottomBorderLine"}) {
-                    if (auto line = FindByName(content, name)) {
+                    std::vector<mux::FrameworkElement> lines;
+                    FindAllByName(content, name, &lines);
+                    for (auto const& line : lines) {
                         SaveAndSet(
                             s, line, mux::UIElement::VisibilityProperty(),
                             winrt::box_value(mux::Visibility::Collapsed));
@@ -5269,6 +6473,31 @@ bool MeasureXamlElement(WindowState* s,
     }
 }
 
+// The header's first shown row: the address bar, or the command bar.
+double CommandInsetDip();
+bool CommandBarFirstWithGap();
+
+winrt::weak_ref<wf::IInspectable> HeaderTopElement(WindowState* s);
+
+// The panel's top in the window: the top of the header's first row; for the
+// command bar placed like the address bar, below the part above its inset.
+bool MeasureHeaderTop(WindowState* s, RECT* rect) {
+    if (!MeasureXamlElement(s, HeaderTopElement(s), rect))
+        return false;
+    if (CommandBarFirstWithGap())
+        rect->top +=
+            static_cast<LONG>(std::lround(CommandInsetDip() * s->dpi / 96));
+    return true;
+}
+
+winrt::weak_ref<wf::IInspectable> HeaderTopElement(WindowState* s) {
+    if (g_settings.showAddressBar)
+        return s->navBar;
+    if (g_settings.showCommandBar)
+        return s->commandBarControl;
+    return nullptr;
+}
+
 void MeasureHeader(WindowState* s) {
     // While the header is applied, a failed measurement (the address bar
     // being rebuilt for a moment) keeps the last position: dropping it moves
@@ -5283,9 +6512,13 @@ void MeasureHeader(WindowState* s) {
 
     RECT navRect;
     s->navBottomPx = -1;
-    if (MeasureXamlElement(s, s->navBar, &navRect)) {
+    if (!HeaderTopElement(s)) {
+        // Neither row shown: the panel starts below the tabs.
+        lastTop = lastBottom = -1;
+    }
+    if (MeasureHeaderTop(s, &navRect)) {
         s->headerTopPx = navRect.top;
-        s->navBottomPx = navRect.bottom;
+        s->navBottomPx = g_settings.showAddressBar ? navRect.bottom : -1;
     } else {
         s->headerTopPx = lastTop;
         s->navBottomPx = lastBottom;
@@ -5632,6 +6865,10 @@ bool DetectViewKey(WindowState* s, HWND tab, COLORREF* key) {
     for (auto const& [color, count] : counts) {
         if (count < 5)
             continue;
+        // A black panel (AMOLED) is made from the list's background, which
+        // can't be read back from it then: the last one is kept.
+        if (BlackPanel() && color == RGB(0, 0, 0))
+            return false;
         // The pixels have the panel's tint added (see DarkenedBlit).
         COLORREF candidate = SubtractColor(color, GlassTint());
         // The list's background is a gray; the selection is the accent color.
@@ -5796,7 +7033,7 @@ RECT PanelShape(WindowState* s, int index) {
 void UpdateRegion(WindowState* s) {
     RECT parts[12] = {
         s->translucent ? RECT{s->asideW, s->zoneTop, s->panelRight, s->tabTop}
-                       : RECT{},
+                       : RECT{s->asideW, s->zoneTop, s->panelRight, s->panelTop},
         s->translucent ? s->selectedTabRect : RECT{},
         {0, AreaTop(s), s->asideW, s->clientH},
         {s->panelRight, AreaTop(s), s->clientW, s->clientH},
@@ -6070,11 +7307,13 @@ void RelayoutNow(WindowState* s) {
                       ? s->headerTopPx
                       : s->tabTop;
     s->zoneTop = s->panelTop;
-    if (s->translucent && s->panelTop < s->tabTop) {
+    if (s->panelTop < s->tabTop) {
         if (HeaderGapActive() && s->headerApplied) {
             // The address bar was moved down by the gap; the gap is above it.
+            // Without the translucent panel, the sidebar window only draws
+            // the backdrop's tint in it (UpdateRegion).
             s->zoneTop = std::max(s->panelTop - Scale(s, kHeaderGapDip), 0);
-        } else {
+        } else if (s->translucent) {
             s->panelTop = std::min(s->zoneTop + Scale(s, 6), s->tabTop);
         }
     }
@@ -7079,6 +8318,14 @@ void UpdateViewInfo(WindowState* s) {
             PIDLIST_ABSOLUTE pidl = nullptr;
             if (SUCCEEDED(folder->GetCurFolder(&pidl)) && pidl) {
                 parsing = GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING);
+                if (g_settings.addressFullPath) {
+                    std::wstring path =
+                        GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEEDITING);
+                    if (path != s->addressPath) {
+                        s->addressPath = std::move(path);
+                        UpdatePathText(s);
+                    }
+                }
                 ILFree(pidl);
             }
         }
@@ -7301,6 +8548,12 @@ void OnSideData(WindowState* s, SideData* data) {
 
 void SyncShelfIcons(WindowState* s) {
     auto shelf = GetShelf();
+    for (auto it = s->shelfSelected.begin(); it != s->shelfSelected.end();) {
+        if (std::find(shelf.begin(), shelf.end(), *it) == shelf.end())
+            it = s->shelfSelected.erase(it);
+        else
+            ++it;
+    }
     for (auto it = s->shelfIcons.begin(); it != s->shelfIcons.end();) {
         if (std::find(shelf.begin(), shelf.end(), it->first) == shelf.end()) {
             s->bitmaps.erase(it->second);
@@ -7563,6 +8816,34 @@ constexpr CLSID kClsidDragDropHelper = {
     0x11d2,
     {0x83, 0x9a, 0x00, 0xc0, 0x4f, 0xd9, 0x18, 0xd0}};
 
+bool FavoritesVertical(WindowState* s);
+
+// The drop target of a folder, as File Explorer's navigation pane uses it:
+// dropped items are moved or copied into the folder like in File Explorer
+// (moved on the same drive, Shift / Ctrl to choose, right drag for a menu).
+winrt::com_ptr<IDropTarget> GetFolderDropTarget(HWND hWnd,
+                                                SideItem const& item) {
+    PIDLIST_ABSOLUTE owned = nullptr;
+    PCIDLIST_ABSOLUTE pidl = item.pidl;
+    if (!pidl) {
+        if (FAILED(SHParseDisplayName(item.parsing.c_str(), nullptr, &owned, 0,
+                                      nullptr))) {
+            return nullptr;
+        }
+        pidl = owned;
+    }
+    winrt::com_ptr<IDropTarget> target;
+    winrt::com_ptr<IShellFolder> parent;
+    PCUITEMID_CHILD child = nullptr;
+    if (SUCCEEDED(SHBindToParent(pidl, IID_PPV_ARGS(parent.put()), &child))) {
+        parent->GetUIObjectOf(hWnd, 1, &child, IID_IDropTarget, nullptr,
+                              target.put_void());
+    }
+    if (owned)
+        ILFree(owned);
+    return target;
+}
+
 struct ShelfDropTarget final : public IDropTarget {
     LONG refCount = 1;
     WindowState* s;
@@ -7570,8 +8851,14 @@ struct ShelfDropTarget final : public IDropTarget {
     bool hasFiles = false;
     // Folders of the dragged items that can be added to the favorites.
     std::vector<std::wstring> folders;
+    // The dragged data and the effects its source allows.
+    winrt::com_ptr<IDataObject> data;
+    DWORD allowed = DROPEFFECT_NONE;
+    // The favorite the items are over, and its folder's drop target.
+    int folderIndex = -1;
+    winrt::com_ptr<IDropTarget> folderTarget;
 
-    enum Zone { kNone, kFavorites, kShelf, kHome, kHomeButton };
+    enum Zone { kNone, kFavorites, kFavoriteFolder, kShelf, kHome, kHomeButton };
 
     explicit ShelfDropTarget(WindowState* state) : s(state) {
         CoCreateInstance(kClsidDragDropHelper, nullptr, CLSCTX_INPROC_SERVER,
@@ -7602,8 +8889,41 @@ struct ShelfDropTarget final : public IDropTarget {
         return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
     }
 
-    Zone ZoneAt(POINTL pt) {
-        if (!s || (!hasFiles && folders.empty()))
+    // The favorite under the pointer which the items would be dropped into.
+    // When there are folders to pin, the edges of the tiles (the gaps between
+    // them) are left for pinning, like the insertion line of File Explorer's
+    // Quick access.
+    int FavoriteAt(float x, float y) {
+        if (!data || !g_settings.showFavorites || !InRect(s->favoritesZone, x, y))
+            return -1;
+        bool vertical = FavoritesVertical(s);
+        for (auto const& hit : s->hits) {
+            if (hit.kind != kHitFavorite || hit.index < 0 ||
+                hit.index >= (int)s->favorites.size()) {
+                continue;
+            }
+            D2D1_RECT_F r = hit.rect;
+            if (!folders.empty()) {
+                if (vertical) {
+                    float inset = (r.bottom - r.top) / 4;
+                    r.top += inset;
+                    r.bottom -= inset;
+                } else {
+                    float inset = (r.right - r.left) / 4;
+                    r.left += inset;
+                    r.right -= inset;
+                }
+            }
+            if (InRect(r, x, y))
+                return hit.index;
+        }
+        return -1;
+    }
+
+    Zone ZoneAt(POINTL pt, int* favorite = nullptr) {
+        if (favorite)
+            *favorite = -1;
+        if (!s)
             return kNone;
         POINT p{pt.x, pt.y};
         ScreenToClient(s->overlay, &p);
@@ -7613,6 +8933,13 @@ struct ShelfDropTarget final : public IDropTarget {
             return hasFiles ? kHome : kNone;
         if (g_settings.showHome && InRect(s->homeButtonZone, x, y))
             return hasFiles ? kHomeButton : kNone;
+        if (int index = FavoriteAt(x, y); index >= 0) {
+            if (favorite)
+                *favorite = index;
+            return kFavoriteFolder;
+        }
+        if (!hasFiles && folders.empty())
+            return kNone;
         if (g_settings.showFavorites && InRect(s->favoritesZone, x, y))
             return folders.empty() ? kNone : kFavorites;
         if (g_settings.showShelf && InRect(s->shelfZone, x, y))
@@ -7660,8 +8987,8 @@ struct ShelfDropTarget final : public IDropTarget {
         }
     }
 
-    DWORD Effect(POINTL pt) {
-        switch (ZoneAt(pt)) {
+    DWORD Effect(Zone zone) {
+        switch (zone) {
             case kHome:
             case kHomeButton:
             case kFavorites:
@@ -7673,46 +9000,104 @@ struct ShelfDropTarget final : public IDropTarget {
         }
     }
 
-    void SetHover(Zone zone) {
+    void LeaveFolder() {
+        if (folderTarget)
+            folderTarget->DragLeave();
+        folderTarget = nullptr;
+        folderIndex = -1;
+    }
+
+    // Follows the pointer into, over and out of a favorite's folder; returns
+    // the effect the folder would have.
+    DWORD TrackFolder(int index, DWORD keyState, POINTL pt) {
+        if (index != folderIndex) {
+            LeaveFolder();
+            if (index < 0 || index >= (int)s->favorites.size())
+                return DROPEFFECT_NONE;
+            folderIndex = index;
+            folderTarget = GetFolderDropTarget(s->overlay, s->favorites[index]);
+            if (!folderTarget)
+                return DROPEFFECT_NONE;
+            DWORD effect = allowed;
+            if (FAILED(folderTarget->DragEnter(data.get(), keyState, pt,
+                                               &effect))) {
+                folderTarget = nullptr;
+                return DROPEFFECT_NONE;
+            }
+            return effect;
+        }
+        if (!folderTarget)
+            return DROPEFFECT_NONE;
+        DWORD effect = allowed;
+        if (FAILED(folderTarget->DragOver(keyState, pt, &effect)))
+            return DROPEFFECT_NONE;
+        return effect;
+    }
+
+    void SetHover(Zone zone, int favorite = -1) {
         if (!s)
             return;
         bool shelf = zone == kShelf;
         bool favorites = zone == kFavorites;
         bool homeButton = zone == kHomeButton;
+        if (zone != kFavoriteFolder)
+            favorite = -1;
         if (s->dropHover != shelf || s->favoritesDropHover != favorites ||
-            s->homeButtonDropHover != homeButton) {
+            s->homeButtonDropHover != homeButton ||
+            s->favoriteFolderDrop != favorite) {
             s->dropHover = shelf;
             s->favoritesDropHover = favorites;
             s->homeButtonDropHover = homeButton;
+            s->favoriteFolderDrop = favorite;
             InvalidateRect(s->overlay, nullptr, FALSE);
         }
     }
 
-    HRESULT STDMETHODCALLTYPE DragEnter(IDataObject* data,
-                                        DWORD,
+    // Where the pointer is: the hover and the effect.
+    DWORD Track(DWORD keyState, POINTL pt) {
+        int favorite;
+        Zone zone = ZoneAt(pt, &favorite);
+        DWORD effect;
+        if (zone == kFavoriteFolder) {
+            effect = TrackFolder(favorite, keyState, pt);
+        } else {
+            LeaveFolder();
+            effect = Effect(zone);
+        }
+        // A folder which takes nothing isn't highlighted.
+        SetHover(zone == kFavoriteFolder && effect == DROPEFFECT_NONE ? kNone
+                                                                      : zone,
+                 favorite);
+        return effect;
+    }
+
+    HRESULT STDMETHODCALLTYPE DragEnter(IDataObject* dataObject,
+                                        DWORD keyState,
                                         POINTL pt,
                                         DWORD* effect) override {
         FORMATETC format{CF_HDROP, nullptr, DVASPECT_CONTENT, -1,
                          TYMED_HGLOBAL};
-        hasFiles = data && data->QueryGetData(&format) == S_OK;
+        data.copy_from(dataObject);
+        allowed = *effect;
+        folderIndex = -1;
+        folderTarget = nullptr;
+        hasFiles = dataObject && dataObject->QueryGetData(&format) == S_OK;
         if (g_settings.showFavorites)
-            CollectFolders(data);
+            CollectFolders(dataObject);
         else
             folders.clear();
-        *effect = Effect(pt);
-        SetHover(ZoneAt(pt));
+        *effect = Track(keyState, pt);
         if (helper && s) {
             POINT p{pt.x, pt.y};
-            helper->DragEnter(s->overlay, data, &p, *effect);
+            helper->DragEnter(s->overlay, dataObject, &p, *effect);
         }
         return S_OK;
     }
 
-    HRESULT STDMETHODCALLTYPE DragOver(DWORD,
+    HRESULT STDMETHODCALLTYPE DragOver(DWORD keyState,
                                        POINTL pt,
                                        DWORD* effect) override {
-        *effect = Effect(pt);
-        SetHover(ZoneAt(pt));
+        *effect = Track(keyState, pt);
         if (helper) {
             POINT p{pt.x, pt.y};
             helper->DragOver(&p, *effect);
@@ -7722,36 +9107,60 @@ struct ShelfDropTarget final : public IDropTarget {
 
     HRESULT STDMETHODCALLTYPE DragLeave() override {
         SetHover(kNone);
+        LeaveFolder();
         folders.clear();
+        data = nullptr;
         if (helper)
             helper->DragLeave();
         return S_OK;
     }
 
-    HRESULT STDMETHODCALLTYPE Drop(IDataObject* data,
-                                   DWORD,
+    HRESULT STDMETHODCALLTYPE Drop(IDataObject* dataObject,
+                                   DWORD keyState,
                                    POINTL pt,
                                    DWORD* effect) override {
-        Zone zone = ZoneAt(pt);
-        *effect = Effect(pt);
+        int favorite;
+        Zone zone = ZoneAt(pt, &favorite);
+        DWORD allowedEffects = *effect;
+        *effect = zone == kFavoriteFolder ? DROPEFFECT_NONE : Effect(zone);
         SetHover(kNone);
+        // Into a favorite's folder: the folder does the move or copy (and
+        // shows its menu for a right drag).
+        winrt::com_ptr<IDropTarget> target;
+        if (zone == kFavoriteFolder && favorite == folderIndex)
+            target = folderTarget;
+        else
+            LeaveFolder();
+        folderTarget = nullptr;
+        folderIndex = -1;
         if (helper) {
             POINT p{pt.x, pt.y};
-            helper->Drop(data, &p, *effect);
+            helper->Drop(dataObject, &p, *effect);
         }
+        if (zone == kFavoriteFolder) {
+            folders.clear();
+            data = nullptr;
+            if (target) {
+                *effect = allowedEffects;
+                if (FAILED(target->Drop(dataObject, keyState, pt, effect)))
+                    *effect = DROPEFFECT_NONE;
+            }
+            return S_OK;
+        }
+        data = nullptr;
         if (zone == kFavorites) {
             PinFolders(std::move(folders));
             folders.clear();
             return S_OK;
         }
         folders.clear();
-        if (zone == kNone || !data)
+        if (zone == kNone || !dataObject)
             return S_OK;
 
         FORMATETC format{CF_HDROP, nullptr, DVASPECT_CONTENT, -1,
                          TYMED_HGLOBAL};
         STGMEDIUM medium{};
-        if (FAILED(data->GetData(&format, &medium)))
+        if (FAILED(dataObject->GetData(&format, &medium)))
             return S_OK;
         std::vector<std::wstring> paths;
         HDROP drop = static_cast<HDROP>(medium.hGlobal);
@@ -7776,27 +9185,170 @@ struct ShelfDropTarget final : public IDropTarget {
     }
 };
 
-void DragShelfItem(WindowState* s, std::wstring const& path) {
-    PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(path.c_str());
-    if (!pidl)
-        return;
-    PIDLIST_ABSOLUTE parent = ILClone(pidl);
-    if (parent && ILRemoveLastID(parent)) {
-        PCUITEMID_CHILD child = ILFindLastID(pidl);
-        winrt::com_ptr<IDataObject> data;
-        if (SUCCEEDED(SHCreateDataObject(parent, 1, &child, nullptr,
-                                         IID_PPV_ARGS(data.put())))) {
-            DWORD effect = DROPEFFECT_NONE;
-            SHDoDragDrop(s->overlay, data.get(), nullptr,
-                         DROPEFFECT_COPY | DROPEFFECT_MOVE | DROPEFFECT_LINK,
-                         &effect);
-            if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES)
-                RemoveFromShelf(path);
+bool PathExists(std::wstring const& path) {
+    return GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
+
+void RemoveFromShelf(std::vector<std::wstring> const& paths) {
+    {
+        std::lock_guard<std::mutex> lock(g_shelfMutex);
+        for (auto const& path : paths) {
+            g_shelf.erase(std::remove(g_shelf.begin(), g_shelf.end(), path),
+                          g_shelf.end());
         }
     }
-    if (parent)
-        ILFree(parent);
-    ILFree(pidl);
+    PostToAllOverlays(kMsgShelfChanged);
+}
+
+void SetDropEffectFormat(IDataObject* data, PCWSTR format, DWORD effect) {
+    FORMATETC fe{static_cast<CLIPFORMAT>(RegisterClipboardFormatW(format)),
+                 nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    STGMEDIUM medium{TYMED_HGLOBAL};
+    medium.hGlobal = GlobalAlloc(GMEM_MOVEABLE, sizeof(DWORD));
+    if (!medium.hGlobal)
+        return;
+    if (auto* value = static_cast<DWORD*>(GlobalLock(medium.hGlobal))) {
+        *value = effect;
+        GlobalUnlock(medium.hGlobal);
+    }
+    if (FAILED(data->SetData(&fe, &medium, TRUE)))
+        GlobalFree(medium.hGlobal);
+}
+
+DWORD GetDropEffectFormat(IDataObject* data, PCWSTR format) {
+    FORMATETC fe{static_cast<CLIPFORMAT>(RegisterClipboardFormatW(format)),
+                 nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+    STGMEDIUM medium{};
+    if (FAILED(data->GetData(&fe, &medium)))
+        return DROPEFFECT_NONE;
+    DWORD effect = DROPEFFECT_NONE;
+    if (auto* value = static_cast<DWORD*>(GlobalLock(medium.hGlobal))) {
+        effect = *value;
+        GlobalUnlock(medium.hGlobal);
+    }
+    ReleaseStgMedium(&medium);
+    return effect;
+}
+
+// Drags shelf items out, from one or several folders: as absolute item IDs
+// under the desktop (its own, empty ID: with no folder, the data object
+// has no files for the drop targets).
+void DragShelfItems(WindowState* s, std::vector<std::wstring> const& paths) {
+    std::vector<PIDLIST_ABSOLUTE> pidls;
+    std::vector<std::wstring> dragged;
+    for (auto const& path : paths) {
+        if (PIDLIST_ABSOLUTE pidl = ILCreateFromPathW(path.c_str())) {
+            pidls.push_back(pidl);
+            dragged.push_back(path);
+        }
+    }
+    if (!pidls.empty()) {
+        std::vector<PCUITEMID_CHILD> children;
+        for (auto pidl : pidls)
+            children.push_back(reinterpret_cast<PCUITEMID_CHILD>(pidl));
+        winrt::com_ptr<IDataObject> data;
+        PIDLIST_ABSOLUTE root = nullptr;
+        if (SUCCEEDED(SHGetSpecialFolderLocation(nullptr, CSIDL_DESKTOP,
+                                                 &root)) &&
+            SUCCEEDED(SHCreateDataObject(root,
+                                         static_cast<UINT>(children.size()),
+                                         children.data(), nullptr,
+                                         IID_PPV_ARGS(data.put())))) {
+            // Only the chosen effect, so that a drop on another drive moves
+            // too, and the target's default is it.
+            DWORD allowed =
+                g_settings.shelfCopy ? DROPEFFECT_COPY : DROPEFFECT_MOVE;
+            SetDropEffectFormat(data.get(), CFSTR_PREFERREDDROPEFFECT,
+                                allowed);
+            DWORD effect = DROPEFFECT_NONE;
+            HRESULT hr =
+                SHDoDragDrop(s->overlay, data.get(), nullptr, allowed, &effect);
+            // A move done by the target (and File Explorer's, which finishes
+            // in the background) reports no effect: what it did is in the
+            // data object.
+            bool dropped = hr == DRAGDROP_S_DROP || effect != DROPEFFECT_NONE ||
+                           GetDropEffectFormat(data.get(),
+                                               CFSTR_PERFORMEDDROPEFFECT) ||
+                           GetDropEffectFormat(
+                               data.get(), CFSTR_LOGICALPERFORMEDDROPEFFECT);
+            std::vector<std::wstring> remove;
+            for (auto const& path : dragged) {
+                if (!PathExists(path) ||
+                    (dropped && g_settings.clearShelfAfterMove)) {
+                    remove.push_back(path);
+                }
+            }
+            if (!remove.empty())
+                RemoveFromShelf(remove);
+            // Moved files can still be there for a moment: checked again
+            // every 100 ms for a few seconds.
+            if (s->overlay && remove.size() < dragged.size()) {
+                s->shelfPrune.clear();
+                for (auto const& path : dragged) {
+                    if (std::find(remove.begin(), remove.end(), path) ==
+                        remove.end()) {
+                        s->shelfPrune.push_back(path);
+                    }
+                }
+                s->shelfPruneTicks = 50;
+                SetTimer(s->overlay, kTimerShelfPrune, 100, nullptr);
+            }
+        }
+        if (root)
+            ILFree(root);
+    }
+    for (auto pidl : pidls)
+        ILFree(pidl);
+}
+
+// The items a drag from a shelf item takes: the selection when the item is
+// selected, otherwise the item alone (which becomes the selection).
+std::vector<std::wstring> ShelfDragItems(WindowState* s,
+                                         std::wstring const& path) {
+    auto shelf = GetShelf();
+    if (!s->shelfSelected.count(path)) {
+        s->shelfSelected = {path};
+        s->shelfAnchor = path;
+        return {path};
+    }
+    std::vector<std::wstring> items;
+    for (auto const& item : shelf) {
+        if (s->shelfSelected.count(item))
+            items.push_back(item);
+    }
+    return items;
+}
+
+// A click on a shelf item: selects it, Ctrl adds or removes it, Shift
+// selects the range from the last clicked item.
+void ClickShelfItem(WindowState* s, std::wstring const& path) {
+    auto shelf = GetShelf();
+    bool ctrl = GetKeyState(VK_CONTROL) & 0x8000;
+    bool shift = GetKeyState(VK_SHIFT) & 0x8000;
+    auto position = [&](std::wstring const& item) {
+        auto it = std::find(shelf.begin(), shelf.end(), item);
+        return it == shelf.end() ? -1 : static_cast<int>(it - shelf.begin());
+    };
+    int anchor = position(s->shelfAnchor);
+    if (shift && anchor >= 0) {
+        int index = position(path);
+        if (index < 0)
+            return;
+        if (!ctrl)
+            s->shelfSelected.clear();
+        for (int i = std::min(anchor, index); i <= std::max(anchor, index);
+             i++) {
+            s->shelfSelected.insert(shelf[i]);
+        }
+        return;
+    }
+    if (ctrl) {
+        if (!s->shelfSelected.erase(path))
+            s->shelfSelected.insert(path);
+    } else {
+        s->shelfSelected = {path};
+    }
+    s->shelfAnchor = path;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -8749,6 +10301,22 @@ void PaintFavoriteDropBar(Painter& p, size_t firstHit) {
     }
 }
 
+// The favorite whose folder the dragged files would be dropped into.
+void PaintFavoriteFolderDrop(Painter& p, size_t firstHit) {
+    WindowState* s = p.s;
+    if (s->favoriteFolderDrop < 0)
+        return;
+    float radius = s->collapsed || g_settings.favoritesList ? 6.0f : 8.0f;
+    for (size_t i = firstHit; i < s->hits.size(); i++) {
+        auto const& hit = s->hits[i];
+        if (hit.kind != kHitFavorite || hit.index != s->favoriteFolderDrop)
+            continue;
+        p.Fill(hit.rect, p.palette.dropFill, radius);
+        p.Stroke(hit.rect, p.palette.dropBorder, radius);
+        break;
+    }
+}
+
 // The dragged favorite follows the pointer.
 void PaintFavoriteDragGhost(Painter& p) {
     WindowState* s = p.s;
@@ -8946,6 +10514,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
                 p.PopOpacity();
         }
         PaintFavoriteDropBar(p, firstFavoriteHit);
+        PaintFavoriteFolderDrop(p, firstFavoriteHit);
         if (favoritesShown && !g_settings.favoritesList) {
             int rows = static_cast<int>(
                 (s->favorites.size() + columns - 1) / columns);
@@ -8975,6 +10544,8 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         if (s->drivesExpanded) {
             for (size_t i = 0; i < s->drives.size(); i++) {
                 auto const& drive = s->drives[i];
+                if (DriveHidden(drive))
+                    continue;
                 if (!drive.glyph) {
                     listRow(drive.icon, drive.name.c_str(), kHitDrive,
                             static_cast<int>(i), IsCurrent(s, drive.parsing));
@@ -9002,6 +10573,10 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             }
         }
         y += 4;
+        if (g_settings.separatorAfterThisPc) {
+            p.Fill({x0 + 6, y, x1 - 6, y + 1}, p.palette.separator, 0);
+            y += 7;
+        }
     }
 
     if (g_settings.showShelf) {
@@ -9033,7 +10608,8 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
                                     ? s->shelfIcons[shelf[i]]
                                     : nullptr;
                     listRow(icon, PathFindFileNameW(shelf[i].c_str()),
-                            kHitShelfItem, static_cast<int>(i), false);
+                            kHitShelfItem, static_cast<int>(i),
+                            s->shelfSelected.count(shelf[i]) > 0);
                 }
             }
         }
@@ -9045,6 +10621,10 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             p.Stroke(zone, p.palette.dropBorder, 8);
         }
         y += 8;
+        if (g_settings.separatorAfterShelf) {
+            p.Fill({x0 + 6, y, x1 - 6, y + 1}, p.palette.separator, 0);
+            y += 7;
+        }
     }
 
     p.rt->PopAxisAlignedClip();
@@ -9140,6 +10720,7 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
             y += size + 2;
         }
         PaintFavoriteDropBar(p, firstFavoriteHit);
+        PaintFavoriteFolderDrop(p, firstFavoriteHit);
         if (s->favorites.empty())
             y += size;
         D2D1_RECT_F favoritesZone{x0, favoritesTop, x1, y};
@@ -9154,6 +10735,8 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
     if (g_settings.showDrives) {
         for (size_t i = 0; i < s->drives.size(); i++) {
             auto const& drive = s->drives[i];
+            if (DriveHidden(drive))
+                continue;
             D2D1_RECT_F r{x0, y, x1, y + size};
             int hit = p.AddHit(r, kHitDrive, static_cast<int>(i));
             p.ItemBackground(hit, r, IsCurrent(s, drive.parsing), radius);
@@ -9279,7 +10862,7 @@ void PaintPanelOverGlass(WindowState* s, HPAINTBUFFER buffer,
     IntersectRect(&client, &client, &dirty);
 
     COLORREF color =
-        s->viewKey ? AddColor(s->viewKey, GlassTint()) : PanelColor();
+        s->viewKey ? GlassPanelColor(s->viewKey) : PanelColor();
     int addR = GetRValue(color);
     int addG = GetGValue(color);
     int addB = GetBValue(color);
@@ -10478,7 +12061,18 @@ constexpr UINT kMsgBrowseFolder = WM_APP + 27;
 // MakeGitIcon).
 constexpr WCHAR kGitGlyph[] = L"git";
 
-enum class Kind { Page, Header, Bool, Int, Choice, Color, Folder, Font, MenuItems };
+enum class Kind {
+    Page,
+    Header,
+    Bool,
+    Int,
+    Choice,
+    Color,
+    Folder,
+    Font,
+    MenuItems,
+    Drives,
+};
 
 struct Choice {
     PCWSTR value;
@@ -10500,13 +12094,19 @@ const Choice kThemeChoices[] = {
     {L"red", L"Red"},         {L"amber", L"Amber"},
     {L"green", L"Green"},     {L"teal", L"Teal"},
     {L"graphite", L"Graphite"}, {L"ocean", L"Ocean"},
-    {L"forest", L"Forest"},   {L"sunset", L"Sunset"},
-    {L"midnight", L"Midnight"}, {L"mocha", L"Mocha"},
+    {L"sunset", L"Sunset"},   {L"midnight", L"Midnight"},
+    {L"mocha", L"Mocha"},     {L"amoled", L"AMOLED"},
     {L"darken", L"Darken"},   {L"explorer", L"File Explorer"},
     {L"onyx", L"Onyx"},       {L"slate", L"Slate"},
 };
 
 static_assert(ARRAYSIZE(kThemeChoices) == ARRAYSIZE(kThemes));
+
+const Choice kColorModeChoices[] = {
+    {L"dark", L"Dark"},
+    {L"light", L"Light"},
+    {L"auto", L"Follow Windows"},
+};
 
 const Choice kPanelStyleChoices[] = {
     {L"dark", L"Dark"},
@@ -10518,6 +12118,11 @@ const Choice kDefaultFolderChoices[] = {
     {L"home", L"Home"},
     {L"thisPC", L"This PC"},
     {L"custom", L"A specific folder"},
+};
+
+const Choice kShelfDropChoices[] = {
+    {L"move", L"Move"},
+    {L"copy", L"Copy"},
 };
 
 const Choice kLayoutChoices[] = {
@@ -10598,6 +12203,15 @@ constexpr Field Font(PCWSTR key,
     return {Kind::Font, key, title, description, glyph, 0, 0, nullptr, 0};
 }
 
+// The drives hidden in the sidebar: a button per drive, the value their
+// letters.
+constexpr Field Drives(PCWSTR key,
+                       PCWSTR title,
+                       PCWSTR description,
+                       PCWSTR glyph) {
+    return {Kind::Drives, key, title, description, glyph, 0, 0, nullptr, 0};
+}
+
 // The list of the custom context menu items, edited on its own.
 constexpr Field MenuList() {
     return {Kind::MenuItems, nullptr, nullptr, nullptr, nullptr, 0, 0, nullptr, 0};
@@ -10633,8 +12247,9 @@ std::vector<std::wstring> InstalledFontFamilies() {
 
 const Field kFields[] = {
     Page(L"layout", L"Layout",
-         L"New windows and tabs, the navigation buttons, what is shown at the "
-         L"bottom of the panel and the mouse.",
+         L"New windows and tabs, the address bar and the command bar, the "
+         L"drive bars of This PC, what is shown at the bottom of the panel "
+         L"and the mouse.",
          L"\xE8A9"),
     Header(L"New windows and tabs"),
     Pick(L"defaultFolder", L"Default folder",
@@ -10649,7 +12264,7 @@ const Field kFields[] = {
          L"Folders opened from outside File Explorer open as tabs of the "
          L"open window.",
          L"\xE8A7"),
-    Header(L"Navigation buttons"),
+    Header(L"Address bar and command bar"),
     Bool(L"navButtonsInSidebar", L"Navigation buttons in the sidebar",
          L"Moves the back, forward, up and refresh buttons next to Home in "
          L"the sidebar, making the address bar longer.",
@@ -10658,6 +12273,35 @@ const Field kFields[] = {
         L"Extra space between the back, forward, up and refresh buttons, in "
         L"pixels. Negative values bring them closer together.",
         L"\xE72A", -24, 32),
+    Bool(L"headerInPanel",
+         L"Move the address bar and command bar into the panel",
+         L"Uses File Explorer's own address bar and command bar, and draws "
+         L"the tabs as rounded pills.",
+         L"\xE71B"),
+    Bool(L"showAddressBar", L"Show the address bar",
+         L"The row with the navigation buttons, the address bar and the "
+         L"search box. The navigation buttons can be moved to the sidebar.",
+         L"\xE8A7"),
+    Bool(L"showSearchBox", L"Show the search box",
+         L"Hidden, the address bar takes its room.",
+         L"\xE721"),
+    Bool(L"addressFullPath", L"Show the full path in the address bar",
+         L"The folder's path as text instead of the breadcrumb buttons.",
+         L"\xE8B7"),
+    Bool(L"showCommandBar", L"Show the command bar",
+         L"File Explorer's command bar (New, Cut, Copy, Sort, View, ...) "
+         L"below the address bar. Hidden, the file list starts right below "
+         L"the address bar.",
+         L"\xE8A9"),
+    Header(L"This PC"),
+    Bool(L"modernDriveBars", L"Modern drive usage bars",
+         L"Draws the drive usage bars in This PC as thin rounded bars in the "
+         L"accent color.",
+         L"\xEDA2"),
+    Color(L"modernDriveBarsColor", L"Modern drive usage bars color",
+          L"The color of the used part of the bars. Auto follows the "
+          L"Windows accent color (or the theme's).",
+          L"\xE790"),
     Header(L"Bottom of the panel"),
     Bool(L"showStatusBar", L"Show the item count",
          L"The item count and selection size, replacing File Explorer's "
@@ -10684,13 +12328,19 @@ const Field kFields[] = {
 
     Page(L"appearance", L"Appearance",
          L"The backdrop of the window, the content panel and its separators, "
-         L"the selection, the row padding and the drive bars of This PC.",
+         L"the selection, the item font and the row padding.",
          L"\xE790"),
     // Shown as a gallery of tiles under a "Themes" header.
+    // The color mode is shown first in the "Themes" section, above the
+    // gallery (BuildPage).
     Pick(L"theme", L"Theme",
          L"The accent color and the tint of the sidebar, the top bar and the "
          L"file list. Choosing one resets the panel and selection colors.",
          L"\xE790", kThemeChoices),
+    Pick(L"colorMode", L"Color mode",
+         L"Dark or light File Explorer, whatever the Windows setting is. "
+         L"Reopen open windows to fully switch.",
+         L"\xE793", kColorModeChoices),
     Header(L"Backdrop"),
     Pick(L"backdrop", L"Window backdrop", L"", L"\xE771", kBackdropChoices),
     Int(L"backdropDarkness", L"Backdrop darkness",
@@ -10714,11 +12364,6 @@ const Field kFields[] = {
         L"Space between the content panel and the right and bottom edges of "
         L"the window, in pixels at 100% scaling.",
         L"\xE740", 0, 48),
-    Bool(L"headerInPanel",
-         L"Move the address bar and command bar into the panel",
-         L"Uses File Explorer's own address bar and command bar, and draws "
-         L"the tabs as rounded pills.",
-         L"\xE71B"),
     Header(L"Panel separators"),
     Bool(L"separators.afterNavigationBar",
          L"Between the address bar and the command bar", L"", L"\xE76F"),
@@ -10748,11 +12393,6 @@ const Field kFields[] = {
     Int(L"itemPadding.right", L"Right", L"", L"\xE76C", 0, 48),
     Int(L"itemPadding.top", L"Top", L"", L"\xE70E", 0, 24),
     Int(L"itemPadding.bottom", L"Bottom", L"", L"\xE70D", 0, 24),
-    Header(L"This PC"),
-    Bool(L"modernDriveBars", L"Modern drive usage bars",
-         L"Draws the drive usage bars in This PC as thin rounded bars in the "
-         L"accent color.",
-         L"\xEDA2"),
     Header(L"Dragging"),
     Bool(L"homeStyleDragImage", L"Home-style drag image",
          L"Files and folders dragged from the file list follow the pointer as "
@@ -10787,6 +12427,10 @@ const Field kFields[] = {
          L"\xE80F"),
     Bool(L"sidebar.showDrives", L"Show This PC", L"This PC and its drives.",
          L"\xEDA2"),
+    Drives(L"sidebar.hiddenDrives", L"Show or hide specific drives",
+           L"The drives shown in This PC in the sidebar. Click one to show "
+           L"or hide it.",
+           L"\xE8CE"),
     Bool(L"sidebar.showUserFolder", L"Show the user item in This PC",
          L"Your user name in the sidebar's This PC group, above the drives. "
          L"Click it to open your profile folder.",
@@ -10797,10 +12441,22 @@ const Field kFields[] = {
          L"Opens this window. When hidden, the settings can still be changed "
          L"in Windhawk.",
          L"\xE713"),
+    Header(L"Shelf"),
+    Bool(L"sidebar.clearShelfAfterMove", L"Clear moved files from the shelf",
+         L"Files dragged out of the shelf into a folder are removed from it "
+         L"after the drop; the other files stay.",
+         L"\xE74D"),
+    // Shown as two buttons (IsSegmentedChoice).
+    Pick(L"sidebar.shelfDropEffect", L"Dragging files out of the shelf",
+         L"Move them to the folder they're dropped in, or copy them there "
+         L"(the originals stay where they are).",
+         L"\xE8DE", kShelfDropChoices),
     Header(L"Separators"),
     Bool(L"separators.afterHome", L"After Home", L"", L"\xE76F"),
     Bool(L"separators.afterFavorites", L"After the favorites", L"",
          L"\xE76F"),
+    Bool(L"separators.afterThisPc", L"After This PC", L"", L"\xE76F"),
+    Bool(L"separators.afterShelf", L"After the shelf", L"", L"\xE76F"),
 
     Page(L"customMenu", L"Custom Context Menu",
          L"Hold Alt and right-click in the file list to show your own menu "
@@ -10835,7 +12491,8 @@ bool IsValueField(Field const& field) {
 
 bool IsStringField(Field const& field) {
     return field.kind == Kind::Choice || field.kind == Kind::Color ||
-           field.kind == Kind::Folder || field.kind == Kind::Font;
+           field.kind == Kind::Folder || field.kind == Kind::Font ||
+           field.kind == Kind::Drives;
 }
 
 struct Value {
@@ -10855,6 +12512,7 @@ struct FieldDefault {
 
 const FieldDefault kFieldDefaults[] = {
     {L"sidebarWidth", 200, L""},
+    {L"colorMode", 0, L"dark"},
     {L"theme", 0, L"windows"},
     {L"backdrop", 0, L"mica"},
     {L"backdropDarkness", 15, L""},
@@ -10864,6 +12522,10 @@ const FieldDefault kFieldDefaults[] = {
     {L"panelRadius", 8, L""},
     {L"panelColor", 0, L""},
     {L"headerInPanel", 1, L""},
+    {L"showCommandBar", 1, L""},
+    {L"showAddressBar", 1, L""},
+    {L"showSearchBox", 1, L""},
+    {L"addressFullPath", 0, L""},
     {L"showStatusBar", 1, L""},
     {L"showGitBranch", 1, L""},
     {L"showViewButtons", 1, L""},
@@ -10878,11 +12540,16 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.favoriteLabels", 1, L""},
     {L"sidebar.favoriteSpecialIcons", 1, L""},
     {L"sidebar.showDrives", 1, L""},
+    {L"sidebar.hiddenDrives", 0, L""},
     {L"sidebar.showUserFolder", 0, L""},
     {L"sidebar.showShelf", 1, L""},
+    {L"sidebar.clearShelfAfterMove", 1, L""},
+    {L"sidebar.shelfDropEffect", 0, L"move"},
     {L"showSettings", 1, L""},
     {L"separators.afterHome", 1, L""},
     {L"separators.afterFavorites", 0, L""},
+    {L"separators.afterThisPc", 0, L""},
+    {L"separators.afterShelf", 0, L""},
     {L"separators.afterNavigationBar", 0, L""},
     {L"separators.afterCommandBar", 1, L""},
     {L"itemFont", 0, L""},
@@ -10896,6 +12563,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"selection.color", 0, L""},
     {L"selection.roundedMarquee", 1, L""},
     {L"modernDriveBars", 1, L""},
+    {L"modernDriveBarsColor", 0, L""},
     {L"homeStyleDragImage", 1, L""},
     {L"doubleClickUp", 1, L""},
     {L"defaultFolder", 0, L"explorer"},
@@ -10942,6 +12610,8 @@ std::wstring DescribeDefaultValue(Field const& field, Value const& value) {
             return value.text.empty() ? L"Empty" : value.text;
         case Kind::Font:
             return value.text.empty() ? L"File Explorer's font" : value.text;
+        case Kind::Drives:
+            return value.text.empty() ? L"All drives shown" : value.text;
         default:
             return L"";
     }
@@ -11974,6 +13644,7 @@ bool ImportSettingsText(std::wstring const& text,
             case Kind::Color:
             case Kind::Folder:
             case Kind::Font:
+            case Kind::Drives:
                 value.text = TrimText(it->second);
                 break;
             default:
@@ -12239,21 +13910,15 @@ winrt::Windows::UI::Color ToXamlColor(COLORREF color) {
     return {255, GetRValue(color), GetGValue(color), GetBValue(color)};
 }
 
+// File Explorer's mode: the color mode setting, or the Windows one.
 bool IsSystemDarkMode() {
-    DWORD value = 1;
-    DWORD size = sizeof(value);
-    RegGetValueW(HKEY_CURRENT_USER,
-                 L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\"
-                 L"Personalize",
-                 L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &value,
-                 &size);
-    return value == 0;
+    return EffectiveDarkMode();
 }
 
 // The color an empty (auto) color setting stands for, with a theme.
-COLORREF AutoColor(Field const& field, int theme) {
+COLORREF AutoColor(Field const& field, int theme, bool dark) {
     if (wcscmp(field.key, L"panelColor") == 0)
-        return ThemePanel(theme, IsSystemDarkMode());
+        return ThemePanel(theme, dark);
     return ThemeAccent(theme, g_accentColor.load());
 }
 
@@ -12326,8 +13991,11 @@ class Window {
     // The theme and background tint galleries.
     int FieldIndex(PCWSTR key) const;
     int SelectedPreset(PCWSTR key) const;
+    bool EditedDarkMode() const;
     mux::FrameworkElement MakePresetTile(int index, int preset);
     mux::FrameworkElement BuildPresetGallery(int index);
+    mux::FrameworkElement MakeSegmentedControl(int index);
+    mux::FrameworkElement MakeDrivesControl(int index);
     mux::FrameworkElement BuildThemesHeader(int index);
     muxc::Border MakeGroup(mux::UIElement const& content);
     void SelectPreset(int index, int preset);
@@ -12407,6 +14075,7 @@ class Window {
     // The controls and reset buttons of the fields on the current page.
     std::map<int, mux::FrameworkElement> m_fieldControls;
     std::map<int, muxc::Button> m_resetButtons;
+    std::map<int, std::vector<muxc::AppBarToggleButton>> m_driveButtons;
     // The cards of the current page, to hide the ones that don't apply.
     std::map<int, mux::FrameworkElement> m_cards;
     // The tiles of the galleries on the current page, by field.
@@ -13340,6 +15009,107 @@ muxc::Border Window::MakeCard(PCWSTR glyph,
     return card;
 }
 
+// A choice shown as a row of buttons, one checked.
+bool IsSegmentedChoice(Field const& field) {
+    return field.kind == Kind::Choice &&
+           wcscmp(field.key, L"sidebar.shelfDropEffect") == 0;
+}
+
+void CheckSegment(muxc::StackPanel const& group, int checked) {
+    int i = 0;
+    for (auto const& child : group.Children()) {
+        if (auto button = child.try_as<muxc::Primitives::ToggleButton>())
+            button.IsChecked(i == checked);
+        i++;
+    }
+}
+
+mux::FrameworkElement Window::MakeSegmentedControl(int index) {
+    auto const& field = kFields[index];
+    muxc::StackPanel group;
+    group.Orientation(muxc::Orientation::Horizontal);
+    group.Spacing(2);
+    int selected = 0;
+    for (int i = 0; i < field.choiceCount; i++) {
+        if (m_values[index].text == field.choices[i].value)
+            selected = i;
+    }
+    for (int i = 0; i < field.choiceCount; i++) {
+        muxc::Primitives::ToggleButton button;
+        button.Content(BoxString(field.choices[i].label));
+        button.MinWidth(88);
+        double left = i == 0 ? 4 : 0;
+        double right = i == field.choiceCount - 1 ? 4 : 0;
+        button.CornerRadius({left, right, right, left});
+        button.Click([this, index, i, group](wf::IInspectable const&,
+                                             mux::RoutedEventArgs const&) {
+            // Clicking the checked one keeps it checked.
+            CheckSegment(group, i);
+            m_values[index].text = kFields[index].choices[i].value;
+            OnModelChanged();
+        });
+        group.Children().Append(button);
+    }
+    CheckSegment(group, selected);
+    return group;
+}
+
+// A toggle button per drive, checked while it's shown. Hidden drives which
+// aren't connected now are kept in the value.
+mux::FrameworkElement Window::MakeDrivesControl(int index) {
+    muxc::StackPanel row;
+    row.Orientation(muxc::Orientation::Horizontal);
+    row.Spacing(2);
+    std::vector<muxc::AppBarToggleButton> buttons;
+    std::wstring letters;
+    DWORD mask = GetLogicalDrives();
+    for (int i = 0; i < 26; i++) {
+        if (!(mask & (1u << i)))
+            continue;
+        WCHAR root[] = {static_cast<WCHAR>(L'A' + i), L':', L'\\', 0};
+        UINT type = GetDriveTypeW(root);
+        if (type == DRIVE_NO_ROOT_DIR || type == DRIVE_UNKNOWN)
+            continue;
+        WCHAR letter = static_cast<WCHAR>(L'A' + i);
+        muxc::AppBarToggleButton button;
+        muxc::FontIcon icon;
+        icon.Glyph(type == DRIVE_REMOVABLE ? L"\xE88E"
+                   : type == DRIVE_REMOTE  ? L"\xE8CE"
+                   : type == DRIVE_CDROM   ? L"\xE958"
+                                           : L"\xEDA2");
+        button.Icon(icon);
+        button.Label(std::wstring{letter, L':'});
+        SHFILEINFOW info{};
+        if (SHGetFileInfoW(root, 0, &info, sizeof(info), SHGFI_DISPLAYNAME) &&
+            info.szDisplayName[0]) {
+            muxc::ToolTipService::SetToolTip(button,
+                                             BoxString(info.szDisplayName));
+        }
+        button.IsChecked(m_values[index].text.find(letter) ==
+                         std::wstring::npos);
+        button.Click([this, index, letter](wf::IInspectable const& sender,
+                                           mux::RoutedEventArgs const&) {
+            auto checked = sender.as<muxc::AppBarToggleButton>().IsChecked();
+            bool shown = checked && checked.Value();
+            std::wstring& text = m_values[index].text;
+            std::wstring updated;
+            for (WCHAR c : text) {
+                if (towupper(c) != letter)
+                    updated += towupper(c);
+            }
+            if (!shown)
+                updated += letter;
+            std::sort(updated.begin(), updated.end());
+            text = updated;
+            OnModelChanged();
+        });
+        row.Children().Append(button);
+        buttons.push_back(button);
+    }
+    m_driveButtons[index] = std::move(buttons);
+    return row;
+}
+
 mux::FrameworkElement Window::MakeFieldControl(int index) {
     auto const& field = kFields[index];
     switch (field.kind) {
@@ -13385,6 +15155,8 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
         }
 
         case Kind::Choice: {
+            if (IsSegmentedChoice(field))
+                return MakeSegmentedControl(index);
             muxc::ComboBox comboBox;
             comboBox.MinWidth(200);
             int selected = 0;
@@ -13410,6 +15182,9 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
 
         case Kind::Color:
             return MakeColorControl(index);
+
+        case Kind::Drives:
+            return MakeDrivesControl(index);
 
         case Kind::Font: {
             // The first entry keeps File Explorer's font.
@@ -13546,13 +15321,27 @@ int Window::FieldIndex(PCWSTR key) const {
     return -1;
 }
 
+// The mode of the color mode being edited (not saved yet): the theme
+// previews and the auto colors follow it.
+bool Window::EditedDarkMode() const {
+    int index = FieldIndex(L"colorMode");
+    if (index < 0)
+        return IsSystemDarkMode();
+    std::wstring const& value = m_values[index].text;
+    if (value == L"dark")
+        return true;
+    if (value == L"light")
+        return false;
+    return WindowsAppsUseDarkMode();
+}
+
 // The index in kThemes of the value being edited.
 int Window::SelectedPreset(PCWSTR key) const {
     int index = FieldIndex(key);
     if (index < 0)
         return 0;
     PCWSTR value = m_values[index].text.c_str();
-    return FindPreset(kThemes, value);
+    return FindTheme(value);
 }
 
 namespace {
@@ -13810,14 +15599,16 @@ void Window::UpdateGalleries() {
     if (m_presetTiles.empty())
         return;
     int theme = SelectedPreset(L"theme");
-    bool dark = IsSystemDarkMode();
+    bool dark = EditedDarkMode();
     int darknessIndex = FieldIndex(L"backdropDarkness");
     int darkness = darknessIndex >= 0 ? m_values[darknessIndex].number : 15;
     // The previews are only redrawn when what they show changes.
     std::wstring key = std::to_wstring(darkness) + L"|" + std::to_wstring(dark);
     bool redraw = key != m_galleryKey;
     m_galleryKey = key;
-    COLORREF neutral = dark ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0);
+    // The tiles themselves are on this window, in its mode.
+    COLORREF neutral =
+        IsSystemDarkMode() ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0);
     COLORREF systemAccent = g_accentColor.load();
 
     for (auto& [index, tiles] : m_presetTiles) {
@@ -13851,7 +15642,8 @@ void Window::UpdateColorSwatch(int index) {
         return;
     COLORREF color;
     if (!ParseRgb(m_values[index].text.c_str(), &color))
-        color = AutoColor(kFields[index], SelectedPreset(L"theme"));
+        color = AutoColor(kFields[index], SelectedPreset(L"theme"),
+                          EditedDarkMode());
     it->second.swatch.Background(muxm::SolidColorBrush(ToXamlColor(color)));
 }
 
@@ -13868,11 +15660,27 @@ mux::FrameworkElement Window::BuildPage(int pageIndex) {
         auto const& field = kFields[i];
         if (field.kind == Kind::Page)
             break;
+        if (IsValueField(field) && wcscmp(field.key, L"colorMode") == 0 &&
+            i > 0 && kFields[i - 1].kind == Kind::Choice &&
+            wcscmp(kFields[i - 1].key, L"theme") == 0) {
+            continue;  // Shown with the themes.
+        }
         if (field.kind == Kind::MenuItems) {
             panel.Children().Append(BuildMenuItemsEditor());
         } else if (field.kind == Kind::Choice &&
                    wcscmp(field.key, L"theme") == 0) {
             panel.Children().Append(BuildThemesHeader(i));
+            // The color mode, which the previews follow, first.
+            if (i + 1 < kFieldCount &&
+                wcscmp(kFields[i + 1].key ? kFields[i + 1].key : L"",
+                       L"colorMode") == 0) {
+                auto const& mode = kFields[i + 1];
+                auto card = MakeCard(mode.glyph, mode.title,
+                                     mode.description ? mode.description : L"",
+                                     MakeFieldControl(i + 1), i + 1);
+                panel.Children().Append(card);
+                m_cards.insert_or_assign(i + 1, card);
+            }
             auto gallery = BuildPresetGallery(i);
             gallery.Margin({0, 4, 0, 4});
             panel.Children().Append(MakeGroup(gallery));
@@ -13914,12 +15722,15 @@ void Window::UpdateCardVisibility() {
             break;
         }
     }
+    int showDrives = FieldIndex(L"sidebar.showDrives");
     for (auto const& [index, card] : m_cards) {
         bool visible = true;
         if (wcscmp(kFields[index].key, L"defaultFolderPath") == 0) {
             visible = defaultFolder >= 0 &&
                       m_values[defaultFolder].text == L"custom";
         }
+        if (wcscmp(kFields[index].key, L"sidebar.hiddenDrives") == 0)
+            visible = showDrives < 0 || m_values[showDrives].number != 0;
         auto visibility =
             visible ? mux::Visibility::Visible : mux::Visibility::Collapsed;
         if (card.Visibility() != visibility)
@@ -13931,6 +15742,9 @@ void Window::OnModelChanged() {
     m_dirty = m_values != m_saved || m_items != m_savedItems;
     UpdateCardVisibility();
     UpdateGalleries();
+    // The auto panel color depends on the color mode.
+    for (auto const& [color, controls] : m_colorControls)
+        UpdateColorSwatch(color);
     UpdateResetButtons();
     UpdateFooter();
 }
@@ -14024,6 +15838,12 @@ void Window::ResetField(int index) {
                     numberBox.Value(defaultValue.number);
                 break;
             case Kind::Choice:
+                if (auto group = control.try_as<muxc::StackPanel>()) {
+                    for (int i = 0; i < field.choiceCount; i++) {
+                        if (defaultValue.text == field.choices[i].value)
+                            CheckSegment(group, i);
+                    }
+                }
                 if (auto comboBox = control.try_as<muxc::ComboBox>()) {
                     for (int i = 0; i < field.choiceCount; i++) {
                         if (defaultValue.text == field.choices[i].value) {
@@ -14032,6 +15852,10 @@ void Window::ResetField(int index) {
                         }
                     }
                 }
+                break;
+            case Kind::Drives:
+                for (auto const& button : m_driveButtons[index])
+                    button.IsChecked(true);
                 break;
             case Kind::Font:
                 // The first entry is File Explorer's font.
@@ -14228,7 +16052,8 @@ void Window::PickColor(int index) {
     COLORREF current;
     cc.rgbResult = ParseRgb(m_values[index].text.c_str(), &current)
                        ? current
-                       : AutoColor(kFields[index], SelectedPreset(L"theme"));
+                       : AutoColor(kFields[index], SelectedPreset(L"theme"),
+                          EditedDarkMode());
     cc.Flags = CC_FULLOPEN | CC_RGBINIT;
     m_modalDepth++;
     BOOL chosen = ChooseColorW(&cc);
@@ -17325,8 +19150,10 @@ std::wstring Markup(bool dark) {
   </Grid>
   <TextBlock x:Name="Message" Grid.Row="1" Margin="10,1,10,1" FontSize="12"
              TextWrapping="Wrap" Visibility="Collapsed"/>
-  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-    <StackPanel x:Name="List" XYFocusKeyboardNavigation="Enabled"/>
+  <ScrollViewer x:Name="Scroller" Grid.Row="2" Margin="0,0,-4,0"
+                VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="List" Margin="0,0,4,0"
+                XYFocusKeyboardNavigation="Enabled"/>
   </ScrollViewer>
 </Grid>)XAML";
     size_t pos = xaml.find(L"THEME");
@@ -17345,6 +19172,19 @@ void Build(Popover* pop) {
     pop->list = find(L"List").as<muxc::StackPanel>();
     pop->ring = find(L"Ring").as<muxc::ProgressRing>();
     pop->refresh = find(L"Refresh").as<muxc::Button>();
+
+    // The scroll bar gets its own lane right of the rows (into the popover's
+    // padding) while the list scrolls, instead of covering the rows' text.
+    auto scroller = find(L"Scroller").as<muxc::ScrollViewer>();
+    auto list = pop->list;
+    auto fitScrollBar = [scroller, list](auto&&, auto&&) {
+        bool scrolls = scroller.ScrollableHeight() > 0.5;
+        double right = scrolls ? 14.0 : 4.0;
+        if (list.Margin().Right != right)
+            list.Margin(mux::Thickness{0, 0, right, 0});
+    };
+    scroller.SizeChanged(fitScrollBar);
+    list.SizeChanged(fitScrollBar);
 
     HWND hWnd = pop->hWnd;
     pop->refresh.Click([hWnd](auto&&, auto&&) {
@@ -17989,6 +19829,8 @@ void MoveFavorite(WindowState* s, int from, int anchor, bool after) {
     SaveFavoriteOrder(std::move(order));
 }
 
+std::wstring ShelfPathAt(int index);
+
 void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
     switch (hit.kind) {
         case kHitHome:
@@ -18025,6 +19867,12 @@ void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
         case kHitShelfClear:
             ClearShelf();
             break;
+        case kHitShelfItem: {
+            std::wstring path = ShelfPathAt(hit.index);
+            if (!path.empty())
+                ClickShelfItem(s, path);
+            break;
+        }
         case kHitSettings:
             SettingsUi::Open(s->hWnd);
             break;
@@ -18510,10 +20358,19 @@ void ShowShelfMenu(WindowState* s, std::wstring const& path, POINT pt) {
     HMENU popup = CreatePopupMenu();
     if (!popup)
         return;
+    // On a selected item, "Remove" takes the whole selection.
+    if (!s->shelfSelected.count(path)) {
+        s->shelfSelected = {path};
+        s->shelfAnchor = path;
+        InvalidateRect(s->overlay, nullptr, FALSE);
+    }
+    std::vector<std::wstring> selected = ShelfDragItems(s, path);
     AppendMenuW(popup, MF_STRING, kOpen, L"Open");
     AppendMenuW(popup, MF_STRING, kShowInFolder, L"Show in folder");
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(popup, MF_STRING, kRemove, L"Remove from shelf");
+    AppendMenuW(popup, MF_STRING, kRemove,
+                selected.size() > 1 ? L"Remove the selected items from shelf"
+                                    : L"Remove from shelf");
     AppendMenuW(popup, MF_STRING, kClear, L"Clear shelf");
     SetMenuDefaultItem(popup, kOpen, FALSE);
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
@@ -18527,7 +20384,7 @@ void ShowShelfMenu(WindowState* s, std::wstring const& path, POINT pt) {
             ShowInFolder(path.c_str());
             break;
         case kRemove:
-            RemoveFromShelf(path);
+            RemoveFromShelf(selected);
             break;
         case kClear:
             ClearShelf();
@@ -21332,6 +23189,17 @@ void RefreshHeaderHeight(HWND hWnd) {
                  MAKELPARAM(client.right, client.bottom));
 }
 
+// The header's height comes from XAML's desired size, which is only updated
+// when XAML lays the header out again, after a row was hidden or shown (or the
+// mod's changes were restored). So the height is asked again a few times
+// after that; until then, the rows would be squeezed into the old height.
+void ScheduleHeaderHeight(WindowState* s) {
+    if (!s->overlay)
+        return;
+    s->headerHeightRefreshes = 3;
+    SetTimer(s->overlay, kTimerHeaderHeight, 120, nullptr);
+}
+
 void Attach(HWND hWnd, bool fresh = false) {
     if (g_unloading || !IsWindow(hWnd) ||
         GetWindowThreadProcessId(hWnd, nullptr) != GetCurrentThreadId()) {
@@ -21531,6 +23399,7 @@ void Refresh(WindowState* s) {
     RequestLoad(s, true);
     InvalidateRect(s->overlay, nullptr, FALSE);
     RefreshHeaderHeight(s->hWnd);
+    ScheduleHeaderHeight(s);
     // The file list only repaints what changes, so everything it drew with
     // the previous darkness or colors is repainted.
     RedrawWindow(s->hWnd, nullptr, nullptr,
@@ -21975,6 +23844,8 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             KillTimer(hWnd, kTimerCaption);
             s->captionTimer = false;
             KillTimer(hWnd, kTimerUnnudge);
+            KillTimer(hWnd, kTimerHeaderHeight);
+            KillTimer(hWnd, kTimerShelfPrune);
             KillTimer(hWnd, kTimerSettle);
             KillTimer(hWnd, kTimerReloadFavorites);
             if (s->dropTarget) {
@@ -22026,6 +23897,30 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 OnCaptionTimer(s);
             else if (wParam == kTimerUnnudge)
                 Unnudge(s);
+            else if (wParam == kTimerHeaderHeight) {
+                if (--s->headerHeightRefreshes <= 0 || g_unloading)
+                    KillTimer(hWnd, kTimerHeaderHeight);
+                if (!g_unloading)
+                    RefreshHeaderHeight(s->hWnd);
+            }
+            else if (wParam == kTimerShelfPrune) {
+                std::vector<std::wstring> gone;
+                for (auto it = s->shelfPrune.begin();
+                     it != s->shelfPrune.end();) {
+                    if (!PathExists(*it)) {
+                        gone.push_back(*it);
+                        it = s->shelfPrune.erase(it);
+                    } else {
+                        ++it;
+                    }
+                }
+                if (s->shelfPrune.empty() || --s->shelfPruneTicks <= 0) {
+                    KillTimer(hWnd, kTimerShelfPrune);
+                    s->shelfPrune.clear();
+                }
+                if (!gone.empty())
+                    RemoveFromShelf(gone);
+            }
             else if (wParam == kTimerEditNewItem)
                 OnEditNewItemTimer(s);
             else if (wParam == kTimerOpenInTab)
@@ -22081,15 +23976,23 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             }
             return 0;
 
+        case kMsgHeaderHeight:
+            RefreshHeaderHeight(s->hWnd);
+            ScheduleHeaderHeight(s);
+            return 0;
+
         case kMsgHeaderLayout: {
             s->layoutPosted = false;
             if (!s->headerApplied)
                 return 0;
-            if (auto object = s->navBar.get())
+            if (auto object = s->navBar.get()) {
                 ApplyNavButtons(s, object.as<mux::FrameworkElement>());
+            }
             AlignHeaderInsets(s);
+            MeasureHiddenCommandBarHeader(s);
+            MeasureRowLayout(s);
             RECT navRect;
-            if (MeasureXamlElement(s, s->navBar, &navRect) &&
+            if (MeasureHeaderTop(s, &navRect) &&
                 navRect.top != s->headerTopPx) {
                 Relayout(s);
             }
@@ -22210,8 +24113,11 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                     std::wstring path = ShelfPathAt(s->hits[s->pressed].index);
                     s->pressed = -1;
                     ReleaseCapture();
-                    if (!path.empty())
-                        DragShelfItem(s, path);
+                    if (!path.empty()) {
+                        auto items = ShelfDragItems(s, path);
+                        InvalidateRect(hWnd, nullptr, FALSE);
+                        DragShelfItems(s, items);
+                    }
                 }
             }
             if ((wParam & MK_LBUTTON) && s->pressed >= 0 &&
@@ -22540,6 +24446,19 @@ COLORREF GlassTint() {
     return MixColor(RGB(0, 0, 0), hue, 0.2f * alpha / 255);
 }
 
+// The AMOLED theme's pure black panel, darker than File Explorer's file list
+// (191919): the list's colors are stretched so that its background becomes
+// black and white stays white (DarkenedBlit).
+bool BlackPanel() {
+    return g_darkMode && g_settings.panelColorAuto &&
+           IsBlackPanelTheme(g_settings.theme) && PanelDarkAlpha() == 255;
+}
+
+// The color of the file list's background as shown in the panel.
+COLORREF GlassPanelColor(COLORREF key) {
+    return BlackPanel() ? RGB(0, 0, 0) : AddColor(key, GlassTint());
+}
+
 // Whether a window is a file list (or another DirectUI part of a File
 // Explorer tab) of a window with the glass panel.
 bool IsGlassPanelWindow(HWND hWnd) {
@@ -22777,6 +24696,15 @@ bool DarkenedBlit(HDC hdc,
     int tintR = GetRValue(tint);
     int tintG = GetGValue(tint);
     int tintB = GetBValue(tint);
+    // Black panel: each channel c becomes (c - key) * 255 / (255 - key).
+    bool black = BlackPanel();
+    COLORREF key = g_viewKey;
+    int keyR = std::min<int>(GetRValue(key), 0x40);
+    int keyG = std::min<int>(GetGValue(key), 0x40);
+    int keyB = std::min<int>(GetBValue(key), 0x40);
+    auto stretch = [](int c, int k) {
+        return c <= k ? 0 : (c - k) * 255 / (255 - k);
+    };
     for (int row = 0; row < cy; row++) {
         DWORD* line = buffer->bits + static_cast<size_t>(row) * buffer->width;
         for (int column = 0; column < cx; column++) {
@@ -22792,6 +24720,17 @@ bool DarkenedBlit(HDC hdc,
                 // darkened and tinted panel, not over the bare backdrop,
                 // which would show the wallpaper's hue through them.
                 float keep = 1.0f - pixelAlpha / 255.0f;
+                if (black) {
+                    // Over black: without the list's background under it.
+                    int r = std::max(0, (int)((pixel >> 16) & 0xFF) -
+                                            (int)(keyR * keep + 0.5f));
+                    int g = std::max(0, (int)((pixel >> 8) & 0xFF) -
+                                            (int)(keyG * keep + 0.5f));
+                    int b = std::max(0, (int)(pixel & 0xFF) -
+                                            (int)(keyB * keep + 0.5f));
+                    line[column] = (255u << 24) | (r << 16) | (g << 8) | b;
+                    continue;
+                }
                 int r = std::min(255, (int)((pixel >> 16) & 0xFF) +
                                           (int)(tintR * keep + 0.5f));
                 int g = std::min(255, (int)((pixel >> 8) & 0xFF) +
@@ -22802,7 +24741,12 @@ bool DarkenedBlit(HDC hdc,
                 line[column] = (a << 24) | (r << 16) | (g << 8) | b;
                 continue;
             }
-            if (tint) {
+            if (black) {
+                int r = stretch((pixel >> 16) & 0xFF, keyR);
+                int g = stretch((pixel >> 8) & 0xFF, keyG);
+                int b = stretch(pixel & 0xFF, keyB);
+                pixel = (r << 16) | (g << 8) | b;
+            } else if (tint) {
                 int r = std::min(255, (int)((pixel >> 16) & 0xFF) + tintR);
                 int g = std::min(255, (int)((pixel >> 8) & 0xFF) + tintG);
                 int b = std::min(255, (int)(pixel & 0xFF) + tintB);
@@ -22972,7 +24916,7 @@ int WINAPI FillRect_Hook(HDC hdc, const RECT* rect, HBRUSH brush) {
             GetBrushColor(brush, &ok);
             // Erased like the file list's background, which the rest of the
             // panel matches.
-            COLORREF color = AddColor(g_viewKey, GlassTint());
+            COLORREF color = GlassPanelColor(g_viewKey);
             if (s && s->translucent && ok) {
                 RECT r = *rect;
                 POINT corners[2] = {{r.left, r.top}, {r.right, r.bottom}};
@@ -23684,12 +25628,15 @@ HWND WINAPI CreateWindowExW_Hook(DWORD dwExStyle,
 // The gap between the tabs and the panel (glass panel), in DIPs. File
 // Explorer's header (the XAML island) is made taller by it, and the address bar
 // moved down by it, so the address bar keeps its padding inside the panel.
-constexpr int kHeaderGap = 6;
 std::atomic<bool> g_headerGapHooked;
 
 bool HeaderGapActive() {
-    return g_headerGapHooked && g_darkMode && g_settings.headerInPanel;
+    return g_headerGapHooked && g_settings.headerInPanel &&
+           (g_settings.showAddressBar || g_settings.showCommandBar);
 }
+
+int TabRowDip();
+int NavSharePct();
 
 using XamlIslandViewAdapter_GetDesiredSize_t = HRESULT(WINAPI*)(void* pThis,
                                                                  SIZE* size);
@@ -23698,7 +25645,34 @@ XamlIslandViewAdapter_GetDesiredSize_t
 HRESULT WINAPI XamlIslandViewAdapter_GetDesiredSize_Hook(void* pThis,
                                                          SIZE* size) {
     HRESULT hr = XamlIslandViewAdapter_GetDesiredSize_Original(pThis, size);
-    if (SUCCEEDED(hr) && size && !g_unloading && HeaderGapActive()) {
+    // With the row layout, the rows have fixed heights. File Explorer's height
+    // (`size`) is its own, for its layout (star rows, no gap): it doesn't
+    // follow XAML, it's what XAML is given. So the header gets the difference
+    // between the rows shown and File Explorer's rows (measured with the gap
+    // when the gap is on).
+    bool exact = RowLayoutActive() || HiddenRowLayoutActive();
+    double exactDelta = 0;
+    if (exact) {
+        RowLayoutValues layout = GetRowLayout();
+        double shown =
+            (g_settings.showAddressBar ? layout.nav : 0) +
+            (g_settings.showCommandBar ? layout.commandBar : 0) -
+            (RowLayoutActive() ? layout.trim : 0) +
+            CommandBarFirstMarginDip();
+        exactDelta = shown - (layout.nav + layout.commandBar) +
+                     (RowLayoutGap() ? kHeaderGap : 0);
+    }
+    bool gap = HeaderGapActive() && !exact;
+    // Otherwise, with a row hidden: the share of the room below the tabs that
+    // the shown rows keep.
+    int share = 0;
+    bool rowsHidden = (!g_settings.showCommandBar || !g_settings.showAddressBar) &&
+                      !exact && TabRowDip() && NavSharePct();
+    if (rowsHidden) {
+        share = (g_settings.showAddressBar ? NavSharePct() : 0) +
+                (g_settings.showCommandBar ? 100 - NavSharePct() : 0);
+    }
+    if (SUCCEEDED(hr) && size && !g_unloading && (gap || rowsHidden || exact)) {
         // Also before the mod handles the window, so that the header doesn't
         // change its height after the window is shown. The DPI is the one of
         // the thread's File Explorer window.
@@ -23717,7 +25691,20 @@ HRESULT WINAPI XamlIslandViewAdapter_GetDesiredSize_Hook(void* pThis,
             (LPARAM)&find);
         if (find.hWnd) {
             UINT dpi = GetDpiForWindow(find.hWnd);
-            size->cy += MulDiv(kHeaderGap, dpi ? dpi : 96, 96);
+            if (!dpi)
+                dpi = 96;
+            int cy = size->cy;
+            if (gap)
+                cy += MulDiv(kHeaderGap, dpi, 96);
+            if (exact)
+                cy += static_cast<int>(std::lround(exactDelta * dpi / 96));
+            if (rowsHidden) {
+                // The tabs, and the shown rows' share of the rest.
+                int tabs = MulDiv(TabRowDip(), dpi, 96);
+                if (cy > tabs)
+                    cy = tabs + MulDiv(cy - tabs, share, 100);
+            }
+            size->cy = cy;
         }
     }
     return hr;
@@ -23995,6 +25982,8 @@ BOOL Wh_ModInit() {
     Wh_Log(L">");
 
     LoadSettings();
+    UpdateColorModeSpoof();
+    HookColorMode();
     LoadThemeColors();
     NinePatch::UpdateColors();
     LoadHomeItems();
@@ -24080,6 +26069,9 @@ BOOL Wh_ModInit() {
 
 void Wh_ModAfterInit() {
     Wh_Log(L">");
+    // Enabled while File Explorer runs: its windows switch to the mode.
+    if (g_spoofDark >= 0 && (g_spoofDark != 0) != WindowsAppsUseDarkMode())
+        BroadcastColorModeChange();
     HookFileExplorerExtensionsIfLoaded(true);
     for (HWND hWnd : GetExplorerWindows()) {
         RunFromWindowThread(
@@ -24172,6 +26164,11 @@ void Wh_ModUninit() {
     NinePatch::Uninitialize();
     FreeGlassBuffers();
     UninitRendering();
+
+    // g_unloading ends the spoofing: File Explorer goes back to the Windows
+    // mode.
+    if (g_spoofDark >= 0 && (g_spoofDark != 0) != WindowsAppsUseDarkMode())
+        BroadcastColorModeChange();
 }
 
 // Rows only get their padding when they're measured, which a settings change
@@ -24198,6 +26195,7 @@ std::mutex g_settingsReloadMutex;
 // window thread waiting for it can't block the refresh.
 void ApplySettingsChange() {
     bool rowsChanged;
+    bool modeChanged;
     {
         std::lock_guard<std::mutex> lock(g_settingsReloadMutex);
         int oldPadding[4] = {g_settings.itemPaddingLeft,
@@ -24217,9 +26215,17 @@ void ApplySettingsChange() {
                       oldPadding[1] != g_settings.itemPaddingTop ||
                       oldPadding[2] != g_settings.itemPaddingRight ||
                       oldPadding[3] != g_settings.itemPaddingBottom;
+        bool wasDark = g_darkMode;
+        UpdateColorModeSpoof();
         LoadThemeColors();
+        modeChanged = wasDark != g_darkMode;
         NinePatch::UpdateColors();
     }
+
+    // File Explorer reads the mode again, like after a change in Windows;
+    // the windows are refreshed then (WM_SETTINGCHANGE).
+    if (modeChanged)
+        BroadcastColorModeChange();
 
     std::vector<HWND> windows;
     {

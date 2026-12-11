@@ -12,15 +12,16 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 - **Mica sidebar** - replaces the navigation pane with Home, your Quick access **favorites** as a grid of tiles, your **drives**, a **shelf** and a Settings button. Collapse it to an icon rail with the button left of the tabs or **Ctrl+B**, or hide every section to keep only the panel.
 - **Your own Home page** - pin folders, files, apps, commands and websites, grouped by type, with custom names, icons, arguments and *Run as administrator*.
-- **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it.
-- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it. The address bar, the search box and the command bar can each be hidden, and the address bar can show the full path as text instead of the breadcrumb.
+- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Dark or light mode** - File Explorer in dark mode (the default), light mode, or following Windows, whatever the Windows app mode is.
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
 - **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create or fetch branches.
 - **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons.
 - **Roomier rows & rounded selections** - extra row padding in the Details, List and Content views, and rounded hover, selection and drag-selection rectangles in the accent color.
 - **Home-style drag image** - dragged files follow the pointer as a rounded tile with their icon and name instead of File Explorer's white box.
-- **Modern drive usage bars** - thin rounded bars in the accent color in This PC, red when a drive is nearly full.
+- **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
 - **Double-click empty space to go up** - opens the parent folder.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
@@ -43,10 +44,11 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Sidebar
 
-- **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop folders on the favorites to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
+- **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop files and folders on a favorite to move them into it (like in File Explorer's navigation pane: moved on the same drive and copied to another one, Shift or Ctrl to choose, right drag for a menu). Drop folders between the favorites (or on the edge of a tile) to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
 - **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder.
 - **Shelf** - see below.
 - **Settings** opens the mod's settings window.
+- Separators can be shown after Home, the favorites, This PC and the shelf (Sidebar page of the settings).
 - Right-click empty space in the sidebar, or Home, to show or hide Home, the favorites, This PC, the shelf and the Settings button. With all sections turned off, the sidebar is only as wide as the rail, and collapsing it hides it completely.
 - The current folder is highlighted, and the mouse wheel scrolls the sidebar when it doesn't fit.
 
@@ -56,7 +58,9 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Themes
 
-Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Forest, Sunset, Midnight, Mocha and Darken. The solid File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+
+**Color mode** sets File Explorer (and the mod) to dark mode (the default) or light mode whatever the Windows *app mode* is, or makes it follow Windows. It applies to the whole explorer.exe process, so the desktop's menus follow it too. Windows already open may need to be reopened to fully switch.
 
 The window backdrop can be Mica, Mica Alt, Acrylic or File Explorer's own, and the backdrop darkness, panel style (dark or light), panel darkness, spacing, corner radius and color are all adjustable.
 
@@ -66,7 +70,7 @@ The window backdrop can be Mica, Mica Alt, Acrylic or File Explorer's own, and t
 
 ## Shelf
 
-The shelf is a temporary holding area: drop files on it from any window, then drag them out again into another folder. Double-click a shelf item to open it, right-click for more options. The shelf is shared by all File Explorer windows and is cleared when File Explorer restarts.
+The shelf is a temporary holding area: drop files on it from any window, then drag them out again into another folder. Select several items with Ctrl+click or Shift+click to drag them out together. Dragging files out moves them by default, or copies them (Sidebar settings, Shelf: "Dragging files out of the shelf"). Files dragged out are removed from the shelf ("Clear moved files from the shelf", on by default); the others stay. Double-click a shelf item to open it, right-click for more options. The shelf is shared by all File Explorer windows and is cleared when File Explorer restarts.
 
 ![Shelf](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/shelf.gif)
 
