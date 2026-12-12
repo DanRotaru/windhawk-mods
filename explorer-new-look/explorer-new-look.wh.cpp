@@ -369,6 +369,18 @@ The window edits the same settings as Windhawk, so both always show the same con
     $name: Show the user item in This PC
     $description: >-
       Your user name above the drives; click it to open your profile folder
+  - showOneDrive: false
+    $name: Show OneDrive
+    $description: In the sidebar after This PC, when OneDrive is set up
+  - showNetwork: false
+    $name: Show Network
+    $description: In the sidebar after This PC
+  - showOtherDevices: false
+    $name: Show other devices
+    $description: >-
+      The other locations of File Explorer's navigation pane, in the sidebar
+      after This PC: Linux (WSL), a phone linked with Phone Link, cloud
+      storage folders and so on
   - showShelf: true
     $name: Show the shelf
   - clearShelfAfterMove: true
@@ -860,6 +872,9 @@ struct Settings {
     int favoriteColumns = 3;
     bool showDrives = true;
     bool showUserFolder = false;
+    bool showOneDrive = false;
+    bool showNetwork = false;
+    bool showOtherDevices = false;
     bool showShelf = true;
     bool clearShelfAfterMove = true;
     // The letters (A-Z) of the drives hidden in the sidebar's This PC.
@@ -1064,6 +1079,9 @@ const SidebarSection kSidebarSections[] = {
     {L"sidebar.showHome", &Settings::showHome},
     {L"sidebar.showFavorites", &Settings::showFavorites},
     {L"sidebar.showDrives", &Settings::showDrives},
+    {L"sidebar.showOneDrive", &Settings::showOneDrive},
+    {L"sidebar.showNetwork", &Settings::showNetwork},
+    {L"sidebar.showOtherDevices", &Settings::showOtherDevices},
     {L"sidebar.showShelf", &Settings::showShelf},
     {L"showSettings", &Settings::showSettings},
 };
@@ -1180,6 +1198,9 @@ void LoadSettings() {
         std::clamp(Wh_GetIntSetting(L"sidebar.favoriteColumns"), 1, 6);
     s.showDrives = Wh_GetIntSetting(L"sidebar.showDrives") != 0;
     s.showUserFolder = Wh_GetIntSetting(L"sidebar.showUserFolder") != 0;
+    s.showOneDrive = Wh_GetIntSetting(L"sidebar.showOneDrive") != 0;
+    s.showNetwork = Wh_GetIntSetting(L"sidebar.showNetwork") != 0;
+    s.showOtherDevices = Wh_GetIntSetting(L"sidebar.showOtherDevices") != 0;
     s.showShelf = Wh_GetIntSetting(L"sidebar.showShelf") != 0;
     s.clearShelfAfterMove =
         Wh_GetIntSetting(L"sidebar.clearShelfAfterMove") != 0;
@@ -2653,6 +2674,9 @@ struct SideItem {
     HICON icon = nullptr;
     PCWSTR glyph = nullptr;
     UINT32 glyphColor = 0;
+    // OneDrive, Network or Linux, listed after the drives in This PC (not on
+    // the Home page, and without a usage bar).
+    bool place = false;
 };
 
 void FreeItems(std::vector<SideItem>& items) {
@@ -2805,10 +2829,118 @@ void LoadFavorites(std::vector<SideItem>& favorites) {
 // A drive hidden in the sidebar (the "Hidden drives" setting); not the user
 // item.
 bool DriveHidden(SideItem const& drive) {
-    if (drive.glyph || drive.parsing.size() < 2 || drive.parsing[1] != L':')
+    // OneDrive's folder is on a drive too, but isn't one.
+    if (drive.glyph || drive.place || drive.parsing.size() < 2 ||
+        drive.parsing[1] != L':')
         return false;
     return g_settings.hiddenDrives.find(towupper(drive.parsing[0])) !=
            std::wstring::npos;
+}
+
+// OneDrive, Network and the other devices, shown after This PC when turned
+// on (and there: OneDrive set up).
+void LoadPlaces(std::vector<SideItem>& drives,
+                bool oneDrive,
+                bool network,
+                bool otherDevices) {
+    auto add = [&](PIDLIST_ABSOLUTE pidl) {
+        if (!pidl)
+            return;
+        SideItem item;
+        item.pidl = pidl;
+        item.parsing = GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING);
+        item.name = GetPidlName(pidl, SIGDN_NORMALDISPLAY);
+        item.icon = GetPidlIcon(pidl);
+        item.place = true;
+        // A location that doesn't resolve (OneDrive uninstalled, its shell
+        // folder left registered) shows its CLSID as its name: skipped.
+        if (item.name.empty() || item.name.rfind(L"::", 0) == 0 ||
+            item.name.rfind(L"{", 0) == 0) {
+            ILFree(pidl);
+            if (item.icon)
+                DestroyIcon(item.icon);
+            return;
+        }
+        drives.push_back(std::move(item));
+    };
+    auto known = [](KNOWNFOLDERID const& id) -> PIDLIST_ABSOLUTE {
+        PIDLIST_ABSOLUTE pidl = nullptr;
+        if (FAILED(SHGetKnownFolderIDList(id, 0, nullptr, &pidl)))
+            return nullptr;
+        return pidl;
+    };
+    if (oneDrive) {
+        // OneDrive's own root (its name and cloud icon), only while OneDrive
+        // is installed and has a folder: after it's uninstalled the root
+        // doesn't resolve (skipped by `add`) even if the folder is left.
+        PWSTR path = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_SkyDrive, 0, nullptr,
+                                           &path)) &&
+            path && *path && PathIsDirectoryW(path)) {
+            add(known(FOLDERID_SkyDrive));
+        }
+        CoTaskMemFree(path);
+    }
+    if (network)
+        add(known(FOLDERID_NetworkFolder));
+    if (otherDevices) {
+        // The other roots of File Explorer's navigation pane: the desktop's
+        // items enumerated for it, the shell folders among them (Linux, a
+        // phone from Phone Link, cloud storage providers, ...), without the
+        // ones the sidebar shows otherwise or File Explorer's own.
+        static PCWSTR const kSkipped[] = {
+            L"20D04FE0-3AEA-1069-A2D8-08002B30309D",  // This PC
+            L"F02C1A0D-BE21-4350-88B0-7367FC96EF3C",  // Network
+            L"208D2C60-3AEA-1069-A2D7-08002B30309D",  // Network (old)
+            L"018D5C66-4533-4307-9B53-224DE2ED1FE6",  // OneDrive
+            L"F874310E-B6B7-47DC-BC84-B9E6B38F5903",  // Home
+            L"E88865EA-0E1C-4E20-9AA6-EDCD0212C87C",  // Gallery
+            L"679F85CB-0220-4080-B29B-5540CC05AAB6",  // Quick access
+            L"031E4825-7B94-4DC3-B131-E946B44C8DD5",  // Libraries
+            L"645FF040-5081-101B-9F08-00AA002F954E",  // Recycle Bin
+            L"26EE0668-A00A-44D7-9371-BEB064C98683",  // Control Panel
+            L"21EC2020-3AEA-1069-A2DD-08002B30309D",  // All Control Panel items
+            L"59031A47-3F72-44A7-89C5-5595FE6B30EE",  // User files
+            L"5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0",  // Control Panel (home)
+            L"4336A54D-038B-4685-AB02-99BB52D3FB8B",  // Public
+        };
+        winrt::com_ptr<IShellFolder> desktop;
+        winrt::com_ptr<IEnumIDList> items;
+        if (SUCCEEDED(SHGetDesktopFolder(desktop.put())) &&
+            SUCCEEDED(desktop->EnumObjects(
+                nullptr, SHCONTF_FOLDERS | SHCONTF_NAVIGATION_ENUM,
+                items.put())) &&
+            items) {
+            PITEMID_CHILD child = nullptr;
+            while (!g_unloading && items->Next(1, &child, nullptr) == S_OK) {
+                PIDLIST_ABSOLUTE pidl =
+                    reinterpret_cast<PIDLIST_ABSOLUTE>(ILClone(child));
+                CoTaskMemFree(child);
+                if (!pidl)
+                    continue;
+                std::wstring parsing =
+                    GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING);
+                bool keep = parsing.rfind(L"::{", 0) == 0;
+                for (PCWSTR clsid : kSkipped) {
+                    if (keep && _wcsnicmp(parsing.c_str() + 3, clsid,
+                                          wcslen(clsid)) == 0) {
+                        keep = false;
+                    }
+                }
+                // OneDrive for work or school accounts (a root per account),
+                // shown with the OneDrive setting instead.
+                if (keep) {
+                    std::wstring name = GetPidlName(pidl, SIGDN_NORMALDISPLAY);
+                    if (name.rfind(L"OneDrive", 0) == 0)
+                        keep = false;
+                }
+                if (keep)
+                    add(pidl);
+                else
+                    ILFree(pidl);
+            }
+        }
+    }
 }
 
 void LoadDrives(std::vector<SideItem>& drives, bool userFolder) {
@@ -3220,6 +3352,7 @@ enum HitKind {
     kHitViewMode,
     kHitGit,  // The git branch in the bottom bar: opens the branch popover.
     kHitHomeAddress,  // The Home page's address bar: type a path.
+    kHitThisPcOpen,   // The button on the This PC header: opens This PC.
 };
 
 struct Hit {
@@ -8849,6 +8982,9 @@ struct LoadParams {
     bool favorites;
     bool drives;
     bool userFolder;
+    bool oneDrive;
+    bool network;
+    bool otherDevices;
 };
 
 DWORD WINAPI LoadThread(LPVOID param) {
@@ -8860,6 +8996,8 @@ DWORD WINAPI LoadThread(LPVOID param) {
         LoadFavorites(data->favorites);
     if (p->drives)
         LoadDrives(data->drives, p->userFolder);
+    // Shown after This PC, whether it's shown or not.
+    LoadPlaces(data->drives, p->oneDrive, p->network, p->otherDevices);
 
     if (g_unloading ||
         !PostMessageW(p->overlay, kMsgSideData, 0, (LPARAM)data)) {
@@ -8883,7 +9021,10 @@ void RequestLoad(WindowState* s, bool force) {
 
     auto* params = new LoadParams{s->overlay, g_settings.showFavorites,
                                   g_settings.showDrives || HomeShowDrives(),
-                                  g_settings.showUserFolder};
+                                  g_settings.showUserFolder,
+                                  g_settings.showOneDrive,
+                                  g_settings.showNetwork,
+                                  g_settings.showOtherDevices};
     if (!StartWorkerThread(LoadThread, params)) {
         delete params;
         return;
@@ -10997,12 +11138,23 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
     }
 
     if (g_settings.showDrives) {
+        // A button which opens This PC, shown while the header is hovered.
+        // Its hit comes first so that it wins over the header's.
+        D2D1_RECT_F openRect{x1 - 32, y + 3, x1 - 4, y + 29};
+        int openHit = p.AddHit(openRect, kHitThisPcOpen, 0);
         sectionHeader(L"\uE7F8", L"This PC", s->drivesExpanded,
-                      kHitDrivesHeader);
+                      kHitDrivesHeader, openHit);
+        if (s->hover == openHit || s->hover == openHit + 1) {
+            p.ItemBackground(openHit, openRect, false, 4);
+            // An arrow to the right (Forward).
+            p.Text(L"\uE72A", g_text.chevron.get(), openRect,
+                   s->hover == openHit ? p.palette.text
+                                       : p.palette.textSecondary);
+        }
         if (s->drivesExpanded) {
             for (size_t i = 0; i < s->drives.size(); i++) {
                 auto const& drive = s->drives[i];
-                if (DriveHidden(drive))
+                if (DriveHidden(drive) || drive.place)
                     continue;
                 if (!drive.glyph) {
                     listRow(drive.icon, drive.name.c_str(), kHitDrive,
@@ -11035,6 +11187,28 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             p.Fill({x0 + 6, y, x1 - 6, y + 1}, p.palette.separator, 0);
             y += 7;
         }
+    }
+
+    // OneDrive, Network and Linux: rows of their own after This PC, lined
+    // up with the section headers.
+    {
+        bool any = false;
+        for (size_t i = 0; i < s->drives.size(); i++) {
+            auto const& place = s->drives[i];
+            if (!place.place)
+                continue;
+            any = true;
+            D2D1_RECT_F r{x0, y, x1, y + 32};
+            int hit = p.AddHit(r, kHitDrive, static_cast<int>(i));
+            p.ItemBackground(hit, r, IsCurrent(s, place.parsing), radius);
+            PaintItemIcon(p, place, {r.left + 18, r.top, r.left + 38, r.bottom},
+                          16);
+            p.Text(place.name.c_str(), g_text.label.get(),
+                   {r.left + 44, r.top, r.right - 8, r.bottom}, p.palette.text);
+            y = r.bottom + 1;
+        }
+        if (any)
+            y += 4;
     }
 
     if (g_settings.showShelf) {
@@ -11190,18 +11364,25 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
         separator();
     }
 
-    if (g_settings.showDrives) {
+    // The drives, then OneDrive, Network and Linux (shown on their own).
+    for (int pass = 0; pass < 2; pass++) {
+        bool places = pass == 1;
+        if (!places && !g_settings.showDrives)
+            continue;
+        bool any = false;
         for (size_t i = 0; i < s->drives.size(); i++) {
             auto const& drive = s->drives[i];
-            if (DriveHidden(drive))
+            if (DriveHidden(drive) || drive.place != places)
                 continue;
+            any = true;
             D2D1_RECT_F r{x0, y, x1, y + size};
             int hit = p.AddHit(r, kHitDrive, static_cast<int>(i));
             p.ItemBackground(hit, r, IsCurrent(s, drive.parsing), radius);
             PaintItemIcon(p, drive, r, 18);
             y += size + 2;
         }
-        separator();
+        if (!places || any)
+            separator();
     }
 
     if (g_settings.showShelf) {
@@ -12171,7 +12352,8 @@ void PaintHome(Painter& p) {
     if (HomeShowDrives()) {
         std::vector<int> drives;
         for (size_t i = 0; i < s->drives.size(); i++) {
-            if (!s->drives[i].glyph)  // Not the user folder.
+            // Not the user folder, OneDrive, Network or Linux.
+            if (!s->drives[i].glyph && !s->drives[i].place)
                 drives.push_back(static_cast<int>(i));
         }
         if (!drives.empty()) {
@@ -13389,6 +13571,18 @@ const Field kFields[] = {
          L"\xE80F"),
     Bool(L"sidebar.showDrives", L"Show This PC", L"This PC and its drives.",
          L"\xEDA2"),
+    Bool(L"sidebar.showOneDrive", L"Show OneDrive",
+         L"OneDrive in the sidebar, after This PC, when OneDrive is set "
+         L"up.",
+         L"\xE753"),
+    Bool(L"sidebar.showNetwork", L"Show Network",
+         L"Network in the sidebar, after This PC.",
+         L"\xE968"),
+    Bool(L"sidebar.showOtherDevices", L"Show other devices",
+         L"The other locations of File Explorer's navigation pane, in the "
+         L"sidebar after This PC: Linux (WSL), a phone linked with Phone "
+         L"Link, cloud storage folders and so on.",
+         L"\xE8EA"),
     Drives(L"sidebar.hiddenDrives", L"Show or hide specific drives",
            L"The drives shown in This PC in the sidebar. Click one to show "
            L"or hide it.",
@@ -13505,6 +13699,9 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.showDrives", 1, L""},
     {L"sidebar.hiddenDrives", 0, L""},
     {L"sidebar.showUserFolder", 0, L""},
+    {L"sidebar.showOneDrive", 0, L""},
+    {L"sidebar.showNetwork", 0, L""},
+    {L"sidebar.showOtherDevices", 0, L""},
     {L"sidebar.showShelf", 1, L""},
     {L"sidebar.clearShelfAfterMove", 1, L""},
     {L"sidebar.shelfDropEffect", 0, L"move"},
@@ -21424,6 +21621,12 @@ void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
         case kHitShelfClear:
             ClearShelf();
             break;
+        case kHitThisPcOpen:
+            NavigateParsingName(s, L"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+                                newWindow);
+            if (!newWindow)
+                CloseHome(s);
+            break;
         case kHitShelfItem: {
             std::wstring path = ShelfPathAt(hit.index);
             if (!path.empty())
@@ -22065,7 +22268,17 @@ void Wh_ModSettingsChanged();
 // Right-click on the sidebar outside its items: show or hide the sections.
 // On the Shelf header (onShelf) with items on the shelf, also clear it.
 void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
-    enum { kClear = 1, kHome, kFavorites, kDrives, kShelf, kSettings };
+    enum {
+        kClear = 1,
+        kHome,
+        kFavorites,
+        kDrives,
+        kOneDrive,
+        kNetwork,
+        kOtherDevices,
+        kShelf,
+        kSettings
+    };
     HMENU popup = CreatePopupMenu();
     if (!popup)
         return;
@@ -22079,6 +22292,10 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
     toggle(kHome, g_settings.showHome, L"Show Home");
     toggle(kFavorites, g_settings.showFavorites, L"Show favorites");
     toggle(kDrives, g_settings.showDrives, L"Show This PC");
+    // After This PC.
+    toggle(kOneDrive, g_settings.showOneDrive, L"Show OneDrive");
+    toggle(kNetwork, g_settings.showNetwork, L"Show Network");
+    toggle(kOtherDevices, g_settings.showOtherDevices, L"Show other devices");
     toggle(kShelf, g_settings.showShelf, L"Show the shelf");
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
     toggle(kSettings, g_settings.showSettings, L"Show the settings");
@@ -22105,6 +22322,18 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
         case kDrives:
             key = L"sidebar.showDrives";
             shown = !g_settings.showDrives;
+            break;
+        case kOneDrive:
+            key = L"sidebar.showOneDrive";
+            shown = !g_settings.showOneDrive;
+            break;
+        case kNetwork:
+            key = L"sidebar.showNetwork";
+            shown = !g_settings.showNetwork;
+            break;
+        case kOtherDevices:
+            key = L"sidebar.showOtherDevices";
+            shown = !g_settings.showOtherDevices;
             break;
         case kShelf:
             key = L"sidebar.showShelf";
@@ -22307,6 +22536,8 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
             return L"Grouping";
         case kHitShelfClear:
             return L"Clear shelf";
+        case kHitThisPcOpen:
+            return L"Open This PC";
         default:
             break;
     }
