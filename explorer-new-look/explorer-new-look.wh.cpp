@@ -2,6 +2,14 @@
 // @id              explorer-new-look
 // @name            Explorer New Look
 // @description     A modern Windows 11 File Explorer layout: a Mica sidebar with a Home page, favorites, drives and a shelf, a rounded content panel, themes, a custom context menu and the git branch
+// @description:ru-RU  Современный вид Проводника Windows 11: боковая панель Mica с главной страницей, избранным, дисками и полкой, скруглённая панель содержимого, темы, собственное контекстное меню и ветка git
+// @description:fr-FR  Une disposition moderne de l'Explorateur de fichiers de Windows 11 : une barre latérale Mica avec une page d'accueil, des favoris, les lecteurs et une étagère, un panneau de contenu arrondi, des thèmes, un menu contextuel personnalisé et la branche git
+// @description:es-ES  Un diseño moderno del Explorador de archivos de Windows 11: una barra lateral Mica con página de inicio, favoritos, unidades y un estante, un panel de contenido redondeado, temas, un menú contextual personalizado y la rama de git
+// @description:de-DE  Ein modernes Layout für den Datei-Explorer von Windows 11: eine Mica-Seitenleiste mit Startseite, Favoriten, Laufwerken und Ablage, ein abgerundeter Inhaltsbereich, Designs, ein eigenes Kontextmenü und der Git-Branch
+// @description:ro-RO  Un aspect modern pentru Explorer de fișiere din Windows 11: o bară laterală Mica cu pagina Acasă, favorite, unități și un raft, un panou de conținut rotunjit, teme, un meniu contextual personalizat și ramura git
+// @description:pt-BR  Um visual moderno para o Explorador de Arquivos do Windows 11: uma barra lateral Mica com página inicial, favoritos, unidades e uma prateleira, um painel de conteúdo arredondado, temas, um menu de contexto personalizado e o branch do git
+// @description:it-IT  Un layout moderno per Esplora file di Windows 11: una barra laterale Mica con pagina Home, preferiti, unità e una mensola, un pannello dei contenuti arrotondato, temi, un menu di scelta rapida personalizzato e il branch git
+// @description:pl-PL  Nowoczesny układ Eksploratora plików w Windows 11: pasek boczny Mica ze stroną główną, ulubionymi, dyskami i półką, zaokrąglony panel zawartości, motywy, własne menu kontekstowe i gałąź git
 // @version         1.1.0
 // @author          DanRotaru
 // @github          https://github.com/DanRotaru
@@ -46,6 +54,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
 - **Settings window** - a Windows 11 (WinUI 3) style settings window, opened from the sidebar, with import / export of your settings.
+- **Languages** - the sidebar, Home page, menus and settings in English, German, Spanish, French, Italian, Polish, Portuguese, Romanian or Russian, or in the Windows display language (**Language** on the General page). Windhawk's settings page for the mod follows Windhawk's language.
 
 ---
 
@@ -183,23 +192,276 @@ The window edits the same settings as Windhawk, so both always show the same con
 /*
 - showSettings: true
   $name: Show the Settings button
+  $name:ru-RU: "Показывать кнопку \"Параметры\""
+  $name:fr-FR: "Afficher le bouton Paramètres"
+  $name:es-ES: "Mostrar el botón Configuración"
+  $name:de-DE: "Schaltfläche „Einstellungen“ anzeigen"
+  $name:ro-RO: "Afișare buton Setări"
+  $name:pt-BR: "Mostrar o botão Configurações"
+  $name:it-IT: "Mostra il pulsante Impostazioni"
+  $name:pl-PL: "Pokaż przycisk Ustawienia"
   $description: >-
     The Settings button at the bottom of the sidebar, which opens the mod's
     settings window
+  $description:ru-RU: >-
+    Кнопка "Параметры" внизу боковой панели, открывающая окно параметров мода
+  $description:fr-FR: >-
+    Le bouton Paramètres en bas de la barre latérale, qui ouvre la fenêtre des
+    paramètres du mod
+  $description:es-ES: >-
+    El botón Configuración en la parte inferior de la barra lateral, que abre
+    la ventana de configuración del mod
+  $description:de-DE: >-
+    Die Schaltfläche „Einstellungen“ unten in der Seitenleiste, die das
+    Einstellungsfenster der Mod öffnet
+  $description:ro-RO: >-
+    Butonul Setări din partea de jos a barei laterale, care deschide fereastra
+    de setări a modului
+  $description:pt-BR: >-
+    O botão Configurações na parte inferior da barra lateral, que abre a
+    janela de configurações do mod
+  $description:it-IT: >-
+    Il pulsante Impostazioni in fondo alla barra laterale, che apre la
+    finestra delle impostazioni della mod
+  $description:pl-PL: >-
+    Przycisk Ustawienia u dołu paska bocznego, który otwiera okno ustawień
+    moda
 - sidebarWidth: 200
   $name: Sidebar width
+  $name:ru-RU: "Ширина боковой панели"
+  $name:fr-FR: "Largeur de la barre latérale"
+  $name:es-ES: "Ancho de la barra lateral"
+  $name:de-DE: "Breite der Seitenleiste"
+  $name:ro-RO: "Lățimea barei laterale"
+  $name:pt-BR: "Largura da barra lateral"
+  $name:it-IT: "Larghezza della barra laterale"
+  $name:pl-PL: "Szerokość paska bocznego"
   $description: In pixels at 100% scaling
+  $description:ru-RU: "В пикселях при масштабе 100%"
+  $description:fr-FR: "En pixels à une mise à l'échelle de 100 %"
+  $description:es-ES: "En píxeles con escala al 100 %"
+  $description:de-DE: "In Pixel bei 100 % Skalierung"
+  $description:ro-RO: "În pixeli, la scalare 100%"
+  $description:pt-BR: "Em pixels com dimensionamento de 100%"
+  $description:it-IT: "In pixel con ridimensionamento al 100%"
+  $description:pl-PL: "W pikselach przy skalowaniu 100%"
 - colorMode: dark
   $name: Color mode
+  $name:ru-RU: "Цветовой режим"
+  $name:fr-FR: "Mode de couleur"
+  $name:es-ES: "Modo de color"
+  $name:de-DE: "Farbmodus"
+  $name:ro-RO: "Mod de culoare"
+  $name:pt-BR: "Modo de cor"
+  $name:it-IT: "Modalità colore"
+  $name:pl-PL: "Tryb kolorów"
   $description: >-
     Dark or light File Explorer, whatever the Windows setting is. Reopen open
     windows to fully switch.
+  $description:ru-RU: >-
+    Темный или светлый Проводник независимо от параметра Windows. Чтобы
+    переключить полностью, откройте окна заново.
+  $description:fr-FR: >-
+    Explorateur de fichiers sombre ou clair, quel que soit le paramètre de
+    Windows. Rouvrez les fenêtres ouvertes pour basculer complètement.
+  $description:es-ES: >-
+    Explorador de archivos oscuro o claro, independientemente de la
+    configuración de Windows. Vuelve a abrir las ventanas abiertas para
+    cambiar por completo.
+  $description:de-DE: >-
+    Dunkler oder heller Datei-Explorer, unabhängig von der Windows-
+    Einstellung. Öffnen Sie geöffnete Fenster erneut, um vollständig zu
+    wechseln.
+  $description:ro-RO: >-
+    Explorer de fișiere întunecat sau luminos, indiferent de setarea Windows.
+    Redeschideți ferestrele deschise pentru a comuta complet.
+  $description:pt-BR: >-
+    Explorador de Arquivos escuro ou claro, independentemente da configuração
+    do Windows. Reabra as janelas abertas para trocar por completo.
+  $description:it-IT: >-
+    Esplora file scuro o chiaro, indipendentemente dall'impostazione di
+    Windows. Riapri le finestre aperte per completare il cambio.
+  $description:pl-PL: >-
+    Ciemny lub jasny Eksplorator plików, niezależnie od ustawienia systemu
+    Windows. Otwórz ponownie otwarte okna, aby w pełni przełączyć tryb.
   $options:
   - dark: Dark
   - light: Light
   - auto: Follow Windows
+  $options:ru-RU:
+  - dark: "Темный"
+  - light: "Светлый"
+  - auto: "Как в Windows"
+  $options:fr-FR:
+  - dark: "Sombre"
+  - light: "Clair"
+  - auto: "Suivre Windows"
+  $options:es-ES:
+  - dark: "Oscuro"
+  - light: "Claro"
+  - auto: "Seguir a Windows"
+  $options:de-DE:
+  - dark: "Dunkel"
+  - light: "Hell"
+  - auto: "Wie Windows"
+  $options:ro-RO:
+  - dark: "Întunecat"
+  - light: "Luminos"
+  - auto: "Conform Windows"
+  $options:pt-BR:
+  - dark: "Escuro"
+  - light: "Claro"
+  - auto: "Seguir o Windows"
+  $options:it-IT:
+  - dark: "Scuro"
+  - light: "Chiaro"
+  - auto: "Segui Windows"
+  $options:pl-PL:
+  - dark: "Ciemny"
+  - light: "Jasny"
+  - auto: "Zgodnie z systemem Windows"
+- language: en
+  $name: Language
+  $name:ru-RU: "Язык"
+  $name:fr-FR: "Langue"
+  $name:es-ES: "Idioma"
+  $name:de-DE: "Sprache"
+  $name:ro-RO: "Limbă"
+  $name:pt-BR: "Idioma"
+  $name:it-IT: "Lingua"
+  $name:pl-PL: "Język"
+  $description: >-
+    The language of the mod's sidebar, Home page, menus and settings window
+  $description:ru-RU: "Язык боковой панели, Главной, меню и окна параметров мода"
+  $description:fr-FR: >-
+    La langue de la barre latérale, de la page Accueil, des menus et de la
+    fenêtre des paramètres du mod
+  $description:es-ES: >-
+    El idioma de la barra lateral, la página Inicio, los menús y la ventana de
+    configuración del mod
+  $description:de-DE: >-
+    Die Sprache der Seitenleiste, der Startseite, der Menüs und des
+    Einstellungsfensters der Mod
+  $description:ro-RO: >-
+    Limba barei laterale, a paginii Acasă, a meniurilor și a ferestrei de
+    setări a modului
+  $description:pt-BR: >-
+    O idioma da barra lateral, da página Início, dos menus e da janela de
+    configurações do mod
+  $description:it-IT: >-
+    La lingua della barra laterale, della pagina Home, dei menu e della
+    finestra delle impostazioni della mod
+  $description:pl-PL: >-
+    Język paska bocznego moda, strony głównej, menu i okna ustawień
+  $options:
+  - en: English
+  - de: Deutsch
+  - es: Español
+  - fr: Français
+  - it: Italiano
+  - pl: Polski
+  - pt: Português
+  - ro: Română
+  - ru: Русский
+  - auto: Windows display language
+  $options:ru-RU:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Язык интерфейса Windows"
+  $options:fr-FR:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Langue d'affichage de Windows"
+  $options:es-ES:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Idioma para mostrar de Windows"
+  $options:de-DE:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Windows-Anzeigesprache"
+  $options:ro-RO:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Limba de afișare Windows"
+  $options:pt-BR:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Idioma de exibição do Windows"
+  $options:it-IT:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Lingua di visualizzazione di Windows"
+  $options:pl-PL:
+  - en: "English"
+  - de: "Deutsch"
+  - es: "Español"
+  - fr: "Français"
+  - it: "Italiano"
+  - pl: "Polski"
+  - pt: "Português"
+  - ro: "Română"
+  - ru: "Русский"
+  - auto: "Język wyświetlania systemu Windows"
 - theme: windows
   $name: Theme
+  $name:ru-RU: "Тема"
+  $name:fr-FR: "Thème"
+  $name:es-ES: "Tema"
+  $name:de-DE: "Design"
+  $name:ro-RO: "Temă"
+  $name:pt-BR: "Tema"
+  $name:it-IT: "Tema"
+  $name:pl-PL: "Motyw"
   $description: >-
     The accent color (selection, drop zones, highlights) and the tint of the
     sidebar, the top bar and the file list. Windows follows the system accent
@@ -208,6 +470,73 @@ The window edits the same settings as Windhawk, so both always show the same con
     AMOLED is pure black in dark mode, File Explorer uses its own colors and
     the system accent. The panel color and selection color settings override
     it.
+  $description:ru-RU: >-
+    Цвет акцента (выделение, области перетаскивания, подсветка) и оттенок
+    боковой панели, верхней панели и списка файлов. Windows использует
+    системный цвет акцента и оставляет фон нейтральным. AMOLED, Проводник,
+    Оникс и Сланец — сплошные: они закрывают фон (без Mica) фиксированными
+    цветами; AMOLED в темном режиме чисто черный, Проводник использует свои
+    цвета и системный цвет акцента. Параметры цвета панели и цвета выделения
+    переопределяют тему.
+  $description:fr-FR: >-
+    La couleur d'accentuation (sélection, zones de dépôt, surbrillances) et la
+    teinte de la barre latérale, de la barre supérieure et de la liste des
+    fichiers. Windows suit la couleur d'accentuation du système et garde un
+    fond neutre. AMOLED, Explorateur de fichiers, Onyx et Ardoise sont opaques
+    : ils recouvrent le fond (pas de Mica) avec des couleurs fixes ; AMOLED
+    est noir pur en mode sombre, Explorateur de fichiers utilise ses propres
+    couleurs et la couleur d'accentuation du système. Les paramètres de
+    couleur du panneau et de couleur de sélection le remplacent.
+  $description:es-ES: >-
+    El color de énfasis (selección, zonas para soltar, resaltados) y el tono
+    de la barra lateral, la barra superior y la lista de archivos. Windows
+    sigue el color de énfasis del sistema y mantiene el fondo neutro. AMOLED,
+    Explorador de archivos, Ónice y Pizarra son sólidos: cubren el fondo (sin
+    Mica) con colores fijos; AMOLED es negro puro en modo oscuro y Explorador
+    de archivos usa sus propios colores y el color de énfasis del sistema. La
+    configuración de color del panel y de color de la selección lo reemplaza.
+  $description:de-DE: >-
+    Die Akzentfarbe (Auswahl, Ablagezonen, Hervorhebungen) und die Tönung von
+    Seitenleiste, oberer Leiste und Dateiliste. „Windows“ folgt der
+    Systemakzentfarbe und hält den Hintergrund neutral. AMOLED, Datei-
+    Explorer, Onyx und Schiefer sind deckend: Sie überdecken den Hintergrund
+    (kein Mica) mit festen Farben; AMOLED ist im dunklen Modus reines Schwarz,
+    „Datei-Explorer“ verwendet dessen eigene Farben und die Systemakzentfarbe.
+    Die Einstellungen für Bereichs- und Auswahlfarbe haben Vorrang.
+  $description:ro-RO: >-
+    Culoarea de accent (selecție, zone de plasare, evidențieri) și nuanța
+    barei laterale, a barei de sus și a listei de fișiere. Windows urmează
+    culoarea de accent a sistemului și păstrează fundalul neutru. AMOLED,
+    Explorer de fișiere, Onix și Ardezie sunt opace: acoperă fundalul (fără
+    Mica) cu culori fixe; AMOLED este negru pur în modul întunecat, Explorer
+    de fișiere folosește propriile culori și culoarea de accent a sistemului.
+    Setările pentru culoarea panoului și culoarea selecției au prioritate față
+    de temă.
+  $description:pt-BR: >-
+    A cor de destaque (seleção, áreas de soltar, realces) e o tom da barra
+    lateral, da barra superior e da lista de arquivos. Windows segue a cor de
+    destaque do sistema e mantém o fundo neutro. AMOLED, Explorador de
+    Arquivos, Ônix e Ardósia são sólidos: cobrem o fundo (sem Mica) com cores
+    fixas; AMOLED é preto puro no modo escuro, Explorador de Arquivos usa as
+    próprias cores e o destaque do sistema. As configurações de cor do painel
+    e cor da seleção têm prioridade sobre ele.
+  $description:it-IT: >-
+    Il colore principale (selezione, zone di rilascio, evidenziazioni) e la
+    tinta della barra laterale, della barra superiore e dell'elenco dei file.
+    Windows segue il colore principale di sistema e mantiene lo sfondo neutro.
+    AMOLED, Esplora file, Onice e Ardesia sono a tinta unita: coprono lo
+    sfondo (niente Mica) con colori fissi; AMOLED è nero puro in modalità
+    scura, Esplora file usa i propri colori e il colore principale di sistema.
+    Le impostazioni del colore del pannello e del colore della selezione hanno
+    la precedenza.
+  $description:pl-PL: >-
+    Kolor akcentu (zaznaczenie, strefy upuszczania, wyróżnienia) i odcień
+    paska bocznego, górnego paska i listy plików. Windows używa systemowego
+    koloru akcentu i zachowuje neutralne tło. AMOLED, Eksplorator plików,
+    Onyks i Łupek są jednolite: zakrywają tło (bez Mica) stałymi kolorami;
+    AMOLED jest czysto czarny w trybie ciemnym, Eksplorator plików używa
+    własnych kolorów i systemowego koloru akcentu. Ustawienia koloru panelu i
+    koloru zaznaczenia mają pierwszeństwo.
   $options:
   - windows: Windows
   - arkeOrange: Arke orange
@@ -229,289 +558,2298 @@ The window edits the same settings as Windhawk, so both always show the same con
   - explorer: File Explorer
   - onyx: Onyx
   - slate: Slate
+  $options:ru-RU:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Синий"
+  - indigo: "Индиго"
+  - purple: "Фиолетовый"
+  - pink: "Розовый"
+  - red: "Красный"
+  - amber: "Янтарный"
+  - green: "Зеленый"
+  - teal: "Бирюзовый"
+  - graphite: "Графит"
+  - ocean: "Океан"
+  - sunset: "Закат"
+  - midnight: "Полночь"
+  - mocha: "Мокко"
+  - amoled: "AMOLED"
+  - darken: "Затемнение"
+  - explorer: "Проводник"
+  - onyx: "Оникс"
+  - slate: "Сланец"
+  $options:fr-FR:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Bleu"
+  - indigo: "Indigo"
+  - purple: "Violet"
+  - pink: "Rose"
+  - red: "Rouge"
+  - amber: "Ambre"
+  - green: "Vert"
+  - teal: "Sarcelle"
+  - graphite: "Graphite"
+  - ocean: "Océan"
+  - sunset: "Coucher de soleil"
+  - midnight: "Minuit"
+  - mocha: "Moka"
+  - amoled: "AMOLED"
+  - darken: "Assombrir"
+  - explorer: "Explorateur de fichiers"
+  - onyx: "Onyx"
+  - slate: "Ardoise"
+  $options:es-ES:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Azul"
+  - indigo: "Índigo"
+  - purple: "Morado"
+  - pink: "Rosa"
+  - red: "Rojo"
+  - amber: "Ámbar"
+  - green: "Verde"
+  - teal: "Verde azulado"
+  - graphite: "Grafito"
+  - ocean: "Océano"
+  - sunset: "Atardecer"
+  - midnight: "Medianoche"
+  - mocha: "Moca"
+  - amoled: "AMOLED"
+  - darken: "Oscurecer"
+  - explorer: "Explorador de archivos"
+  - onyx: "Ónice"
+  - slate: "Pizarra"
+  $options:de-DE:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Blau"
+  - indigo: "Indigo"
+  - purple: "Lila"
+  - pink: "Rosa"
+  - red: "Rot"
+  - amber: "Bernstein"
+  - green: "Grün"
+  - teal: "Blaugrün"
+  - graphite: "Graphit"
+  - ocean: "Ozean"
+  - sunset: "Sonnenuntergang"
+  - midnight: "Mitternacht"
+  - mocha: "Mokka"
+  - amoled: "AMOLED"
+  - darken: "Abdunkeln"
+  - explorer: "Datei-Explorer"
+  - onyx: "Onyx"
+  - slate: "Schiefer"
+  $options:ro-RO:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Albastru"
+  - indigo: "Indigo"
+  - purple: "Violet"
+  - pink: "Roz"
+  - red: "Roșu"
+  - amber: "Chihlimbar"
+  - green: "Verde"
+  - teal: "Turcoaz"
+  - graphite: "Grafit"
+  - ocean: "Ocean"
+  - sunset: "Apus"
+  - midnight: "Miezul nopții"
+  - mocha: "Mocha"
+  - amoled: "AMOLED"
+  - darken: "Întunecare"
+  - explorer: "Explorer de fișiere"
+  - onyx: "Onix"
+  - slate: "Ardezie"
+  $options:pt-BR:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Azul"
+  - indigo: "Índigo"
+  - purple: "Roxo"
+  - pink: "Rosa"
+  - red: "Vermelho"
+  - amber: "Âmbar"
+  - green: "Verde"
+  - teal: "Verde-azulado"
+  - graphite: "Grafite"
+  - ocean: "Oceano"
+  - sunset: "Pôr do sol"
+  - midnight: "Meia-noite"
+  - mocha: "Mocha"
+  - amoled: "AMOLED"
+  - darken: "Escurecer"
+  - explorer: "Explorador de Arquivos"
+  - onyx: "Ônix"
+  - slate: "Ardósia"
+  $options:it-IT:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Blu"
+  - indigo: "Indaco"
+  - purple: "Viola"
+  - pink: "Rosa"
+  - red: "Rosso"
+  - amber: "Ambra"
+  - green: "Verde"
+  - teal: "Verde acqua"
+  - graphite: "Grafite"
+  - ocean: "Oceano"
+  - sunset: "Tramonto"
+  - midnight: "Mezzanotte"
+  - mocha: "Moka"
+  - amoled: "AMOLED"
+  - darken: "Scurisci"
+  - explorer: "Esplora file"
+  - onyx: "Onice"
+  - slate: "Ardesia"
+  $options:pl-PL:
+  - windows: "Windows"
+  - arkeOrange: "Arke orange"
+  - blue: "Niebieski"
+  - indigo: "Indygo"
+  - purple: "Fioletowy"
+  - pink: "Różowy"
+  - red: "Czerwony"
+  - amber: "Bursztynowy"
+  - green: "Zielony"
+  - teal: "Morski"
+  - graphite: "Grafitowy"
+  - ocean: "Ocean"
+  - sunset: "Zachód słońca"
+  - midnight: "Północ"
+  - mocha: "Mokka"
+  - amoled: "AMOLED"
+  - darken: "Przyciemnienie"
+  - explorer: "Eksplorator plików"
+  - onyx: "Onyks"
+  - slate: "Łupek"
 - backdrop: mica
   $name: Window backdrop
+  $name:ru-RU: "Фон окна"
+  $name:fr-FR: "Fond de la fenêtre"
+  $name:es-ES: "Fondo de la ventana"
+  $name:de-DE: "Fensterhintergrund"
+  $name:ro-RO: "Fundalul ferestrei"
+  $name:pt-BR: "Fundo da janela"
+  $name:it-IT: "Sfondo della finestra"
+  $name:pl-PL: "Tło okna"
   $options:
   - mica: Mica
   - micaAlt: Mica Alt
   - acrylic: Acrylic
   - default: Keep File Explorer's backdrop
+  $options:ru-RU:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Акрил"
+  - default: "Сохранить фон Проводника"
+  $options:fr-FR:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acrylique"
+  - default: "Conserver le fond de l'Explorateur de fichiers"
+  $options:es-ES:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acrílico"
+  - default: "Mantener el fondo del Explorador de archivos"
+  $options:de-DE:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acryl"
+  - default: "Hintergrund des Datei-Explorers beibehalten"
+  $options:ro-RO:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acrilic"
+  - default: "Păstrare fundal Explorer de fișiere"
+  $options:pt-BR:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acrílico"
+  - default: "Manter o fundo do Explorador de Arquivos"
+  $options:it-IT:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Acrilico"
+  - default: "Mantieni lo sfondo di Esplora file"
+  $options:pl-PL:
+  - mica: "Mica"
+  - micaAlt: "Mica Alt"
+  - acrylic: "Akryl"
+  - default: "Zachowaj tło Eksploratora plików"
 - backdropDarkness: 15
   $name: Backdrop darkness
+  $name:ru-RU: "Затемнение фона"
+  $name:fr-FR: "Assombrissement du fond"
+  $name:es-ES: "Oscuridad del fondo"
+  $name:de-DE: "Abdunklung des Hintergrunds"
+  $name:ro-RO: "Întunecarea fundalului"
+  $name:pt-BR: "Escurecimento do fundo"
+  $name:it-IT: "Oscuramento dello sfondo"
+  $name:pl-PL: "Przyciemnienie tła"
   $description: >-
     Darkens (or in light mode lightens) the backdrop behind the sidebar and the
     tabs, in percent
+  $description:ru-RU: >-
+    Затемняет (в светлом режиме осветляет) фон за боковой панелью и вкладками,
+    в процентах
+  $description:fr-FR: >-
+    Assombrit (ou en mode clair éclaircit) le fond derrière la barre latérale
+    et les onglets, en pourcentage
+  $description:es-ES: >-
+    Oscurece (o en modo claro aclara) el fondo detrás de la barra lateral y
+    las pestañas, en porcentaje
+  $description:de-DE: >-
+    Dunkelt den Hintergrund hinter der Seitenleiste und den Registerkarten ab
+    (im hellen Modus aufhellen), in Prozent
+  $description:ro-RO: >-
+    Întunecă (sau, în modul luminos, luminează) fundalul din spatele barei
+    laterale și al filelor, în procente
+  $description:pt-BR: >-
+    Escurece (ou, no modo claro, clareia) o fundo atrás da barra lateral e das
+    guias, em porcentagem
+  $description:it-IT: >-
+    Scurisce (o in modalità chiara schiarisce) lo sfondo dietro la barra
+    laterale e le schede, in percentuale
+  $description:pl-PL: >-
+    Przyciemnia (lub w trybie jasnym rozjaśnia) tło za paskiem bocznym i
+    kartami, w procentach
 - panelStyle: dark
   $name: Panel style
+  $name:ru-RU: "Стиль панели"
+  $name:fr-FR: "Style du panneau"
+  $name:es-ES: "Estilo del panel"
+  $name:de-DE: "Bereichsstil"
+  $name:ro-RO: "Stilul panoului"
+  $name:pt-BR: "Estilo do painel"
+  $name:it-IT: "Stile del pannello"
+  $name:pl-PL: "Styl panelu"
   $description: >-
     The backdrop shows through the panel, including the file list (dark
     mode). Dark: darker than the backdrop. Light: a bit lighter.
+  $description:ru-RU: >-
+    Фон просвечивает через панель, включая список файлов (в темном режиме).
+    Темный: темнее фона. Светлый: немного светлее.
+  $description:fr-FR: >-
+    Le fond transparaît à travers le panneau, y compris la liste des fichiers
+    (mode sombre). Sombre : plus foncé que le fond. Clair : un peu plus clair.
+  $description:es-ES: >-
+    El fondo se ve a través del panel, incluida la lista de archivos (modo
+    oscuro). Oscuro: más oscuro que el fondo. Claro: un poco más claro.
+  $description:de-DE: >-
+    Der Hintergrund scheint durch den Bereich, einschließlich der Dateiliste
+    (dunkler Modus). Dunkel: dunkler als der Hintergrund. Hell: etwas heller.
+  $description:ro-RO: >-
+    Fundalul se vede prin panou, inclusiv prin lista de fișiere (mod
+    întunecat). Întunecat: mai închis decât fundalul. Luminos: puțin mai
+    deschis.
+  $description:pt-BR: >-
+    O fundo aparece através do painel, incluindo a lista de arquivos (modo
+    escuro). Escuro: mais escuro que o fundo. Claro: um pouco mais claro.
+  $description:it-IT: >-
+    Lo sfondo traspare attraverso il pannello, compreso l'elenco dei file
+    (modalità scura). Scuro: più scuro dello sfondo. Chiaro: un po' più
+    chiaro.
+  $description:pl-PL: >-
+    Tło prześwituje przez panel, w tym przez listę plików (tryb ciemny).
+    Ciemny: ciemniejszy niż tło. Jasny: nieco jaśniejszy.
   $options:
   - dark: Dark
   - light: Light
+  $options:ru-RU:
+  - dark: "Темный"
+  - light: "Светлый"
+  $options:fr-FR:
+  - dark: "Sombre"
+  - light: "Clair"
+  $options:es-ES:
+  - dark: "Oscuro"
+  - light: "Claro"
+  $options:de-DE:
+  - dark: "Dunkel"
+  - light: "Hell"
+  $options:ro-RO:
+  - dark: "Întunecat"
+  - light: "Luminos"
+  $options:pt-BR:
+  - dark: "Escuro"
+  - light: "Claro"
+  $options:it-IT:
+  - dark: "Scuro"
+  - light: "Chiaro"
+  $options:pl-PL:
+  - dark: "Ciemny"
+  - light: "Jasny"
 - panelDarkness: 65
   $name: Panel darkness
+  $name:ru-RU: "Затемнение панели"
+  $name:fr-FR: "Assombrissement du panneau"
+  $name:es-ES: "Oscuridad del panel"
+  $name:de-DE: "Abdunklung des Bereichs"
+  $name:ro-RO: "Întunecarea panoului"
+  $name:pt-BR: "Escurecimento do painel"
+  $name:it-IT: "Oscuramento del pannello"
+  $name:pl-PL: "Przyciemnienie panelu"
   $description: For the Dark panel style, in percent
+  $description:ru-RU: "Для стиля панели \"Темный\", в процентах"
+  $description:fr-FR: "Pour le style de panneau Sombre, en pourcentage"
+  $description:es-ES: "Para el estilo de panel Oscuro, en porcentaje"
+  $description:de-DE: "Für den Bereichsstil „Dunkel“, in Prozent"
+  $description:ro-RO: "Pentru stilul de panou Întunecat, în procente"
+  $description:pt-BR: "Para o estilo de painel Escuro, em porcentagem"
+  $description:it-IT: "Per lo stile di pannello Scuro, in percentuale"
+  $description:pl-PL: "Dla stylu panelu Ciemny, w procentach"
 - panelGap: 4
   $name: Panel spacing
+  $name:ru-RU: "Отступ панели"
+  $name:fr-FR: "Espacement du panneau"
+  $name:es-ES: "Espaciado del panel"
+  $name:de-DE: "Bereichsabstand"
+  $name:ro-RO: "Spațierea panoului"
+  $name:pt-BR: "Espaçamento do painel"
+  $name:it-IT: "Spaziatura del pannello"
+  $name:pl-PL: "Odstępy panelu"
   $description: Space between the content panel and the right and bottom edges of the window, in pixels at 100% scaling
+  $description:ru-RU: >-
+    Расстояние между панелью содержимого и правым и нижним краями окна в
+    пикселях при масштабе 100%
+  $description:fr-FR: >-
+    Espace entre le panneau de contenu et les bords droit et inférieur de la
+    fenêtre, en pixels à une mise à l'échelle de 100 %
+  $description:es-ES: >-
+    Espacio entre el panel de contenido y los bordes derecho e inferior de la
+    ventana, en píxeles con escala al 100 %
+  $description:de-DE: >-
+    Abstand zwischen dem Inhaltsbereich und dem rechten und unteren
+    Fensterrand, in Pixel bei 100 % Skalierung
+  $description:ro-RO: >-
+    Spațiul dintre panoul de conținut și marginile din dreapta și de jos ale
+    ferestrei, în pixeli, la scalare 100%
+  $description:pt-BR: >-
+    Espaço entre o painel de conteúdo e as bordas direita e inferior da
+    janela, em pixels com dimensionamento de 100%
+  $description:it-IT: >-
+    Spazio tra il pannello del contenuto e i bordi destro e inferiore della
+    finestra, in pixel con ridimensionamento al 100%
+  $description:pl-PL: >-
+    Odstęp między panelem zawartości a prawą i dolną krawędzią okna, w
+    pikselach przy skalowaniu 100%
 - panelRadius: 8
   $name: Panel corner radius
+  $name:ru-RU: "Радиус скругления панели"
+  $name:fr-FR: "Rayon des coins du panneau"
+  $name:es-ES: "Radio de las esquinas del panel"
+  $name:de-DE: "Eckenradius des Bereichs"
+  $name:ro-RO: "Raza colțurilor panoului"
+  $name:pt-BR: "Raio dos cantos do painel"
+  $name:it-IT: "Raggio degli angoli del pannello"
+  $name:pl-PL: "Promień narożników panelu"
 - panelColor: ""
   $name: Panel color
+  $name:ru-RU: "Цвет панели"
+  $name:fr-FR: "Couleur du panneau"
+  $name:es-ES: "Color del panel"
+  $name:de-DE: "Bereichsfarbe"
+  $name:ro-RO: "Culoarea panoului"
+  $name:pt-BR: "Cor do painel"
+  $name:it-IT: "Colore del pannello"
+  $name:pl-PL: "Kolor panelu"
   $description: >-
     Background of the panel as RRGGBB. Leave empty to match the file list
     (191919 in dark mode, FFFFFF in light mode).
+  $description:ru-RU: >-
+    Фон панели в формате RRGGBB. Оставьте пустым, чтобы совпадал со списком
+    файлов (191919 в темном режиме, FFFFFF в светлом).
+  $description:fr-FR: >-
+    Arrière-plan du panneau au format RRGGBB. Laissez vide pour correspondre à
+    la liste des fichiers (191919 en mode sombre, FFFFFF en mode clair).
+  $description:es-ES: >-
+    Fondo del panel como RRGGBB. Déjalo vacío para que coincida con la lista
+    de archivos (191919 en modo oscuro, FFFFFF en modo claro).
+  $description:de-DE: >-
+    Hintergrund des Bereichs als RRGGBB. Leer lassen, um der Dateiliste zu
+    entsprechen (191919 im dunklen Modus, FFFFFF im hellen Modus).
+  $description:ro-RO: >-
+    Fundalul panoului, ca RRGGBB. Lăsați gol pentru a se potrivi cu lista de
+    fișiere (191919 în modul întunecat, FFFFFF în modul luminos).
+  $description:pt-BR: >-
+    Fundo do painel como RRGGBB. Deixe vazio para combinar com a lista de
+    arquivos (191919 no modo escuro, FFFFFF no modo claro).
+  $description:it-IT: >-
+    Sfondo del pannello come RRGGBB. Lascia vuoto per corrispondere all'elenco
+    dei file (191919 in modalità scura, FFFFFF in modalità chiara).
+  $description:pl-PL: >-
+    Tło panelu jako RRGGBB. Pozostaw puste, aby dopasować do listy plików
+    (191919 w trybie ciemnym, FFFFFF w trybie jasnym).
 - headerInPanel: true
   $name: Move the address bar and command bar into the panel
+  $name:ru-RU: "Переместить адресную строку и панель команд в панель"
+  $name:fr-FR: "Déplacer la barre d'adresse et la barre de commandes dans le panneau"
+  $name:es-ES: "Mover la barra de direcciones y la barra de comandos al panel"
+  $name:de-DE: "Adressleiste und Befehlsleiste in den Bereich verschieben"
+  $name:ro-RO: "Mutare bară de adrese și bară de comenzi în panou"
+  $name:pt-BR: "Mover a barra de endereços e a barra de comandos para o painel"
+  $name:it-IT: "Sposta la barra degli indirizzi e la barra dei comandi nel pannello"
+  $name:pl-PL: "Przenieś pasek adresu i pasek poleceń do panelu"
   $description: >-
     Uses File Explorer's own address bar and command bar, and draws the tabs
     as rounded pills
+  $description:ru-RU: >-
+    Использует собственные адресную строку и панель команд Проводника, а
+    вкладки рисует как скругленные плашки
+  $description:fr-FR: >-
+    Utilise la barre d'adresse et la barre de commandes de l'Explorateur de
+    fichiers, et dessine les onglets sous forme de pastilles arrondies
+  $description:es-ES: >-
+    Usa la barra de direcciones y la barra de comandos propias del Explorador
+    de archivos y dibuja las pestañas como píldoras redondeadas
+  $description:de-DE: >-
+    Verwendet die eigene Adress- und Befehlsleiste des Datei-Explorers und
+    zeichnet die Registerkarten als abgerundete Pillen
+  $description:ro-RO: >-
+    Folosește bara de adrese și bara de comenzi proprii ale Explorerului de
+    fișiere și desenează filele ca pastile rotunjite
+  $description:pt-BR: >-
+    Usa a própria barra de endereços e a barra de comandos do Explorador de
+    Arquivos e desenha as guias como pílulas arredondadas
+  $description:it-IT: >-
+    Usa la barra degli indirizzi e la barra dei comandi di Esplora file e
+    disegna le schede come pillole arrotondate
+  $description:pl-PL: >-
+    Używa własnego paska adresu i paska poleceń Eksploratora plików i rysuje
+    karty jako zaokrąglone pigułki
 - tabsAlignment: window
   $name: Tabs alignment
+  $name:ru-RU: "Выравнивание вкладок"
+  $name:fr-FR: "Alignement des onglets"
+  $name:es-ES: "Alineación de las pestañas"
+  $name:de-DE: "Ausrichtung der Registerkarten"
+  $name:ro-RO: "Alinierea filelor"
+  $name:pt-BR: "Alinhamento das guias"
+  $name:it-IT: "Allineamento delle schede"
+  $name:pl-PL: "Wyrównanie kart"
   $description: >-
     Where the tabs start: at the left of the window (next to the sidebar
     button), or lined up with the left edge of the content panel
+  $description:ru-RU: >-
+    Где начинаются вкладки: у левого края окна (рядом с кнопкой боковой
+    панели) или на одной линии с левым краем панели содержимого
+  $description:fr-FR: >-
+    Où commencent les onglets : à gauche de la fenêtre (à côté du bouton de la
+    barre latérale), ou alignés sur le bord gauche du panneau de contenu
+  $description:es-ES: >-
+    Dónde empiezan las pestañas: a la izquierda de la ventana (junto al botón
+    de la barra lateral) o alineadas con el borde izquierdo del panel de
+    contenido
+  $description:de-DE: >-
+    Wo die Registerkarten beginnen: am linken Fensterrand (neben der
+    Seitenleistenschaltfläche) oder bündig mit dem linken Rand des
+    Inhaltsbereichs
+  $description:ro-RO: >-
+    Unde încep filele: în stânga ferestrei (lângă butonul barei laterale) sau
+    aliniate cu marginea stângă a panoului de conținut
+  $description:pt-BR: >-
+    Onde as guias começam: à esquerda da janela (ao lado do botão da barra
+    lateral) ou alinhadas com a borda esquerda do painel de conteúdo
+  $description:it-IT: >-
+    Dove iniziano le schede: a sinistra della finestra (accanto al pulsante
+    della barra laterale) o allineate al bordo sinistro del pannello del
+    contenuto
+  $description:pl-PL: >-
+    Miejsce, w którym zaczynają się karty: przy lewej krawędzi okna (obok
+    przycisku paska bocznego) lub na równi z lewą krawędzią panelu zawartości
   $options:
   - window: Window
   - panel: Content panel
+  $options:ru-RU:
+  - window: "Окно"
+  - panel: "Панель содержимого"
+  $options:fr-FR:
+  - window: "Fenêtre"
+  - panel: "Panneau de contenu"
+  $options:es-ES:
+  - window: "Ventana"
+  - panel: "Panel de contenido"
+  $options:de-DE:
+  - window: "Fenster"
+  - panel: "Inhaltsbereich"
+  $options:ro-RO:
+  - window: "Fereastră"
+  - panel: "Panou de conținut"
+  $options:pt-BR:
+  - window: "Janela"
+  - panel: "Painel de conteúdo"
+  $options:it-IT:
+  - window: "Finestra"
+  - panel: "Pannello del contenuto"
+  $options:pl-PL:
+  - window: "Okno"
+  - panel: "Panel zawartości"
 - showAddressBar: true
   $name: Show the address bar
+  $name:ru-RU: "Показывать адресную строку"
+  $name:fr-FR: "Afficher la barre d'adresse"
+  $name:es-ES: "Mostrar la barra de direcciones"
+  $name:de-DE: "Adressleiste anzeigen"
+  $name:ro-RO: "Afișare bară de adrese"
+  $name:pt-BR: "Mostrar a barra de endereços"
+  $name:it-IT: "Mostra la barra degli indirizzi"
+  $name:pl-PL: "Pokaż pasek adresu"
   $description: >-
     The row with the back, forward, up and refresh buttons, the address bar
     and the search box. Hidden, the file list (or the command bar) starts
     right below the tabs; the navigation buttons can be moved to the sidebar or the tab row.
+  $description:ru-RU: >-
+    Строка с кнопками "Назад", "Вперед", "Вверх" и "Обновить", адресной
+    строкой и полем поиска. Если скрыта, список файлов (или панель команд)
+    начинается сразу под вкладками; кнопки навигации можно перенести на
+    боковую панель или в строку вкладок.
+  $description:fr-FR: >-
+    La rangée contenant les boutons Précédent, Suivant, Monter et Actualiser,
+    la barre d'adresse et la zone de recherche. Si elle est masquée, la liste
+    des fichiers (ou la barre de commandes) commence juste sous les onglets ;
+    les boutons de navigation peuvent être déplacés dans la barre latérale ou
+    dans la rangée d'onglets.
+  $description:es-ES: >-
+    La fila con los botones Atrás, Adelante, Subir y Actualizar, la barra de
+    direcciones y el cuadro de búsqueda. Si está oculta, la lista de archivos
+    (o la barra de comandos) empieza justo debajo de las pestañas; los botones
+    de navegación se pueden mover a la barra lateral o a la fila de pestañas.
+  $description:de-DE: >-
+    Die Zeile mit den Schaltflächen „Zurück“, „Vorwärts“, „Nach oben“ und
+    „Aktualisieren“, der Adressleiste und dem Suchfeld. Wenn ausgeblendet,
+    beginnt die Dateiliste (oder die Befehlsleiste) direkt unter den
+    Registerkarten; die Navigationsschaltflächen können in die Seitenleiste
+    oder die Registerkartenzeile verschoben werden.
+  $description:ro-RO: >-
+    Rândul cu butoanele Înapoi, Înainte, În sus și Reîmprospătare, bara de
+    adrese și caseta de căutare. Când e ascuns, lista de fișiere (sau bara de
+    comenzi) începe imediat sub file; butoanele de navigare pot fi mutate în
+    bara laterală sau în rândul filelor.
+  $description:pt-BR: >-
+    A linha com os botões voltar, avançar, acima e atualizar, a barra de
+    endereços e a caixa de pesquisa. Quando oculta, a lista de arquivos (ou a
+    barra de comandos) começa logo abaixo das guias; os botões de navegação
+    podem ser movidos para a barra lateral ou para a linha das guias.
+  $description:it-IT: >-
+    La riga con i pulsanti Indietro, Avanti, Su e Aggiorna, la barra degli
+    indirizzi e la casella di ricerca. Se nascosta, l'elenco dei file (o la
+    barra dei comandi) inizia subito sotto le schede; i pulsanti di
+    navigazione si possono spostare nella barra laterale o nella riga delle
+    schede.
+  $description:pl-PL: >-
+    Wiersz z przyciskami Wstecz, Dalej, W górę i Odśwież, paskiem adresu i
+    polem wyszukiwania. Gdy jest ukryty, lista plików (lub pasek poleceń)
+    zaczyna się tuż pod kartami; przyciski nawigacji można przenieść na pasek
+    boczny lub do wiersza kart.
 - showSearchBox: true
   $name: Show the search box
+  $name:ru-RU: "Показывать поле поиска"
+  $name:fr-FR: "Afficher la zone de recherche"
+  $name:es-ES: "Mostrar el cuadro de búsqueda"
+  $name:de-DE: "Suchfeld anzeigen"
+  $name:ro-RO: "Afișare casetă de căutare"
+  $name:pt-BR: "Mostrar a caixa de pesquisa"
+  $name:it-IT: "Mostra la casella di ricerca"
+  $name:pl-PL: "Pokaż pole wyszukiwania"
   $description: >-
     The search box right of the address bar. Hidden, the address bar takes its
     room.
+  $description:ru-RU: >-
+    Поле поиска справа от адресной строки. Если скрыто, его место занимает
+    адресная строка.
+  $description:fr-FR: >-
+    La zone de recherche à droite de la barre d'adresse. Si elle est masquée,
+    la barre d'adresse prend sa place.
+  $description:es-ES: >-
+    El cuadro de búsqueda a la derecha de la barra de direcciones. Si está
+    oculto, la barra de direcciones ocupa su espacio.
+  $description:de-DE: >-
+    Das Suchfeld rechts neben der Adressleiste. Wenn ausgeblendet, nimmt die
+    Adressleiste seinen Platz ein.
+  $description:ro-RO: >-
+    Caseta de căutare din dreapta barei de adrese. Când e ascunsă, bara de
+    adrese îi ia locul.
+  $description:pt-BR: >-
+    A caixa de pesquisa à direita da barra de endereços. Quando oculta, a
+    barra de endereços ocupa o espaço dela.
+  $description:it-IT: >-
+    La casella di ricerca a destra della barra degli indirizzi. Se nascosta,
+    la barra degli indirizzi ne occupa lo spazio.
+  $description:pl-PL: >-
+    Pole wyszukiwania na prawo od paska adresu. Gdy jest ukryte, jego miejsce
+    zajmuje pasek adresu.
 - addressFullPath: false
   $name: Show the full path in the address bar
+  $name:ru-RU: "Показывать полный путь в адресной строке"
+  $name:fr-FR: "Afficher le chemin complet dans la barre d'adresse"
+  $name:es-ES: "Mostrar la ruta completa en la barra de direcciones"
+  $name:de-DE: "Vollständigen Pfad in der Adressleiste anzeigen"
+  $name:ro-RO: "Afișare cale completă în bara de adrese"
+  $name:pt-BR: "Mostrar o caminho completo na barra de endereços"
+  $name:it-IT: "Mostra il percorso completo nella barra degli indirizzi"
+  $name:pl-PL: "Pokaż pełną ścieżkę na pasku adresu"
   $description: >-
     The path of the current folder as text (C:\Users\Name\Documents)
     instead of the breadcrumb buttons. Click it to edit it.
+  $description:ru-RU: >-
+    Путь к текущей папке в виде текста (C:\Users\Name\Documents) вместо кнопок
+    навигационной цепочки. Щелкните его, чтобы изменить.
+  $description:fr-FR: >-
+    Le chemin du dossier actuel sous forme de texte (C:\Users\Name\Documents)
+    au lieu des boutons du fil d'Ariane. Cliquez dessus pour le modifier.
+  $description:es-ES: >-
+    La ruta de la carpeta actual como texto (C:\Users\Name\Documents) en lugar
+    de los botones de ruta de navegación. Haz clic en ella para editarla.
+  $description:de-DE: >-
+    Der Pfad des aktuellen Ordners als Text (C:\Users\Name\Documents) statt
+    der Breadcrumb-Schaltflächen. Klicken Sie darauf, um ihn zu bearbeiten.
+  $description:ro-RO: >-
+    Calea folderului curent ca text (C:\Users\Name\Documents), în locul
+    butoanelor de traseu. Faceți clic pe ea pentru a o edita.
+  $description:pt-BR: >-
+    O caminho da pasta atual como texto (C:\Users\Name\Documents) em vez dos
+    botões de navegação estrutural. Clique nele para editá-lo.
+  $description:it-IT: >-
+    Il percorso della cartella corrente come testo (C:\Users\Name\Documents)
+    invece dei pulsanti di navigazione a briciole. Fai clic per modificarlo.
+  $description:pl-PL: >-
+    Ścieżka bieżącego folderu jako tekst (C:\Users\Name\Documents) zamiast
+    przycisków nawigacji okruszkowej. Kliknij ją, aby ją edytować.
 - showCommandBar: true
   $name: Show the command bar
+  $name:ru-RU: "Показывать панель команд"
+  $name:fr-FR: "Afficher la barre de commandes"
+  $name:es-ES: "Mostrar la barra de comandos"
+  $name:de-DE: "Befehlsleiste anzeigen"
+  $name:ro-RO: "Afișare bară de comenzi"
+  $name:pt-BR: "Mostrar a barra de comandos"
+  $name:it-IT: "Mostra la barra dei comandi"
+  $name:pl-PL: "Pokaż pasek poleceń"
   $description: >-
     File Explorer's command bar (New, Cut, Copy, Sort, View, ...) below the
     address bar. Hidden, the file list starts right below the address bar.
+  $description:ru-RU: >-
+    Панель команд Проводника (Создать, Вырезать, Копировать, Сортировать,
+    Просмотреть, ...) под адресной строкой. Если скрыта, список файлов
+    начинается сразу под адресной строкой.
+  $description:fr-FR: >-
+    La barre de commandes de l'Explorateur de fichiers (Nouveau, Couper,
+    Copier, Trier, Afficher, ...) sous la barre d'adresse. Si elle est
+    masquée, la liste des fichiers commence juste sous la barre d'adresse.
+  $description:es-ES: >-
+    La barra de comandos del Explorador de archivos (Nuevo, Cortar, Copiar,
+    Ordenar, Ver, ...) debajo de la barra de direcciones. Si está oculta, la
+    lista de archivos empieza justo debajo de la barra de direcciones.
+  $description:de-DE: >-
+    Die Befehlsleiste des Datei-Explorers (Neu, Ausschneiden, Kopieren,
+    Sortieren, Anzeigen, ...) unter der Adressleiste. Wenn ausgeblendet,
+    beginnt die Dateiliste direkt unter der Adressleiste.
+  $description:ro-RO: >-
+    Bara de comenzi a Explorerului de fișiere (Nou, Decupare, Copiere,
+    Sortare, Vizualizare, ...) de sub bara de adrese. Când e ascunsă, lista de
+    fișiere începe imediat sub bara de adrese.
+  $description:pt-BR: >-
+    A barra de comandos do Explorador de Arquivos (Novo, Recortar, Copiar,
+    Classificar, Exibir, ...) abaixo da barra de endereços. Quando oculta, a
+    lista de arquivos começa logo abaixo da barra de endereços.
+  $description:it-IT: >-
+    La barra dei comandi di Esplora file (Nuovo, Taglia, Copia, Ordina,
+    Visualizza, ...) sotto la barra degli indirizzi. Se nascosta, l'elenco dei
+    file inizia subito sotto la barra degli indirizzi.
+  $description:pl-PL: >-
+    Pasek poleceń Eksploratora plików (Nowy, Wytnij, Kopiuj, Sortuj, Widok,
+    ...) pod paskiem adresu. Gdy jest ukryty, lista plików zaczyna się tuż pod
+    paskiem adresu.
 - showStatusBar: true
   $name: Show the item count at the bottom of the panel
+  $name:ru-RU: "Показывать число элементов внизу панели"
+  $name:fr-FR: "Afficher le nombre d'éléments en bas du panneau"
+  $name:es-ES: "Mostrar el número de elementos en la parte inferior del panel"
+  $name:de-DE: "Elementanzahl unten im Bereich anzeigen"
+  $name:ro-RO: "Afișare număr de elemente în partea de jos a panoului"
+  $name:pt-BR: "Mostrar a contagem de itens na parte inferior do painel"
+  $name:it-IT: "Mostra il numero di elementi in fondo al pannello"
+  $name:pl-PL: "Pokaż liczbę elementów u dołu panelu"
 - showFolderSize: true
   $name: Show the size of selected folders
+  $name:ru-RU: "Показывать размер выбранных папок"
+  $name:fr-FR: "Afficher la taille des dossiers sélectionnés"
+  $name:es-ES: "Mostrar el tamaño de las carpetas seleccionadas"
+  $name:de-DE: "Größe ausgewählter Ordner anzeigen"
+  $name:ro-RO: "Afișare dimensiune foldere selectate"
+  $name:pt-BR: "Mostrar o tamanho das pastas selecionadas"
+  $name:it-IT: "Mostra la dimensione delle cartelle selezionate"
+  $name:pl-PL: "Pokaż rozmiar zaznaczonych folderów"
   $description: >-
     Adds the size of the selected folders (all the files in them) to the
     selection size at the bottom of the panel. Large folders take a moment
     to count.
+  $description:ru-RU: >-
+    Добавляет размер выбранных папок (всех файлов в них) к размеру выделения
+    внизу панели. Подсчет больших папок занимает время.
+  $description:fr-FR: >-
+    Ajoute la taille des dossiers sélectionnés (tous les fichiers qu'ils
+    contiennent) à la taille de la sélection en bas du panneau. Le calcul des
+    gros dossiers prend un moment.
+  $description:es-ES: >-
+    Suma el tamaño de las carpetas seleccionadas (todos sus archivos) al
+    tamaño de la selección en la parte inferior del panel. Las carpetas
+    grandes tardan un momento en contarse.
+  $description:de-DE: >-
+    Fügt der Auswahlgröße unten im Bereich die Größe der ausgewählten Ordner
+    (aller enthaltenen Dateien) hinzu. Große Ordner brauchen einen Moment zum
+    Zählen.
+  $description:ro-RO: >-
+    Adaugă dimensiunea folderelor selectate (toate fișierele din ele) la
+    dimensiunea selecției din partea de jos a panoului. Folderele mari se
+    calculează în câteva momente.
+  $description:pt-BR: >-
+    Soma o tamanho das pastas selecionadas (todos os arquivos dentro delas) ao
+    tamanho da seleção na parte inferior do painel. Pastas grandes levam um
+    momento para serem contadas.
+  $description:it-IT: >-
+    Aggiunge la dimensione delle cartelle selezionate (tutti i file che
+    contengono) alla dimensione della selezione in fondo al pannello. Il
+    calcolo per le cartelle grandi richiede un attimo.
+  $description:pl-PL: >-
+    Dodaje rozmiar zaznaczonych folderów (wszystkich plików w nich) do
+    rozmiaru zaznaczenia u dołu panelu. Liczenie dużych folderów chwilę trwa.
 - showGitBranch: true
   $name: Show the git branch at the bottom of the panel
+  $name:ru-RU: "Показывать ветку git внизу панели"
+  $name:fr-FR: "Afficher la branche git en bas du panneau"
+  $name:es-ES: "Mostrar la rama de git en la parte inferior del panel"
+  $name:de-DE: "Git-Branch unten im Bereich anzeigen"
+  $name:ro-RO: "Afișare ramură git în partea de jos a panoului"
+  $name:pt-BR: "Mostrar o branch do git na parte inferior do painel"
+  $name:it-IT: "Mostra il ramo git in fondo al pannello"
+  $name:pl-PL: "Pokaż gałąź git u dołu panelu"
   $description: >-
     The Git icon and the branch of the current folder in the bottom left
     corner of the panel, when Git is installed and the folder is in a Git
     repository
+  $description:ru-RU: >-
+    Значок Git и ветка текущей папки в левом нижнем углу панели, если Git
+    установлен и папка находится в репозитории Git
+  $description:fr-FR: >-
+    L'icône Git et la branche du dossier actuel dans le coin inférieur gauche
+    du panneau, lorsque Git est installé et que le dossier se trouve dans un
+    dépôt Git
+  $description:es-ES: >-
+    El icono de Git y la rama de la carpeta actual en la esquina inferior
+    izquierda del panel, cuando Git está instalado y la carpeta está en un
+    repositorio Git
+  $description:de-DE: >-
+    Das Git-Symbol und der Branch des aktuellen Ordners unten links im
+    Bereich, wenn Git installiert ist und sich der Ordner in einem Git-
+    Repository befindet
+  $description:ro-RO: >-
+    Pictograma Git și ramura folderului curent în colțul din stânga jos al
+    panoului, când Git este instalat și folderul se află într-un depozit Git
+  $description:pt-BR: >-
+    O ícone do Git e o branch da pasta atual no canto inferior esquerdo do
+    painel, quando o Git está instalado e a pasta está em um repositório Git
+  $description:it-IT: >-
+    L'icona di Git e il ramo della cartella corrente nell'angolo in basso a
+    sinistra del pannello, quando Git è installato e la cartella è in un
+    repository Git
+  $description:pl-PL: >-
+    Ikona Git i gałąź bieżącego folderu w lewym dolnym rogu panelu, gdy Git
+    jest zainstalowany, a folder znajduje się w repozytorium Git
 - showViewButtons: true
   $name: Show the view buttons at the bottom of the panel
+  $name:ru-RU: "Показывать кнопки вида внизу панели"
+  $name:fr-FR: "Afficher les boutons d'affichage en bas du panneau"
+  $name:es-ES: "Mostrar los botones de vista en la parte inferior del panel"
+  $name:de-DE: "Ansichtsschaltflächen unten im Bereich anzeigen"
+  $name:ro-RO: "Afișare butoane de vizualizare în partea de jos a panoului"
+  $name:pt-BR: "Mostrar os botões de exibição na parte inferior do painel"
+  $name:it-IT: "Mostra i pulsanti di visualizzazione in fondo al pannello"
+  $name:pl-PL: "Pokaż przyciski widoku u dołu panelu"
   $description: >-
     Details and Large icons buttons in the bottom right corner of the panel
     (not shown in This PC)
+  $description:ru-RU: >-
+    Кнопки "Таблица" и "Крупные значки" в правом нижнем углу панели (не
+    показываются в Этом компьютере)
+  $description:fr-FR: >-
+    Boutons Détails et Grandes icônes dans le coin inférieur droit du panneau
+    (non affichés dans Ce PC)
+  $description:es-ES: >-
+    Botones Detalles e Iconos grandes en la esquina inferior derecha del panel
+    (no se muestran en Este equipo)
+  $description:de-DE: >-
+    Schaltflächen „Details“ und „Große Symbole“ unten rechts im Bereich (nicht
+    in „Dieser PC“)
+  $description:ro-RO: >-
+    Butoanele Detalii și Pictograme mari în colțul din dreapta jos al panoului
+    (nu apar în Acest PC)
+  $description:pt-BR: >-
+    Botões Detalhes e Ícones grandes no canto inferior direito do painel (não
+    exibidos em Este Computador)
+  $description:it-IT: >-
+    Pulsanti Dettagli e Icone grandi nell'angolo in basso a destra del
+    pannello (non mostrati in Questo PC)
+  $description:pl-PL: >-
+    Przyciski Szczegóły i Duże ikony w prawym dolnym rogu panelu (niewidoczne
+    w Ten komputer)
 - showSplitButton: false
   $name: Show the split view button (beta)
+  $name:ru-RU: "Показывать кнопку разделенного вида (бета)"
+  $name:fr-FR: "Afficher le bouton de vue fractionnée (bêta)"
+  $name:es-ES: "Mostrar el botón de vista dividida (beta)"
+  $name:de-DE: "Schaltfläche für geteilte Ansicht anzeigen (Beta)"
+  $name:ro-RO: "Afișare buton de vizualizare divizată (beta)"
+  $name:pt-BR: "Mostrar o botão de modo dividido (beta)"
+  $name:it-IT: "Mostra il pulsante della visualizzazione divisa (beta)"
+  $name:pl-PL: "Pokaż przycisk widoku podzielonego (beta)"
   $description: >-
     A button in the bottom right corner of the panel which shows two folders
     side by side. Still in testing.
+  $description:ru-RU: >-
+    Кнопка в правом нижнем углу панели, которая показывает две папки рядом.
+    Пока в тестировании.
+  $description:fr-FR: >-
+    Un bouton dans le coin inférieur droit du panneau qui affiche deux
+    dossiers côte à côte. Encore en test.
+  $description:es-ES: >-
+    Un botón en la esquina inferior derecha del panel que muestra dos carpetas
+    una al lado de la otra. Todavía en pruebas.
+  $description:de-DE: >-
+    Eine Schaltfläche unten rechts im Bereich, die zwei Ordner nebeneinander
+    anzeigt. Noch in der Testphase.
+  $description:ro-RO: >-
+    Un buton în colțul din dreapta jos al panoului care afișează două foldere
+    unul lângă altul. Încă în testare.
+  $description:pt-BR: >-
+    Um botão no canto inferior direito do painel que mostra duas pastas lado a
+    lado. Ainda em testes.
+  $description:it-IT: >-
+    Un pulsante nell'angolo in basso a destra del pannello che mostra due
+    cartelle affiancate. Ancora in fase di test.
+  $description:pl-PL: >-
+    Przycisk w prawym dolnym rogu panelu, który pokazuje dwa foldery obok
+    siebie. Wciąż w fazie testów.
 - navButtonsPosition: panel
   $name: Navigation buttons position
+  $name:ru-RU: "Расположение кнопок навигации"
+  $name:fr-FR: "Position des boutons de navigation"
+  $name:es-ES: "Posición de los botones de navegación"
+  $name:de-DE: "Position der Navigationsschaltflächen"
+  $name:ro-RO: "Poziția butoanelor de navigare"
+  $name:pt-BR: "Posição dos botões de navegação"
+  $name:it-IT: "Posizione dei pulsanti di navigazione"
+  $name:pl-PL: "Położenie przycisków nawigacji"
   $description: >-
     Where the back, forward, up and refresh buttons are: in the address bar
     (main view), next to Home in the sidebar (making the address bar longer),
     or in the tab row, next to the sidebar button
+  $description:ru-RU: >-
+    Где находятся кнопки "Назад", "Вперед", "Вверх" и "Обновить": в адресной
+    строке (основной вид), рядом с Главной на боковой панели (адресная строка
+    становится длиннее) или в строке вкладок, рядом с кнопкой боковой панели
+  $description:fr-FR: >-
+    Où se trouvent les boutons Précédent, Suivant, Monter et Actualiser : dans
+    la barre d'adresse (vue principale), à côté d'Accueil dans la barre
+    latérale (la barre d'adresse est alors plus longue), ou dans la rangée
+    d'onglets, à côté du bouton de la barre latérale
+  $description:es-ES: >-
+    Dónde están los botones Atrás, Adelante, Subir y Actualizar: en la barra
+    de direcciones (vista principal), junto a Inicio en la barra lateral (lo
+    que alarga la barra de direcciones) o en la fila de pestañas, junto al
+    botón de la barra lateral
+  $description:de-DE: >-
+    Wo sich die Schaltflächen „Zurück“, „Vorwärts“, „Nach oben“ und
+    „Aktualisieren“ befinden: in der Adressleiste (Hauptansicht), neben
+    „Start“ in der Seitenleiste (die Adressleiste wird länger) oder in der
+    Registerkartenzeile neben der Seitenleistenschaltfläche
+  $description:ro-RO: >-
+    Unde se află butoanele Înapoi, Înainte, În sus și Reîmprospătare: în bara
+    de adrese (vizualizarea principală), lângă Acasă în bara laterală (bara de
+    adrese devine mai lungă) sau în rândul filelor, lângă butonul barei
+    laterale
+  $description:pt-BR: >-
+    Onde ficam os botões voltar, avançar, acima e atualizar: na barra de
+    endereços (exibição principal), ao lado de Início na barra lateral
+    (deixando a barra de endereços mais longa) ou na linha das guias, ao lado
+    do botão da barra lateral
+  $description:it-IT: >-
+    Dove si trovano i pulsanti Indietro, Avanti, Su e Aggiorna: nella barra
+    degli indirizzi (vista principale), accanto a Home nella barra laterale
+    (allungando la barra degli indirizzi) o nella riga delle schede, accanto
+    al pulsante della barra laterale
+  $description:pl-PL: >-
+    Gdzie znajdują się przyciski Wstecz, Dalej, W górę i Odśwież: na pasku
+    adresu (widok główny), obok strony głównej na pasku bocznym (pasek adresu
+    jest wtedy dłuższy) lub w wierszu kart, obok przycisku paska bocznego
   $options:
   - panel: Main view
   - sidebar: Sidebar
   - tabs: Tab row
+  $options:ru-RU:
+  - panel: "Основной вид"
+  - sidebar: "Боковая панель"
+  - tabs: "Строка вкладок"
+  $options:fr-FR:
+  - panel: "Vue principale"
+  - sidebar: "Barre latérale"
+  - tabs: "Rangée d'onglets"
+  $options:es-ES:
+  - panel: "Vista principal"
+  - sidebar: "Barra lateral"
+  - tabs: "Fila de pestañas"
+  $options:de-DE:
+  - panel: "Hauptansicht"
+  - sidebar: "Seitenleiste"
+  - tabs: "Registerkartenzeile"
+  $options:ro-RO:
+  - panel: "Vizualizare principală"
+  - sidebar: "Bară laterală"
+  - tabs: "Rândul filelor"
+  $options:pt-BR:
+  - panel: "Exibição principal"
+  - sidebar: "Barra lateral"
+  - tabs: "Linha das guias"
+  $options:it-IT:
+  - panel: "Vista principale"
+  - sidebar: "Barra laterale"
+  - tabs: "Riga delle schede"
+  $options:pl-PL:
+  - panel: "Widok główny"
+  - sidebar: "Pasek boczny"
+  - tabs: "Wiersz kart"
 - navButtonGap: -10
   $name: Gap between the navigation buttons
+  $name:ru-RU: "Промежуток между кнопками навигации"
+  $name:fr-FR: "Espacement entre les boutons de navigation"
+  $name:es-ES: "Espacio entre los botones de navegación"
+  $name:de-DE: "Abstand zwischen den Navigationsschaltflächen"
+  $name:ro-RO: "Spațiu între butoanele de navigare"
+  $name:pt-BR: "Espaço entre os botões de navegação"
+  $name:it-IT: "Spazio tra i pulsanti di navigazione"
+  $name:pl-PL: "Odstęp między przyciskami nawigacji"
   $description: >-
     Extra space between the back, forward, up and refresh buttons, in pixels.
     Negative values bring them closer together.
+  $description:ru-RU: >-
+    Дополнительное расстояние между кнопками "Назад", "Вперед", "Вверх" и
+    "Обновить" в пикселях. Отрицательные значения сближают их.
+  $description:fr-FR: >-
+    Espace supplémentaire entre les boutons Précédent, Suivant, Monter et
+    Actualiser, en pixels. Les valeurs négatives les rapprochent.
+  $description:es-ES: >-
+    Espacio adicional entre los botones Atrás, Adelante, Subir y Actualizar,
+    en píxeles. Los valores negativos los acercan.
+  $description:de-DE: >-
+    Zusätzlicher Abstand zwischen den Schaltflächen „Zurück“, „Vorwärts“,
+    „Nach oben“ und „Aktualisieren“ in Pixel. Negative Werte rücken sie näher
+    zusammen.
+  $description:ro-RO: >-
+    Spațiu suplimentar între butoanele Înapoi, Înainte, În sus și
+    Reîmprospătare, în pixeli. Valorile negative le apropie.
+  $description:pt-BR: >-
+    Espaço extra entre os botões voltar, avançar, acima e atualizar, em
+    pixels. Valores negativos os aproximam.
+  $description:it-IT: >-
+    Spazio aggiuntivo tra i pulsanti Indietro, Avanti, Su e Aggiorna, in
+    pixel. I valori negativi li avvicinano.
+  $description:pl-PL: >-
+    Dodatkowy odstęp między przyciskami Wstecz, Dalej, W górę i Odśwież w
+    pikselach. Wartości ujemne zbliżają je do siebie.
 - sidebar:
   - showHome: true
     $name: Show Home
+    $name:ru-RU: "Показывать Главную"
+    $name:fr-FR: "Afficher Accueil"
+    $name:es-ES: "Mostrar Inicio"
+    $name:de-DE: "Start anzeigen"
+    $name:ro-RO: "Afișare Acasă"
+    $name:pt-BR: "Mostrar Início"
+    $name:it-IT: "Mostra Home"
+    $name:pl-PL: "Pokaż stronę główną"
     $description: >-
       The Home button at the top of the sidebar (and the separator below it)
+    $description:ru-RU: >-
+      Кнопка "Главная" вверху боковой панели (и разделитель под ней)
+    $description:fr-FR: >-
+      Le bouton Accueil en haut de la barre latérale (et le séparateur en
+      dessous)
+    $description:es-ES: >-
+      El botón Inicio en la parte superior de la barra lateral (y el separador
+      debajo de él)
+    $description:de-DE: >-
+      Die Schaltfläche „Start“ oben in der Seitenleiste (und die Trennlinie
+      darunter)
+    $description:ro-RO: >-
+      Butonul Acasă din partea de sus a barei laterale (și separatorul de sub
+      el)
+    $description:pt-BR: >-
+      O botão Início no topo da barra lateral (e o separador abaixo dele)
+    $description:it-IT: >-
+      Il pulsante Home in cima alla barra laterale (e il separatore sotto di
+      esso)
+    $description:pl-PL: >-
+      Przycisk Strona główna u góry paska bocznego (i separator pod nim)
   - showFavorites: true
     $name: Show favorites
+    $name:ru-RU: "Показывать избранное"
+    $name:fr-FR: "Afficher les favoris"
+    $name:es-ES: "Mostrar favoritos"
+    $name:de-DE: "Favoriten anzeigen"
+    $name:ro-RO: "Afișare favorite"
+    $name:pt-BR: "Mostrar favoritos"
+    $name:it-IT: "Mostra preferiti"
+    $name:pl-PL: "Pokaż ulubione"
   - showFavoritesLabel: false
     $name: Show the Favorites label
+    $name:ru-RU: "Показывать заголовок \"Избранное\""
+    $name:fr-FR: "Afficher l'intitulé Favoris"
+    $name:es-ES: "Mostrar la etiqueta Favoritos"
+    $name:de-DE: "Beschriftung „Favoriten“ anzeigen"
+    $name:ro-RO: "Afișare eticheta Favorite"
+    $name:pt-BR: "Mostrar o rótulo Favoritos"
+    $name:it-IT: "Mostra l'etichetta Preferiti"
+    $name:pl-PL: "Pokaż etykietę Ulubione"
   - favoritesLayout: grid
     $name: Favorites layout
+    $name:ru-RU: "Макет избранного"
+    $name:fr-FR: "Disposition des favoris"
+    $name:es-ES: "Diseño de favoritos"
+    $name:de-DE: "Layout der Favoriten"
+    $name:ro-RO: "Aspectul favoritelor"
+    $name:pt-BR: "Layout dos favoritos"
+    $name:it-IT: "Layout dei preferiti"
+    $name:pl-PL: "Układ ulubionych"
     $options:
     - grid: Grid of tiles
     - list: List
+    $options:ru-RU:
+    - grid: "Сетка плиток"
+    - list: "Список"
+    $options:fr-FR:
+    - grid: "Grille de vignettes"
+    - list: "Liste"
+    $options:es-ES:
+    - grid: "Cuadrícula de mosaicos"
+    - list: "Lista"
+    $options:de-DE:
+    - grid: "Kachelraster"
+    - list: "Liste"
+    $options:ro-RO:
+    - grid: "Grilă de dale"
+    - list: "Listă"
+    $options:pt-BR:
+    - grid: "Grade de blocos"
+    - list: "Lista"
+    $options:it-IT:
+    - grid: "Griglia di riquadri"
+    - list: "Elenco"
+    $options:pl-PL:
+    - grid: "Siatka kafelków"
+    - list: "Lista"
   - favoriteColumns: 3
     $name: Favorite columns
+    $name:ru-RU: "Столбцы избранного"
+    $name:fr-FR: "Colonnes des favoris"
+    $name:es-ES: "Columnas de favoritos"
+    $name:de-DE: "Favoritenspalten"
+    $name:ro-RO: "Coloane pentru favorite"
+    $name:pt-BR: "Colunas dos favoritos"
+    $name:it-IT: "Colonne dei preferiti"
+    $name:pl-PL: "Kolumny ulubionych"
     $description: For the grid layout
+    $description:ru-RU: "Для макета сеткой"
+    $description:fr-FR: "Pour la disposition en grille"
+    $description:es-ES: "Para el diseño de cuadrícula"
+    $description:de-DE: "Für das Rasterlayout"
+    $description:ro-RO: "Pentru aspectul de grilă"
+    $description:pt-BR: "Para o layout em grade"
+    $description:it-IT: "Per il layout a griglia"
+    $description:pl-PL: "Dla układu siatki"
   - favoriteLabels: true
     $name: Show favorite names
+    $name:ru-RU: "Показывать имена избранного"
+    $name:fr-FR: "Afficher le nom des favoris"
+    $name:es-ES: "Mostrar los nombres de los favoritos"
+    $name:de-DE: "Favoritennamen anzeigen"
+    $name:ro-RO: "Afișare nume favorite"
+    $name:pt-BR: "Mostrar os nomes dos favoritos"
+    $name:it-IT: "Mostra i nomi dei preferiti"
+    $name:pl-PL: "Pokaż nazwy ulubionych"
     $description: For the grid layout. Hidden names show as tooltips.
+    $description:ru-RU: >-
+      Для макета сеткой. Скрытые имена показываются во всплывающих подсказках.
+    $description:fr-FR: >-
+      Pour la disposition en grille. Les noms masqués s'affichent en info-
+      bulle.
+    $description:es-ES: >-
+      Para el diseño de cuadrícula. Los nombres ocultos se muestran como
+      información sobre herramientas.
+    $description:de-DE: >-
+      Für das Rasterlayout. Ausgeblendete Namen erscheinen als QuickInfo.
+    $description:ro-RO: >-
+      Pentru aspectul de grilă. Numele ascunse apar ca sfaturi ecran.
+    $description:pt-BR: >-
+      Para o layout em grade. Nomes ocultos aparecem como dicas de ferramenta.
+    $description:it-IT: >-
+      Per il layout a griglia. I nomi nascosti appaiono come descrizioni
+      comandi.
+    $description:pl-PL: >-
+      Dla układu siatki. Ukryte nazwy są wyświetlane jako etykietki narzędzi.
   - favoriteSpecialIcons: true
     $name: Show special icons
+    $name:ru-RU: "Показывать особые значки"
+    $name:fr-FR: "Afficher les icônes spéciales"
+    $name:es-ES: "Mostrar iconos especiales"
+    $name:de-DE: "Spezielle Symbole anzeigen"
+    $name:ro-RO: "Afișare pictograme speciale"
+    $name:pt-BR: "Mostrar ícones especiais"
+    $name:it-IT: "Mostra icone speciali"
+    $name:pl-PL: "Pokaż specjalne ikony"
     $description: >-
       Colored icons for Desktop, Downloads, Documents, Pictures, Videos and
       Music instead of the regular folder icons.
+    $description:ru-RU: >-
+      Цветные значки для папок "Рабочий стол", "Загрузки", "Документы",
+      "Изображения", "Видео" и "Музыка" вместо обычных значков папок.
+    $description:fr-FR: >-
+      Icônes colorées pour Bureau, Téléchargements, Documents, Images, Vidéos
+      et Musique au lieu des icônes de dossier habituelles.
+    $description:es-ES: >-
+      Iconos de colores para Escritorio, Descargas, Documentos, Imágenes,
+      Vídeos y Música en lugar de los iconos de carpeta normales.
+    $description:de-DE: >-
+      Farbige Symbole für Desktop, Downloads, Dokumente, Bilder, Videos und
+      Musik statt der normalen Ordnersymbole.
+    $description:ro-RO: >-
+      Pictograme colorate pentru Desktop, Descărcări, Documente, Imagini,
+      Videoclipuri și Muzică, în locul pictogramelor obișnuite de folder.
+    $description:pt-BR: >-
+      Ícones coloridos para Área de Trabalho, Downloads, Documentos, Imagens,
+      Vídeos e Músicas em vez dos ícones de pasta comuns.
+    $description:it-IT: >-
+      Icone colorate per Desktop, Download, Documenti, Immagini, Video e
+      Musica invece delle normali icone delle cartelle.
+    $description:pl-PL: >-
+      Kolorowe ikony folderów Pulpit, Pobrane, Dokumenty, Obrazy, Wideo i
+      Muzyka zamiast zwykłych ikon folderów.
   - showDrives: true
     $name: Show This PC
+    $name:ru-RU: "Показывать Этот компьютер"
+    $name:fr-FR: "Afficher Ce PC"
+    $name:es-ES: "Mostrar Este equipo"
+    $name:de-DE: "Dieser PC anzeigen"
+    $name:ro-RO: "Afișare Acest PC"
+    $name:pt-BR: "Mostrar Este Computador"
+    $name:it-IT: "Mostra Questo PC"
+    $name:pl-PL: "Pokaż Ten komputer"
   - hiddenDrives: ""
     $name: Hidden drives
+    $name:ru-RU: "Скрытые диски"
+    $name:fr-FR: "Lecteurs masqués"
+    $name:es-ES: "Unidades ocultas"
+    $name:de-DE: "Ausgeblendete Laufwerke"
+    $name:ro-RO: "Unități ascunse"
+    $name:pt-BR: "Unidades ocultas"
+    $name:it-IT: "Unità nascoste"
+    $name:pl-PL: "Ukryte dyski"
     $description: >-
       The letters of the drives not shown in the sidebar's This PC, e.g. DE
+    $description:ru-RU: >-
+      Буквы дисков, не показываемых в Этом компьютере на боковой панели,
+      например DE
+    $description:fr-FR: >-
+      Les lettres des lecteurs non affichés dans Ce PC de la barre latérale,
+      par exemple DE
+    $description:es-ES: >-
+      Las letras de las unidades que no se muestran en Este equipo de la barra
+      lateral, p. ej. DE
+    $description:de-DE: >-
+      Die Buchstaben der Laufwerke, die unter „Dieser PC“ in der Seitenleiste
+      nicht angezeigt werden, z. B. DE
+    $description:ro-RO: >-
+      Literele unităților care nu apar în Acest PC din bara laterală, de ex.
+      DE
+    $description:pt-BR: >-
+      As letras das unidades não exibidas em Este Computador na barra lateral,
+      por exemplo DE
+    $description:it-IT: >-
+      Le lettere delle unità non mostrate in Questo PC nella barra laterale,
+      ad es. DE
+    $description:pl-PL: >-
+      Litery dysków niewyświetlanych w Ten komputer na pasku bocznym, np. DE
   - showUserFolder: false
     $name: Show the user item in This PC
+    $name:ru-RU: "Показывать пользователя в Этом компьютере"
+    $name:fr-FR: "Afficher l'élément utilisateur dans Ce PC"
+    $name:es-ES: "Mostrar el elemento de usuario en Este equipo"
+    $name:de-DE: "Benutzerelement in „Dieser PC“ anzeigen"
+    $name:ro-RO: "Afișare element utilizator în Acest PC"
+    $name:pt-BR: "Mostrar o item do usuário em Este Computador"
+    $name:it-IT: "Mostra l'elemento utente in Questo PC"
+    $name:pl-PL: "Pokaż element użytkownika w Ten komputer"
     $description: >-
       Your user name above the drives; click it to open your profile folder
+    $description:ru-RU: >-
+      Ваше имя пользователя над дисками; щелкните его, чтобы открыть папку
+      профиля
+    $description:fr-FR: >-
+      Votre nom d'utilisateur au-dessus des lecteurs ; cliquez dessus pour
+      ouvrir votre dossier de profil
+    $description:es-ES: >-
+      Tu nombre de usuario encima de las unidades; haz clic en él para abrir
+      tu carpeta de perfil
+    $description:de-DE: >-
+      Ihr Benutzername über den Laufwerken; klicken Sie darauf, um Ihren
+      Profilordner zu öffnen
+    $description:ro-RO: >-
+      Numele dvs. de utilizator deasupra unităților; faceți clic pe el pentru
+      a deschide folderul profilului
+    $description:pt-BR: >-
+      Seu nome de usuário acima das unidades; clique nele para abrir sua pasta
+      de perfil
+    $description:it-IT: >-
+      Il tuo nome utente sopra le unità; fai clic per aprire la cartella del
+      profilo
+    $description:pl-PL: >-
+      Twoja nazwa użytkownika nad dyskami; kliknij ją, aby otworzyć folder
+      profilu
   - showOneDrive: false
     $name: Show OneDrive
+    $name:ru-RU: "Показывать OneDrive"
+    $name:fr-FR: "Afficher OneDrive"
+    $name:es-ES: "Mostrar OneDrive"
+    $name:de-DE: "OneDrive anzeigen"
+    $name:ro-RO: "Afișare OneDrive"
+    $name:pt-BR: "Mostrar OneDrive"
+    $name:it-IT: "Mostra OneDrive"
+    $name:pl-PL: "Pokaż OneDrive"
     $description: In the sidebar after This PC, when OneDrive is set up
+    $description:ru-RU: >-
+      На боковой панели после Этого компьютера, если OneDrive настроен
+    $description:fr-FR: >-
+      Dans la barre latérale après Ce PC, lorsque OneDrive est configuré
+    $description:es-ES: >-
+      En la barra lateral después de Este equipo, cuando OneDrive está
+      configurado
+    $description:de-DE: >-
+      In der Seitenleiste nach „Dieser PC“, wenn OneDrive eingerichtet ist
+    $description:ro-RO: >-
+      În bara laterală după Acest PC, când OneDrive este configurat
+    $description:pt-BR: >-
+      Na barra lateral depois de Este Computador, quando o OneDrive estiver
+      configurado
+    $description:it-IT: >-
+      Nella barra laterale dopo Questo PC, quando OneDrive è configurato
+    $description:pl-PL: >-
+      Na pasku bocznym po Ten komputer, gdy usługa OneDrive jest
+      skonfigurowana
   - showNetwork: false
     $name: Show Network
+    $name:ru-RU: "Показывать Сеть"
+    $name:fr-FR: "Afficher Réseau"
+    $name:es-ES: "Mostrar Red"
+    $name:de-DE: "Netzwerk anzeigen"
+    $name:ro-RO: "Afișare Rețea"
+    $name:pt-BR: "Mostrar Rede"
+    $name:it-IT: "Mostra Rete"
+    $name:pl-PL: "Pokaż Sieć"
     $description: In the sidebar after This PC
+    $description:ru-RU: "На боковой панели после Этого компьютера"
+    $description:fr-FR: "Dans la barre latérale après Ce PC"
+    $description:es-ES: "En la barra lateral después de Este equipo"
+    $description:de-DE: "In der Seitenleiste nach „Dieser PC“"
+    $description:ro-RO: "În bara laterală după Acest PC"
+    $description:pt-BR: "Na barra lateral depois de Este Computador"
+    $description:it-IT: "Nella barra laterale dopo Questo PC"
+    $description:pl-PL: "Na pasku bocznym po Ten komputer"
   - showOtherDevices: false
     $name: Show other devices
+    $name:ru-RU: "Показывать другие устройства"
+    $name:fr-FR: "Afficher les autres appareils"
+    $name:es-ES: "Mostrar otros dispositivos"
+    $name:de-DE: "Andere Geräte anzeigen"
+    $name:ro-RO: "Afișare alte dispozitive"
+    $name:pt-BR: "Mostrar outros dispositivos"
+    $name:it-IT: "Mostra altri dispositivi"
+    $name:pl-PL: "Pokaż inne urządzenia"
     $description: >-
       The other locations of File Explorer's navigation pane, in the sidebar
       after This PC: Linux (WSL), a phone linked with Phone Link, cloud
       storage folders and so on
+    $description:ru-RU: >-
+      Другие расположения из области навигации Проводника на боковой панели
+      после Этого компьютера: Linux (WSL), телефон, связанный через Связь с
+      телефоном, папки облачных хранилищ и т. д.
+    $description:fr-FR: >-
+      Les autres emplacements du volet de navigation de l'Explorateur de
+      fichiers, dans la barre latérale après Ce PC : Linux (WSL), un téléphone
+      associé avec Mobile connecté, les dossiers de stockage cloud, etc.
+    $description:es-ES: >-
+      Las demás ubicaciones del panel de navegación del Explorador de
+      archivos, en la barra lateral después de Este equipo: Linux (WSL), un
+      teléfono vinculado con Enlace Móvil, carpetas de almacenamiento en la
+      nube, etc.
+    $description:de-DE: >-
+      Die übrigen Speicherorte des Navigationsbereichs des Datei-Explorers, in
+      der Seitenleiste nach „Dieser PC“: Linux (WSL), ein per Smartphone-Link
+      verbundenes Smartphone, Cloudspeicherordner usw.
+    $description:ro-RO: >-
+      Celelalte locații din panoul de navigare al Explorerului de fișiere, în
+      bara laterală după Acest PC: Linux (WSL), un telefon conectat prin
+      Legătură cu telefonul, foldere de stocare în cloud etc.
+    $description:pt-BR: >-
+      Os outros locais do painel de navegação do Explorador de Arquivos, na
+      barra lateral depois de Este Computador: Linux (WSL), um telefone
+      vinculado pelo Link para o Celular, pastas de armazenamento em nuvem e
+      assim por diante
+    $description:it-IT: >-
+      Gli altri percorsi del riquadro di spostamento di Esplora file, nella
+      barra laterale dopo Questo PC: Linux (WSL), un telefono collegato con
+      Collegamento al telefono, cartelle di archiviazione cloud e così via
+    $description:pl-PL: >-
+      Pozostałe lokalizacje okienka nawigacji Eksploratora plików na pasku
+      bocznym po Ten komputer: Linux (WSL), telefon połączony przez Łącze z
+      telefonem, foldery magazynu w chmurze itd.
   - showShelf: true
     $name: Show the shelf
+    $name:ru-RU: "Показывать полку"
+    $name:fr-FR: "Afficher l'étagère"
+    $name:es-ES: "Mostrar el estante"
+    $name:de-DE: "Ablage anzeigen"
+    $name:ro-RO: "Afișare raft"
+    $name:pt-BR: "Mostrar a prateleira"
+    $name:it-IT: "Mostra la mensola"
+    $name:pl-PL: "Pokaż półkę"
   - clearShelfAfterMove: true
     $name: Clear moved files from the shelf
+    $name:ru-RU: "Убирать перемещенные файлы с полки"
+    $name:fr-FR: "Retirer de l'étagère les fichiers déplacés"
+    $name:es-ES: "Quitar del estante los archivos movidos"
+    $name:de-DE: "Verschobene Dateien aus der Ablage entfernen"
+    $name:ro-RO: "Eliminare fișiere mutate de pe raft"
+    $name:pt-BR: "Limpar arquivos movidos da prateleira"
+    $name:it-IT: "Togli dalla mensola i file spostati"
+    $name:pl-PL: "Usuwaj przeniesione pliki z półki"
     $description: >-
       Files dragged out of the shelf into a folder are removed from it after
       the drop; the other files stay. Off, they stay too (unless they were
       moved away).
+    $description:ru-RU: >-
+      Файлы, перетащенные с полки в папку, убираются с нее после
+      перетаскивания; остальные файлы остаются. Если выключено, они тоже
+      остаются (если только не были перемещены).
+    $description:fr-FR: >-
+      Les fichiers glissés de l'étagère vers un dossier en sont retirés après
+      le dépôt ; les autres fichiers restent. Désactivé, ils restent aussi
+      (sauf s'ils ont été déplacés ailleurs).
+    $description:es-ES: >-
+      Los archivos arrastrados fuera del estante a una carpeta se quitan de él
+      tras soltarlos; los demás archivos se quedan. Si está desactivado,
+      también se quedan (a menos que se hayan movido).
+    $description:de-DE: >-
+      Aus der Ablage in einen Ordner gezogene Dateien werden nach dem Ablegen
+      daraus entfernt; die anderen Dateien bleiben. Wenn deaktiviert, bleiben
+      auch sie (sofern sie nicht verschoben wurden).
+    $description:ro-RO: >-
+      Fișierele glisate de pe raft într-un folder sunt eliminate de pe el după
+      plasare; celelalte fișiere rămân. Când e dezactivat, rămân și acestea
+      (dacă nu au fost mutate în altă parte).
+    $description:pt-BR: >-
+      Arquivos arrastados da prateleira para uma pasta são removidos dela após
+      soltá-los; os outros arquivos permanecem. Desativado, eles também
+      permanecem (a menos que tenham sido movidos).
+    $description:it-IT: >-
+      I file trascinati dalla mensola in una cartella vengono rimossi dalla
+      mensola dopo il rilascio; gli altri file restano. Se disattivato,
+      restano anche loro (a meno che non siano stati spostati altrove).
+    $description:pl-PL: >-
+      Pliki przeciągnięte z półki do folderu są z niej usuwane po upuszczeniu;
+      pozostałe pliki zostają. Po wyłączeniu również zostają (chyba że zostały
+      przeniesione).
   - shelfDropEffect: move
     $name: Dragging files out of the shelf
+    $name:ru-RU: "Перетаскивание файлов с полки"
+    $name:fr-FR: "Glisser des fichiers hors de l'étagère"
+    $name:es-ES: "Arrastrar archivos fuera del estante"
+    $name:de-DE: "Dateien aus der Ablage ziehen"
+    $name:ro-RO: "Glisarea fișierelor de pe raft"
+    $name:pt-BR: "Arrastar arquivos para fora da prateleira"
+    $name:it-IT: "Trascinamento dei file fuori dalla mensola"
+    $name:pl-PL: "Przeciąganie plików z półki"
     $description: >-
       Move them to the folder they're dropped in, or copy them there (the
       originals stay where they are)
+    $description:ru-RU: >-
+      Перемещать их в папку, куда они перетащены, или копировать туда
+      (оригиналы остаются на месте)
+    $description:fr-FR: >-
+      Les déplacer vers le dossier où ils sont déposés, ou les y copier (les
+      originaux restent à leur place)
+    $description:es-ES: >-
+      Moverlos a la carpeta donde se sueltan o copiarlos allí (los originales
+      se quedan donde están)
+    $description:de-DE: >-
+      In den Zielordner verschieben oder dorthin kopieren (die Originale
+      bleiben, wo sie sind)
+    $description:ro-RO: >-
+      Mutați-le în folderul în care sunt plasate sau copiați-le acolo
+      (originalele rămân unde sunt)
+    $description:pt-BR: >-
+      Movê-los para a pasta em que forem soltos ou copiá-los para lá (os
+      originais ficam onde estão)
+    $description:it-IT: >-
+      Spostali nella cartella in cui vengono rilasciati o copiali lì (gli
+      originali restano dove sono)
+    $description:pl-PL: >-
+      Przenieś je do folderu, w którym zostaną upuszczone, lub skopiuj je tam
+      (oryginały pozostaną na miejscu)
     $options:
     - move: Move
     - copy: Copy
+    $options:ru-RU:
+    - move: "Переместить"
+    - copy: "Копировать"
+    $options:fr-FR:
+    - move: "Déplacer"
+    - copy: "Copier"
+    $options:es-ES:
+    - move: "Mover"
+    - copy: "Copiar"
+    $options:de-DE:
+    - move: "Verschieben"
+    - copy: "Kopieren"
+    $options:ro-RO:
+    - move: "Mutare"
+    - copy: "Copiere"
+    $options:pt-BR:
+    - move: "Mover"
+    - copy: "Copiar"
+    $options:it-IT:
+    - move: "Sposta"
+    - copy: "Copia"
+    $options:pl-PL:
+    - move: "Przenieś"
+    - copy: "Kopiuj"
   $name: Sidebar
+  $name:ru-RU: "Боковая панель"
+  $name:fr-FR: "Barre latérale"
+  $name:es-ES: "Barra lateral"
+  $name:de-DE: "Seitenleiste"
+  $name:ro-RO: "Bară laterală"
+  $name:pt-BR: "Barra lateral"
+  $name:it-IT: "Barra laterale"
+  $name:pl-PL: "Pasek boczny"
 - separators:
   - afterHome: true
     $name: After Home
+    $name:ru-RU: "После Главной"
+    $name:fr-FR: "Après Accueil"
+    $name:es-ES: "Después de Inicio"
+    $name:de-DE: "Nach „Start“"
+    $name:ro-RO: "După Acasă"
+    $name:pt-BR: "Depois de Início"
+    $name:it-IT: "Dopo Home"
+    $name:pl-PL: "Po stronie głównej"
   - afterFavorites: false
     $name: After the favorites
+    $name:ru-RU: "После избранного"
+    $name:fr-FR: "Après les favoris"
+    $name:es-ES: "Después de los favoritos"
+    $name:de-DE: "Nach den Favoriten"
+    $name:ro-RO: "După favorite"
+    $name:pt-BR: "Depois dos favoritos"
+    $name:it-IT: "Dopo i preferiti"
+    $name:pl-PL: "Po ulubionych"
   - afterThisPc: false
     $name: After This PC
+    $name:ru-RU: "После Этого компьютера"
+    $name:fr-FR: "Après Ce PC"
+    $name:es-ES: "Después de Este equipo"
+    $name:de-DE: "Nach „Dieser PC“"
+    $name:ro-RO: "După Acest PC"
+    $name:pt-BR: "Depois de Este Computador"
+    $name:it-IT: "Dopo Questo PC"
+    $name:pl-PL: "Po Ten komputer"
   - afterShelf: false
     $name: After the shelf
+    $name:ru-RU: "После полки"
+    $name:fr-FR: "Après l'étagère"
+    $name:es-ES: "Después del estante"
+    $name:de-DE: "Nach der Ablage"
+    $name:ro-RO: "După raft"
+    $name:pt-BR: "Depois da prateleira"
+    $name:it-IT: "Dopo la mensola"
+    $name:pl-PL: "Po półce"
   - afterNavigationBar: false
     $name: Between the address bar and the command bar
+    $name:ru-RU: "Между адресной строкой и панелью команд"
+    $name:fr-FR: "Entre la barre d'adresse et la barre de commandes"
+    $name:es-ES: "Entre la barra de direcciones y la barra de comandos"
+    $name:de-DE: "Zwischen Adressleiste und Befehlsleiste"
+    $name:ro-RO: "Între bara de adrese și bara de comenzi"
+    $name:pt-BR: "Entre a barra de endereços e a barra de comandos"
+    $name:it-IT: "Tra la barra degli indirizzi e la barra dei comandi"
+    $name:pl-PL: "Między paskiem adresu a paskiem poleceń"
   - afterCommandBar: true
     $name: Below the command bar
+    $name:ru-RU: "Под панелью команд"
+    $name:fr-FR: "Sous la barre de commandes"
+    $name:es-ES: "Debajo de la barra de comandos"
+    $name:de-DE: "Unter der Befehlsleiste"
+    $name:ro-RO: "Sub bara de comenzi"
+    $name:pt-BR: "Abaixo da barra de comandos"
+    $name:it-IT: "Sotto la barra dei comandi"
+    $name:pl-PL: "Pod paskiem poleceń"
   $name: Separators
+  $name:ru-RU: "Разделители"
+  $name:fr-FR: "Séparateurs"
+  $name:es-ES: "Separadores"
+  $name:de-DE: "Trennlinien"
+  $name:ro-RO: "Separatoare"
+  $name:pt-BR: "Separadores"
+  $name:it-IT: "Separatori"
+  $name:pl-PL: "Separatory"
 - itemFont: ""
   $name: Item font
+  $name:ru-RU: "Шрифт элементов"
+  $name:fr-FR: "Police des éléments"
+  $name:es-ES: "Fuente de los elementos"
+  $name:de-DE: "Schriftart der Elemente"
+  $name:ro-RO: "Fontul elementelor"
+  $name:pt-BR: "Fonte dos itens"
+  $name:it-IT: "Carattere degli elementi"
+  $name:pl-PL: "Czcionka elementów"
   $description: >-
     Font family of the file list (e.g. Segoe UI Variable Text). Leave empty to
     keep File Explorer's font
+  $description:ru-RU: >-
+    Семейство шрифтов списка файлов (например, Segoe UI Variable Text).
+    Оставьте пустым, чтобы сохранить шрифт Проводника
+  $description:fr-FR: >-
+    Famille de polices de la liste des fichiers (par exemple Segoe UI Variable
+    Text). Laissez vide pour conserver la police de l'Explorateur de fichiers
+  $description:es-ES: >-
+    Familia de fuentes de la lista de archivos (p. ej. Segoe UI Variable
+    Text). Déjalo vacío para mantener la fuente del Explorador de archivos
+  $description:de-DE: >-
+    Schriftfamilie der Dateiliste (z. B. Segoe UI Variable Text). Leer lassen,
+    um die Schriftart des Datei-Explorers beizubehalten
+  $description:ro-RO: >-
+    Familia de fonturi a listei de fișiere (de ex. Segoe UI Variable Text).
+    Lăsați gol pentru a păstra fontul Explorerului de fișiere
+  $description:pt-BR: >-
+    Família da fonte da lista de arquivos (por exemplo Segoe UI Variable
+    Text). Deixe vazio para manter a fonte do Explorador de Arquivos
+  $description:it-IT: >-
+    Tipo di carattere dell'elenco dei file (ad es. Segoe UI Variable Text).
+    Lascia vuoto per mantenere il carattere di Esplora file
+  $description:pl-PL: >-
+    Rodzina czcionek listy plików (np. Segoe UI Variable Text). Pozostaw
+    puste, aby zachować czcionkę Eksploratora plików
 - itemFontSize: 0
   $name: Item font size
+  $name:ru-RU: "Размер шрифта элементов"
+  $name:fr-FR: "Taille de police des éléments"
+  $name:es-ES: "Tamaño de fuente de los elementos"
+  $name:de-DE: "Schriftgrad der Elemente"
+  $name:ro-RO: "Dimensiunea fontului elementelor"
+  $name:pt-BR: "Tamanho da fonte dos itens"
+  $name:it-IT: "Dimensione del carattere degli elementi"
+  $name:pl-PL: "Rozmiar czcionki elementów"
   $description: In points. 0 keeps File Explorer's size
+  $description:ru-RU: "В пунктах. 0 — размер Проводника"
+  $description:fr-FR: >-
+    En points. 0 conserve la taille de l'Explorateur de fichiers
+  $description:es-ES: "En puntos. 0 mantiene el tamaño del Explorador de archivos"
+  $description:de-DE: "In Punkt. 0 behält die Größe des Datei-Explorers bei"
+  $description:ro-RO: >-
+    În puncte. 0 păstrează dimensiunea din Explorerul de fișiere
+  $description:pt-BR: "Em pontos. 0 mantém o tamanho do Explorador de Arquivos"
+  $description:it-IT: "In punti. 0 mantiene la dimensione di Esplora file"
+  $description:pl-PL: "W punktach. 0 zachowuje rozmiar Eksploratora plików"
 - itemPadding:
   - left: 2
     $name: Left
+    $name:ru-RU: "Слева"
+    $name:fr-FR: "Gauche"
+    $name:es-ES: "Izquierda"
+    $name:de-DE: "Links"
+    $name:ro-RO: "Stânga"
+    $name:pt-BR: "Esquerda"
+    $name:it-IT: "Sinistra"
+    $name:pl-PL: "Z lewej"
   - right: 2
     $name: Right
+    $name:ru-RU: "Справа"
+    $name:fr-FR: "Droite"
+    $name:es-ES: "Derecha"
+    $name:de-DE: "Rechts"
+    $name:ro-RO: "Dreapta"
+    $name:pt-BR: "Direita"
+    $name:it-IT: "Destra"
+    $name:pl-PL: "Z prawej"
   - top: 4
     $name: Top
+    $name:ru-RU: "Сверху"
+    $name:fr-FR: "Haut"
+    $name:es-ES: "Arriba"
+    $name:de-DE: "Oben"
+    $name:ro-RO: "Sus"
+    $name:pt-BR: "Superior"
+    $name:it-IT: "Sopra"
+    $name:pl-PL: "U góry"
   - bottom: 4
     $name: Bottom
+    $name:ru-RU: "Снизу"
+    $name:fr-FR: "Bas"
+    $name:es-ES: "Abajo"
+    $name:de-DE: "Unten"
+    $name:ro-RO: "Jos"
+    $name:pt-BR: "Inferior"
+    $name:it-IT: "Sotto"
+    $name:pl-PL: "U dołu"
   $name: Item padding
+  $name:ru-RU: "Отступы элементов"
+  $name:fr-FR: "Marge des éléments"
+  $name:es-ES: "Relleno de los elementos"
+  $name:de-DE: "Innenabstand der Elemente"
+  $name:ro-RO: "Spațierea elementelor"
+  $name:pt-BR: "Espaçamento dos itens"
+  $name:it-IT: "Spaziatura degli elementi"
+  $name:pl-PL: "Odstępy elementów"
   $description: >-
     Added inside each row of the Details and List views, in pixels at 100%
     scaling. 0 keeps File Explorer's spacing.
+  $description:ru-RU: >-
+    Добавляются внутри каждой строки в представлениях "Таблица" и "Список", в
+    пикселях при масштабе 100%. 0 — отступы Проводника.
+  $description:fr-FR: >-
+    Ajoutée à l'intérieur de chaque ligne des vues Détails et Liste, en pixels
+    à une mise à l'échelle de 100 %. 0 conserve l'espacement de l'Explorateur
+    de fichiers.
+  $description:es-ES: >-
+    Se añade dentro de cada fila de las vistas Detalles y Lista, en píxeles
+    con escala al 100 %. 0 mantiene el espaciado del Explorador de archivos.
+  $description:de-DE: >-
+    Wird in jeder Zeile der Ansichten „Details“ und „Liste“ hinzugefügt, in
+    Pixel bei 100 % Skalierung. 0 behält den Abstand des Datei-Explorers bei.
+  $description:ro-RO: >-
+    Adăugată în interiorul fiecărui rând din vizualizările Detalii și Listă,
+    în pixeli, la scalare 100%. 0 păstrează spațierea din Explorerul de
+    fișiere.
+  $description:pt-BR: >-
+    Adicionado dentro de cada linha dos modos Detalhes e Lista, em pixels com
+    dimensionamento de 100%. 0 mantém o espaçamento do Explorador de Arquivos.
+  $description:it-IT: >-
+    Aggiunta all'interno di ogni riga delle visualizzazioni Dettagli ed
+    Elenco, in pixel con ridimensionamento al 100%. 0 mantiene la spaziatura
+    di Esplora file.
+  $description:pl-PL: >-
+    Dodawane wewnątrz każdego wiersza w widokach Szczegóły i Lista, w
+    pikselach przy skalowaniu 100%. 0 zachowuje odstępy Eksploratora plików.
 - selection:
   - rounded: true
     $name: Rounded selection
+    $name:ru-RU: "Скругленное выделение"
+    $name:fr-FR: "Sélection arrondie"
+    $name:es-ES: "Selección redondeada"
+    $name:de-DE: "Abgerundete Auswahl"
+    $name:ro-RO: "Selecție rotunjită"
+    $name:pt-BR: "Seleção arredondada"
+    $name:it-IT: "Selezione arrotondata"
+    $name:pl-PL: "Zaokrąglone zaznaczenie"
   - radius: 6
     $name: Selection corner radius
+    $name:ru-RU: "Радиус скругления выделения"
+    $name:fr-FR: "Rayon des coins de la sélection"
+    $name:es-ES: "Radio de las esquinas de la selección"
+    $name:de-DE: "Eckenradius der Auswahl"
+    $name:ro-RO: "Raza colțurilor selecției"
+    $name:pt-BR: "Raio dos cantos da seleção"
+    $name:it-IT: "Raggio degli angoli della selezione"
+    $name:pl-PL: "Promień narożników zaznaczenia"
   - color: ""
     $name: Selection color
+    $name:ru-RU: "Цвет выделения"
+    $name:fr-FR: "Couleur de la sélection"
+    $name:es-ES: "Color de la selección"
+    $name:de-DE: "Auswahlfarbe"
+    $name:ro-RO: "Culoarea selecției"
+    $name:pt-BR: "Cor da seleção"
+    $name:it-IT: "Colore della selezione"
+    $name:pl-PL: "Kolor zaznaczenia"
     $description: RRGGBB. Leave empty to use the Windows accent color.
+    $description:ru-RU: >-
+      RRGGBB. Оставьте пустым, чтобы использовать цвет акцента Windows.
+    $description:fr-FR: >-
+      RRGGBB. Laissez vide pour utiliser la couleur d'accentuation de Windows.
+    $description:es-ES: >-
+      RRGGBB. Déjalo vacío para usar el color de énfasis de Windows.
+    $description:de-DE: >-
+      RRGGBB. Leer lassen, um die Windows-Akzentfarbe zu verwenden.
+    $description:ro-RO: >-
+      RRGGBB. Lăsați gol pentru a folosi culoarea de accent Windows.
+    $description:pt-BR: "RRGGBB. Deixe vazio para usar a cor de destaque do Windows."
+    $description:it-IT: >-
+      RRGGBB. Lascia vuoto per usare il colore principale di Windows.
+    $description:pl-PL: >-
+      RRGGBB. Pozostaw puste, aby użyć koloru akcentu systemu Windows.
   - roundedMarquee: true
     $name: Rounded drag-selection rectangle
+    $name:ru-RU: "Скругленная рамка выделения мышью"
+    $name:fr-FR: "Rectangle de sélection arrondi"
+    $name:es-ES: "Rectángulo de selección por arrastre redondeado"
+    $name:de-DE: "Abgerundetes Auswahlrechteck beim Ziehen"
+    $name:ro-RO: "Dreptunghi rotunjit de selecție prin glisare"
+    $name:pt-BR: "Retângulo de seleção arredondado ao arrastar"
+    $name:it-IT: "Rettangolo di selezione arrotondato"
+    $name:pl-PL: "Zaokrąglony prostokąt zaznaczania przeciąganiem"
   $name: Selection
+  $name:ru-RU: "Выделение"
+  $name:fr-FR: "Sélection"
+  $name:es-ES: "Selección"
+  $name:de-DE: "Auswahl"
+  $name:ro-RO: "Selecție"
+  $name:pt-BR: "Seleção"
+  $name:it-IT: "Selezione"
+  $name:pl-PL: "Zaznaczenie"
 - homeStyleDragImage: true
   $name: Home-style drag image
+  $name:ru-RU: "Изображение перетаскивания в стиле Главной"
+  $name:fr-FR: "Image de glissement style Accueil"
+  $name:es-ES: "Imagen de arrastre estilo Inicio"
+  $name:de-DE: "Ziehbild wie auf der Startseite"
+  $name:ro-RO: "Imagine de glisare ca în Acasă"
+  $name:pt-BR: "Imagem de arrastar no estilo do Início"
+  $name:it-IT: "Immagine di trascinamento in stile Home"
+  $name:pl-PL: "Obraz przeciągania w stylu strony głównej"
   $description: >-
     Files and folders dragged from the file list follow the pointer as a
     rounded tile with their icon and name, like on the Home page, instead of
     File Explorer's white box
+  $description:ru-RU: >-
+    Файлы и папки, перетаскиваемые из списка файлов, следуют за указателем в
+    виде скругленной плитки со значком и именем, как на Главной, а не белого
+    прямоугольника Проводника
+  $description:fr-FR: >-
+    Les fichiers et dossiers glissés depuis la liste des fichiers suivent le
+    pointeur sous forme de vignette arrondie avec leur icône et leur nom,
+    comme sur la page Accueil, au lieu du cadre blanc de l'Explorateur de
+    fichiers
+  $description:es-ES: >-
+    Los archivos y carpetas arrastrados desde la lista de archivos siguen al
+    puntero como un mosaico redondeado con su icono y nombre, como en la
+    página Inicio, en lugar del cuadro blanco del Explorador de archivos
+  $description:de-DE: >-
+    Aus der Dateiliste gezogene Dateien und Ordner folgen dem Zeiger als
+    abgerundete Kachel mit Symbol und Name, wie auf der Startseite, statt als
+    weißes Feld des Datei-Explorers
+  $description:ro-RO: >-
+    Fișierele și folderele glisate din lista de fișiere urmează cursorul ca o
+    dală rotunjită cu pictograma și numele lor, ca pe pagina Acasă, în locul
+    casetei albe a Explorerului de fișiere
+  $description:pt-BR: >-
+    Arquivos e pastas arrastados da lista de arquivos seguem o ponteiro como
+    um bloco arredondado com ícone e nome, como na página Início, em vez da
+    caixa branca do Explorador de Arquivos
+  $description:it-IT: >-
+    File e cartelle trascinati dall'elenco dei file seguono il puntatore come
+    un riquadro arrotondato con icona e nome, come nella pagina Home, invece
+    del riquadro bianco di Esplora file
+  $description:pl-PL: >-
+    Pliki i foldery przeciągane z listy plików podążają za wskaźnikiem jako
+    zaokrąglony kafelek z ikoną i nazwą, jak na stronie głównej, zamiast
+    białego prostokąta Eksploratora plików
 - modernDriveBars: true
   $name: Modern drive usage bars
+  $name:ru-RU: "Современные полосы заполнения дисков"
+  $name:fr-FR: "Barres d'utilisation des lecteurs modernes"
+  $name:es-ES: "Barras de uso de unidades modernas"
+  $name:de-DE: "Moderne Laufwerksbalken"
+  $name:ro-RO: "Bare moderne de utilizare a unităților"
+  $name:pt-BR: "Barras de uso de unidade modernas"
+  $name:it-IT: "Barre di utilizzo delle unità moderne"
+  $name:pl-PL: "Nowoczesne paski użycia dysków"
   $description: >-
     Draws the drive usage bars in This PC as thin rounded bars in the accent
     color
+  $description:ru-RU: >-
+    Рисует полосы заполнения дисков в Этом компьютере тонкими скругленными
+    полосами цвета акцента
+  $description:fr-FR: >-
+    Dessine les barres d'utilisation des lecteurs de Ce PC sous forme de fines
+    barres arrondies dans la couleur d'accentuation
+  $description:es-ES: >-
+    Dibuja las barras de uso de las unidades en Este equipo como barras finas
+    y redondeadas en el color de énfasis
+  $description:de-DE: >-
+    Zeichnet die Speicherbelegungsbalken in „Dieser PC“ als schmale,
+    abgerundete Balken in der Akzentfarbe
+  $description:ro-RO: >-
+    Desenează barele de utilizare a unităților din Acest PC ca bare subțiri,
+    rotunjite, în culoarea de accent
+  $description:pt-BR: >-
+    Desenha as barras de uso das unidades em Este Computador como barras finas
+    e arredondadas na cor de destaque
+  $description:it-IT: >-
+    Disegna le barre di utilizzo delle unità in Questo PC come barre sottili e
+    arrotondate nel colore principale
+  $description:pl-PL: >-
+    Rysuje paski użycia dysków w Ten komputer jako cienkie zaokrąglone paski w
+    kolorze akcentu
 - modernDriveBarsColor: ""
   $name: Modern drive usage bars color
+  $name:ru-RU: "Цвет современных полос заполнения дисков"
+  $name:fr-FR: "Couleur des barres d'utilisation des lecteurs modernes"
+  $name:es-ES: "Color de las barras de uso de unidades modernas"
+  $name:de-DE: "Farbe der modernen Laufwerksbalken"
+  $name:ro-RO: "Culoarea barelor moderne de utilizare a unităților"
+  $name:pt-BR: "Cor das barras de uso de unidade modernas"
+  $name:it-IT: "Colore delle barre di utilizzo delle unità moderne"
+  $name:pl-PL: "Kolor nowoczesnych pasków użycia dysków"
   $description: >-
     The color of the used part of the bars as RRGGBB. Leave empty to follow
     the Windows accent color (or the theme's).
+  $description:ru-RU: >-
+    Цвет занятой части полос в формате RRGGBB. Оставьте пустым, чтобы
+    использовать цвет акцента Windows (или темы).
+  $description:fr-FR: >-
+    La couleur de la partie utilisée des barres au format RRGGBB. Laissez vide
+    pour suivre la couleur d'accentuation de Windows (ou celle du thème).
+  $description:es-ES: >-
+    El color de la parte usada de las barras como RRGGBB. Déjalo vacío para
+    seguir el color de énfasis de Windows (o el del tema).
+  $description:de-DE: >-
+    Die Farbe des belegten Teils der Balken als RRGGBB. Leer lassen, um der
+    Windows-Akzentfarbe (oder der des Designs) zu folgen.
+  $description:ro-RO: >-
+    Culoarea părții utilizate a barelor, ca RRGGBB. Lăsați gol pentru a urma
+    culoarea de accent Windows (sau pe cea a temei).
+  $description:pt-BR: >-
+    A cor da parte usada das barras como RRGGBB. Deixe vazio para seguir a cor
+    de destaque do Windows (ou a do tema).
+  $description:it-IT: >-
+    Il colore della parte usata delle barre come RRGGBB. Lascia vuoto per
+    seguire il colore principale di Windows (o quello del tema).
+  $description:pl-PL: >-
+    Kolor zajętej części pasków jako RRGGBB. Pozostaw puste, aby używać koloru
+    akcentu systemu Windows (lub motywu).
 - doubleClickUp: true
   $name: Double-click empty space to go up
+  $name:ru-RU: "Двойной щелчок по пустому месту — вверх"
+  $name:fr-FR: "Double-cliquer dans un espace vide pour monter"
+  $name:es-ES: "Doble clic en un espacio vacío para subir"
+  $name:de-DE: "Doppelklick auf leere Fläche für „Nach oben“"
+  $name:ro-RO: "Dublu clic pe spațiu gol pentru a urca un nivel"
+  $name:pt-BR: "Clique duplo em espaço vazio para subir"
+  $name:it-IT: "Doppio clic su uno spazio vuoto per salire"
+  $name:pl-PL: "Kliknij dwukrotnie puste miejsce, aby przejść w górę"
   $description: >-
     A double-click on an empty part of the file list opens the parent folder.
     On the Home page, it goes back to the folder Home was opened from.
+  $description:ru-RU: >-
+    Двойной щелчок по пустой части списка файлов открывает родительскую папку.
+    На Главной он возвращает в папку, из которой была открыта Главная.
+  $description:fr-FR: >-
+    Un double-clic sur une partie vide de la liste des fichiers ouvre le
+    dossier parent. Sur la page Accueil, il revient au dossier depuis lequel
+    Accueil a été ouvert.
+  $description:es-ES: >-
+    Un doble clic en una parte vacía de la lista de archivos abre la carpeta
+    principal. En la página Inicio, vuelve a la carpeta desde la que se abrió
+    Inicio.
+  $description:de-DE: >-
+    Ein Doppelklick auf eine leere Stelle der Dateiliste öffnet den
+    übergeordneten Ordner. Auf der Startseite geht es zurück zu dem Ordner,
+    aus dem „Start“ geöffnet wurde.
+  $description:ro-RO: >-
+    Un dublu clic pe o zonă goală a listei de fișiere deschide folderul
+    părinte. Pe pagina Acasă, revine la folderul din care a fost deschisă
+    Acasă.
+  $description:pt-BR: >-
+    Um clique duplo em uma parte vazia da lista de arquivos abre a pasta pai.
+    Na página Início, volta para a pasta a partir da qual o Início foi aberto.
+  $description:it-IT: >-
+    Un doppio clic su una parte vuota dell'elenco dei file apre la cartella
+    padre. Nella pagina Home torna alla cartella da cui è stata aperta Home.
+  $description:pl-PL: >-
+    Dwukrotne kliknięcie pustej części listy plików otwiera folder nadrzędny.
+    Na stronie głównej wraca do folderu, z którego ją otwarto.
 - touchpadSwipe: true
   $name: Touchpad swipe navigation
+  $name:ru-RU: "Навигация жестами сенсорной панели"
+  $name:fr-FR: "Navigation par balayage sur le pavé tactile"
+  $name:es-ES: "Navegación con deslizamiento en el panel táctil"
+  $name:de-DE: "Navigation per Touchpad-Wischen"
+  $name:ro-RO: "Navigare prin glisare pe touchpad"
+  $name:pt-BR: "Navegação por deslize no touchpad"
+  $name:it-IT: "Navigazione con scorrimento sul touchpad"
+  $name:pl-PL: "Nawigacja gestami na touchpadzie"
   $description: >-
     Swipe sideways with two fingers on a precision touchpad over a File
     Explorer window: fingers moving right go back, moving left go forward
+  $description:ru-RU: >-
+    Проведите двумя пальцами в сторону по высокоточной сенсорной панели над
+    окном Проводника: вправо — назад, влево — вперед
+  $description:fr-FR: >-
+    Balayez latéralement avec deux doigts sur un pavé tactile de précision au-
+    dessus d'une fenêtre de l'Explorateur de fichiers : doigts vers la droite
+    pour revenir en arrière, vers la gauche pour avancer
+  $description:es-ES: >-
+    Desliza lateralmente con dos dedos en un panel táctil de precisión sobre
+    una ventana del Explorador de archivos: los dedos hacia la derecha van
+    atrás y hacia la izquierda van adelante
+  $description:de-DE: >-
+    Mit zwei Fingern auf einem Präzisionstouchpad über einem Datei-Explorer-
+    Fenster seitlich wischen: Finger nach rechts geht zurück, nach links
+    vorwärts
+  $description:ro-RO: >-
+    Glisați lateral cu două degete pe un touchpad de precizie, peste o
+    fereastră Explorer de fișiere: degetele spre dreapta merg înapoi, spre
+    stânga merg înainte
+  $description:pt-BR: >-
+    Deslize para os lados com dois dedos em um touchpad de precisão sobre uma
+    janela do Explorador de Arquivos: dedos indo para a direita voltam, indo
+    para a esquerda avançam
+  $description:it-IT: >-
+    Scorri lateralmente con due dita su un touchpad di precisione sopra una
+    finestra di Esplora file: le dita verso destra tornano indietro, verso
+    sinistra vanno avanti
+  $description:pl-PL: >-
+    Przesuń dwoma palcami w bok na precyzyjnym touchpadzie nad oknem
+    Eksploratora plików: ruch palców w prawo cofa, w lewo przechodzi dalej
 - noExtensionWarning: false
   $name: Turn off the change file extension warning
+  $name:ru-RU: "Отключить предупреждение о смене расширения"
+  $name:fr-FR: "Désactiver l'avertissement de changement d'extension"
+  $name:es-ES: "Desactivar la advertencia al cambiar la extensión"
+  $name:de-DE: "Warnung beim Ändern der Dateierweiterung deaktivieren"
+  $name:ro-RO: "Dezactivare avertisment la schimbarea extensiei"
+  $name:pt-BR: "Desativar o aviso de alteração da extensão de arquivo"
+  $name:it-IT: "Disattiva l'avviso di modifica dell'estensione del file"
+  $name:pl-PL: "Wyłącz ostrzeżenie o zmianie rozszerzenia pliku"
   $description: >-
     Renaming a file to another extension doesn't ask "If you change a file
     name extension, the file might become unusable" first
+  $description:ru-RU: >-
+    При переименовании файла с другим расширением не появляется вопрос
+    «Изменение расширения может сделать файл недоступным»
+  $description:fr-FR: >-
+    Renommer un fichier avec une autre extension ne demande plus d'abord « Si
+    vous modifiez l'extension du fichier, il risque de devenir inutilisable »
+  $description:es-ES: >-
+    Al cambiar la extensión de un archivo ya no se pregunta antes "Si cambias
+    la extensión de un nombre de archivo, puede que el archivo no se pueda
+    usar"
+  $description:de-DE: >-
+    Beim Umbenennen einer Datei in eine andere Erweiterung erscheint nicht
+    mehr zuerst die Frage „Wenn Sie die Dateinamenerweiterung ändern, wird die
+    Datei möglicherweise unbrauchbar“
+  $description:ro-RO: >-
+    La redenumirea unui fișier cu altă extensie nu se mai cere întâi
+    confirmarea „Dacă modificați extensia unui nume de fișier, fișierul poate
+    deveni inutilizabil”
+  $description:pt-BR: >-
+    Renomear um arquivo para outra extensão não pergunta antes "Se você
+    alterar a extensão do nome de um arquivo, ele poderá ficar inutilizável"
+  $description:it-IT: >-
+    Rinominare un file con un'altra estensione non chiede prima "Se si
+    modifica l'estensione di un nome di file, il file potrebbe diventare
+    inutilizzabile"
+  $description:pl-PL: >-
+    Zmiana rozszerzenia pliku przy zmianie nazwy nie wyświetla najpierw
+    pytania „Jeśli zmienisz rozszerzenie nazwy pliku, plik może stać się
+    bezużyteczny”
 - defaultFolder: explorer
   $name: Default folder
+  $name:ru-RU: "Папка по умолчанию"
+  $name:fr-FR: "Dossier par défaut"
+  $name:es-ES: "Carpeta predeterminada"
+  $name:de-DE: "Standardordner"
+  $name:ro-RO: "Folder implicit"
+  $name:pt-BR: "Pasta padrão"
+  $name:it-IT: "Cartella predefinita"
+  $name:pl-PL: "Folder domyślny"
   $description: >-
     What new File Explorer windows and tabs open to, instead of the folder set
     in File Explorer's "Open File Explorer to" option
+  $description:ru-RU: >-
+    Что открывается в новых окнах и вкладках Проводника вместо папки, заданной
+    в параметре Проводника "Открыть проводник для"
+  $description:fr-FR: >-
+    Ce qu'ouvrent les nouvelles fenêtres et les nouveaux onglets de
+    l'Explorateur de fichiers, à la place du dossier défini dans l'option
+    "Ouvrir l'Explorateur de fichiers dans" de l'Explorateur de fichiers
+  $description:es-ES: >-
+    Lo que abren las ventanas y pestañas nuevas del Explorador de archivos, en
+    lugar de la carpeta definida en la opción "Abrir el Explorador de archivos
+    en" del Explorador de archivos
+  $description:de-DE: >-
+    Was neue Datei-Explorer-Fenster und -Registerkarten öffnen, anstelle des
+    Ordners aus der Datei-Explorer-Option „Datei-Explorer öffnen für“
+  $description:ro-RO: >-
+    Unde se deschid ferestrele și filele noi ale Explorerului de fișiere, în
+    locul folderului setat în opțiunea "Deschidere Explorer de fișiere la"
+  $description:pt-BR: >-
+    Onde novas janelas e guias do Explorador de Arquivos são abertas, em vez
+    da pasta definida na opção "Abrir Explorador de Arquivos em" do Explorador
+    de Arquivos
+  $description:it-IT: >-
+    Dove si aprono le nuove finestre e schede di Esplora file, al posto della
+    cartella impostata nell'opzione "Apri Esplora file in" di Esplora file
+  $description:pl-PL: >-
+    Folder, w którym otwierają się nowe okna i karty Eksploratora plików,
+    zamiast folderu ustawionego w opcji „Otwórz Eksplorator plików w”
+    Eksploratora plików
   $options:
   - explorer: File Explorer's setting
   - home: Home (the mod's Home page)
   - thisPC: This PC
   - custom: A specific folder
+  $options:ru-RU:
+  - explorer: "Параметр Проводника"
+  - home: "Главная (Главная страница мода)"
+  - thisPC: "Этот компьютер"
+  - custom: "Определенная папка"
+  $options:fr-FR:
+  - explorer: "Paramètre de l'Explorateur de fichiers"
+  - home: "Accueil (la page Accueil du mod)"
+  - thisPC: "Ce PC"
+  - custom: "Un dossier spécifique"
+  $options:es-ES:
+  - explorer: "Configuración del Explorador de archivos"
+  - home: "Inicio (la página Inicio del mod)"
+  - thisPC: "Este equipo"
+  - custom: "Una carpeta específica"
+  $options:de-DE:
+  - explorer: "Einstellung des Datei-Explorers"
+  - home: "Start (die Startseite der Mod)"
+  - thisPC: "Dieser PC"
+  - custom: "Ein bestimmter Ordner"
+  $options:ro-RO:
+  - explorer: "Setarea Explorerului de fișiere"
+  - home: "Acasă (pagina Acasă a modului)"
+  - thisPC: "Acest PC"
+  - custom: "Un folder anume"
+  $options:pt-BR:
+  - explorer: "Configuração do Explorador de Arquivos"
+  - home: "Início (a página Início do mod)"
+  - thisPC: "Este Computador"
+  - custom: "Uma pasta específica"
+  $options:it-IT:
+  - explorer: "Impostazione di Esplora file"
+  - home: "Home (la pagina Home della mod)"
+  - thisPC: "Questo PC"
+  - custom: "Una cartella specifica"
+  $options:pl-PL:
+  - explorer: "Ustawienie Eksploratora plików"
+  - home: "Strona główna (strona główna moda)"
+  - thisPC: "Ten komputer"
+  - custom: "Określony folder"
 - defaultFolderPath: ""
   $name: Specific folder
+  $name:ru-RU: "Определенная папка"
+  $name:fr-FR: "Dossier spécifique"
+  $name:es-ES: "Carpeta específica"
+  $name:de-DE: "Bestimmter Ordner"
+  $name:ro-RO: "Folder anume"
+  $name:pt-BR: "Pasta específica"
+  $name:it-IT: "Cartella specifica"
+  $name:pl-PL: "Określony folder"
   $description: >-
     For "A specific folder". A path or a shell: location; environment
     variables such as %USERPROFILE% can be used.
+  $description:ru-RU: >-
+    Для варианта "Определенная папка". Путь или расположение shell:; можно
+    использовать переменные среды, например %USERPROFILE%.
+  $description:fr-FR: >-
+    Pour "Un dossier spécifique". Un chemin ou un emplacement shell: ; les
+    variables d'environnement comme %USERPROFILE% sont acceptées.
+  $description:es-ES: >-
+    Para "Una carpeta específica". Una ruta o una ubicación shell:; se pueden
+    usar variables de entorno como %USERPROFILE%.
+  $description:de-DE: >-
+    Für „Ein bestimmter Ordner“. Ein Pfad oder ein shell:-Speicherort;
+    Umgebungsvariablen wie %USERPROFILE% können verwendet werden.
+  $description:ro-RO: >-
+    Pentru "Un folder anume". O cale sau o locație shell:; se pot folosi
+    variabile de mediu precum %USERPROFILE%.
+  $description:pt-BR: >-
+    Para "Uma pasta específica". Um caminho ou um local shell:; é possível
+    usar variáveis de ambiente como %USERPROFILE%.
+  $description:it-IT: >-
+    Per "Una cartella specifica". Un percorso o un indirizzo shell:; si
+    possono usare variabili d'ambiente come %USERPROFILE%.
+  $description:pl-PL: >-
+    Dla opcji „Określony folder”. Ścieżka lub lokalizacja shell:; można używać
+    zmiennych środowiskowych, takich jak %USERPROFILE%.
 - singleWindow: false
   $name: Use a single File Explorer window
+  $name:ru-RU: "Использовать одно окно Проводника"
+  $name:fr-FR: "Utiliser une seule fenêtre de l'Explorateur de fichiers"
+  $name:es-ES: "Usar una sola ventana del Explorador de archivos"
+  $name:de-DE: "Ein einziges Datei-Explorer-Fenster verwenden"
+  $name:ro-RO: "O singură fereastră Explorer de fișiere"
+  $name:pt-BR: "Usar uma única janela do Explorador de Arquivos"
+  $name:it-IT: "Usa una sola finestra di Esplora file"
+  $name:pl-PL: "Używaj jednego okna Eksploratora plików"
   $description: >-
     Folders opened from outside File Explorer open as tabs of the open window
+  $description:ru-RU: >-
+    Папки, открытые не из Проводника, открываются как вкладки открытого окна
+  $description:fr-FR: >-
+    Les dossiers ouverts depuis l'extérieur de l'Explorateur de fichiers
+    s'ouvrent dans des onglets de la fenêtre ouverte
+  $description:es-ES: >-
+    Las carpetas abiertas desde fuera del Explorador de archivos se abren como
+    pestañas de la ventana abierta
+  $description:de-DE: >-
+    Von außerhalb des Datei-Explorers geöffnete Ordner werden als
+    Registerkarten des geöffneten Fensters geöffnet
+  $description:ro-RO: >-
+    Folderele deschise din afara Explorerului de fișiere se deschid ca file în
+    fereastra deja deschisă
+  $description:pt-BR: >-
+    Pastas abertas fora do Explorador de Arquivos são abertas como guias da
+    janela aberta
+  $description:it-IT: >-
+    Le cartelle aperte dall'esterno di Esplora file si aprono come schede
+    della finestra aperta
+  $description:pl-PL: >-
+    Foldery otwierane spoza Eksploratora plików otwierają się jako karty
+    otwartego okna
 - customMenu: true
   $name: Custom context menu (Alt+right-click)
+  $name:ru-RU: "Собственное контекстное меню (Alt+щелчок правой кнопкой)"
+  $name:fr-FR: "Menu contextuel personnalisé (Alt+clic droit)"
+  $name:es-ES: "Menú contextual personalizado (Alt+clic derecho)"
+  $name:de-DE: "Benutzerdefiniertes Kontextmenü (Alt+Rechtsklick)"
+  $name:ro-RO: "Meniu contextual personalizat (Alt+clic dreapta)"
+  $name:pt-BR: "Menu de contexto personalizado (Alt+clique com o botão direito)"
+  $name:it-IT: "Menu di scelta rapida personalizzato (Alt+clic destro)"
+  $name:pl-PL: "Niestandardowe menu kontekstowe (Alt+kliknięcie prawym przyciskiem)"
   $description: >-
     Hold Alt and right-click in the file list to show your own menu instead of
     File Explorer's. Its items are set below.
+  $description:ru-RU: >-
+    Удерживайте Alt и щелкните правой кнопкой в списке файлов, чтобы показать
+    свое меню вместо меню Проводника. Его элементы задаются ниже.
+  $description:fr-FR: >-
+    Maintenez Alt et cliquez avec le bouton droit dans la liste des fichiers
+    pour afficher votre propre menu au lieu de celui de l'Explorateur de
+    fichiers. Ses éléments sont définis ci-dessous.
+  $description:es-ES: >-
+    Mantén presionada Alt y haz clic con el botón derecho en la lista de
+    archivos para mostrar tu propio menú en lugar del del Explorador de
+    archivos. Sus elementos se definen abajo.
+  $description:de-DE: >-
+    Halten Sie Alt gedrückt, und klicken Sie mit der rechten Maustaste in die
+    Dateiliste, um Ihr eigenes Menü statt des Menüs des Datei-Explorers
+    anzuzeigen. Die Elemente werden unten festgelegt.
+  $description:ro-RO: >-
+    Țineți apăsat Alt și faceți clic dreapta în lista de fișiere pentru a
+    afișa propriul meniu în locul celui al Explorerului de fișiere. Elementele
+    sale se setează mai jos.
+  $description:pt-BR: >-
+    Mantenha Alt pressionado e clique com o botão direito na lista de arquivos
+    para mostrar seu próprio menu em vez do menu do Explorador de Arquivos. Os
+    itens dele são definidos abaixo.
+  $description:it-IT: >-
+    Tieni premuto Alt e fai clic destro nell'elenco dei file per mostrare il
+    tuo menu invece di quello di Esplora file. I suoi elementi si impostano
+    qui sotto.
+  $description:pl-PL: >-
+    Przytrzymaj Alt i kliknij prawym przyciskiem na liście plików, aby
+    wyświetlić własne menu zamiast menu Eksploratora plików. Jego elementy
+    ustawia się poniżej.
 - customMenuMiddleClick: false
   $name: Open the custom context menu with a middle-click
+  $name:ru-RU: "Открывать собственное контекстное меню щелчком средней кнопки"
+  $name:fr-FR: "Ouvrir le menu contextuel personnalisé avec un clic du milieu"
+  $name:es-ES: "Abrir el menú contextual personalizado con un clic central"
+  $name:de-DE: "Benutzerdefiniertes Kontextmenü mit mittlerer Maustaste öffnen"
+  $name:ro-RO: "Deschidere meniu contextual personalizat cu clic de mijloc"
+  $name:pt-BR: "Abrir o menu de contexto personalizado com o clique do meio"
+  $name:it-IT: "Apri il menu di scelta rapida personalizzato con un clic centrale"
+  $name:pl-PL: "Otwieraj niestandardowe menu kontekstowe kliknięciem środkowym przyciskiem"
   $description: >-
     Shows the custom context menu without holding Alt, replacing File
     Explorer's middle-click (open in a new tab).
+  $description:ru-RU: >-
+    Показывает собственное контекстное меню без удержания Alt, заменяя
+    действие средней кнопки в Проводнике (открытие в новой вкладке).
+  $description:fr-FR: >-
+    Affiche le menu contextuel personnalisé sans maintenir Alt, à la place du
+    clic du milieu de l'Explorateur de fichiers (ouvrir dans un nouvel
+    onglet).
+  $description:es-ES: >-
+    Muestra el menú contextual personalizado sin mantener presionada Alt,
+    reemplazando el clic central del Explorador de archivos (abrir en una
+    pestaña nueva).
+  $description:de-DE: >-
+    Zeigt das benutzerdefinierte Kontextmenü an, ohne Alt gedrückt zu halten,
+    und ersetzt den Mittelklick des Datei-Explorers (in neuer Registerkarte
+    öffnen).
+  $description:ro-RO: >-
+    Afișează meniul contextual personalizat fără a ține apăsat Alt, înlocuind
+    clicul de mijloc al Explorerului de fișiere (deschidere în filă nouă).
+  $description:pt-BR: >-
+    Mostra o menu de contexto personalizado sem segurar Alt, substituindo o
+    clique do meio do Explorador de Arquivos (abrir em nova guia).
+  $description:it-IT: >-
+    Mostra il menu di scelta rapida personalizzato senza tenere premuto Alt,
+    sostituendo il clic centrale di Esplora file (apri in una nuova scheda).
+  $description:pl-PL: >-
+    Pokazuje niestandardowe menu kontekstowe bez przytrzymywania Alt,
+    zastępując działanie środkowego przycisku w Eksploratorze plików (otwarcie
+    w nowej karcie).
 - customMenuItems:
   - - name: Open in Terminal
       $name: Name
+      $name:ru-RU: "Имя"
+      $name:fr-FR: "Nom"
+      $name:es-ES: "Nombre"
+      $name:ro-RO: "Nume"
+      $name:pt-BR: "Nome"
+      $name:it-IT: "Nome"
+      $name:pl-PL: "Nazwa"
       $description: >-
         Text of the item. An & before a letter makes it the access key.
+      $description:ru-RU: >-
+        Текст элемента. Символ & перед буквой делает ее клавишей доступа.
+      $description:fr-FR: >-
+        Texte de l'élément. Un & devant une lettre en fait la touche d'accès
+        rapide.
+      $description:es-ES: >-
+        Texto del elemento. Un & delante de una letra la convierte en la tecla
+        de acceso.
+      $description:de-DE: >-
+        Text des Elements. Ein & vor einem Buchstaben macht ihn zur
+        Zugriffstaste.
+      $description:ro-RO: >-
+        Textul elementului. Un & înaintea unei litere o face tastă de acces.
+      $description:pt-BR: >-
+        Texto do item. Um & antes de uma letra a torna a tecla de acesso.
+      $description:it-IT: >-
+        Testo dell'elemento. Una & prima di una lettera la rende il tasto di
+        scelta.
+      $description:pl-PL: >-
+        Tekst elementu. Znak & przed literą ustawia ją jako klawisz dostępu.
     - action: run
       $name: Action
+      $name:ru-RU: "Действие"
+      $name:es-ES: "Acción"
+      $name:de-DE: "Aktion"
+      $name:ro-RO: "Acțiune"
+      $name:pt-BR: "Ação"
+      $name:it-IT: "Azione"
+      $name:pl-PL: "Akcja"
       $options:
       - run: Run a program
       - open: Open a folder, file or URL
@@ -524,33 +2862,312 @@ The window edits the same settings as Windhawk, so both always show the same con
       - refresh: Refresh
       - properties: Properties
       - separator: Separator
+      $options:ru-RU:
+      - run: "Запустить программу"
+      - open: "Открыть папку, файл или URL-адрес"
+      - copyPath: "Копировать путь"
+      - copyName: "Копировать имя"
+      - newFolder: "Новая папка"
+      - newTextFile: "Новый текстовый документ"
+      - toggleHidden: "Показывать скрытые элементы (вкл./выкл.)"
+      - toggleExtensions: "Показывать расширения имен файлов (вкл./выкл.)"
+      - refresh: "Обновить"
+      - properties: "Свойства"
+      - separator: "Разделитель"
+      $options:fr-FR:
+      - run: "Exécuter un programme"
+      - open: "Ouvrir un dossier, un fichier ou une URL"
+      - copyPath: "Copier le chemin d'accès"
+      - copyName: "Copier le nom"
+      - newFolder: "Nouveau dossier"
+      - newTextFile: "Nouveau document texte"
+      - toggleHidden: "Afficher les éléments masqués (oui/non)"
+      - toggleExtensions: "Afficher les extensions de noms de fichiers (oui/non)"
+      - refresh: "Actualiser"
+      - properties: "Propriétés"
+      - separator: "Séparateur"
+      $options:es-ES:
+      - run: "Ejecutar un programa"
+      - open: "Abrir una carpeta, un archivo o una URL"
+      - copyPath: "Copiar ruta de acceso"
+      - copyName: "Copiar nombre"
+      - newFolder: "Nueva carpeta"
+      - newTextFile: "Nuevo documento de texto"
+      - toggleHidden: "Mostrar elementos ocultos (sí/no)"
+      - toggleExtensions: "Mostrar extensiones de nombre de archivo (sí/no)"
+      - refresh: "Actualizar"
+      - properties: "Propiedades"
+      - separator: "Separador"
+      $options:de-DE:
+      - run: "Programm ausführen"
+      - open: "Ordner, Datei oder URL öffnen"
+      - copyPath: "Pfad kopieren"
+      - copyName: "Namen kopieren"
+      - newFolder: "Neuer Ordner"
+      - newTextFile: "Neues Textdokument"
+      - toggleHidden: "Ausgeblendete Elemente anzeigen (ein/aus)"
+      - toggleExtensions: "Dateinamenerweiterungen anzeigen (ein/aus)"
+      - refresh: "Aktualisieren"
+      - properties: "Eigenschaften"
+      - separator: "Trennlinie"
+      $options:ro-RO:
+      - run: "Executare program"
+      - open: "Deschidere folder, fișier sau URL"
+      - copyPath: "Copiere cale"
+      - copyName: "Copiere nume"
+      - newFolder: "Folder nou"
+      - newTextFile: "Document text nou"
+      - toggleHidden: "Afișare elemente ascunse (activat/dezactivat)"
+      - toggleExtensions: "Afișare extensii nume fișiere (activat/dezactivat)"
+      - refresh: "Reîmprospătare"
+      - properties: "Proprietăți"
+      - separator: "Separator"
+      $options:pt-BR:
+      - run: "Executar um programa"
+      - open: "Abrir uma pasta, arquivo ou URL"
+      - copyPath: "Copiar caminho"
+      - copyName: "Copiar nome"
+      - newFolder: "Nova pasta"
+      - newTextFile: "Novo documento de texto"
+      - toggleHidden: "Mostrar itens ocultos (ativar/desativar)"
+      - toggleExtensions: "Mostrar extensões de nomes de arquivos (ativar/desativar)"
+      - refresh: "Atualizar"
+      - properties: "Propriedades"
+      - separator: "Separador"
+      $options:it-IT:
+      - run: "Esegui un programma"
+      - open: "Apri una cartella, un file o un URL"
+      - copyPath: "Copia percorso"
+      - copyName: "Copia nome"
+      - newFolder: "Nuova cartella"
+      - newTextFile: "Nuovo documento di testo"
+      - toggleHidden: "Mostra elementi nascosti (sì/no)"
+      - toggleExtensions: "Mostra estensioni nomi file (sì/no)"
+      - refresh: "Aggiorna"
+      - properties: "Proprietà"
+      - separator: "Separatore"
+      $options:pl-PL:
+      - run: "Uruchom program"
+      - open: "Otwórz folder, plik lub adres URL"
+      - copyPath: "Kopiuj ścieżkę"
+      - copyName: "Kopiuj nazwę"
+      - newFolder: "Nowy folder"
+      - newTextFile: "Nowy dokument tekstowy"
+      - toggleHidden: "Pokaż ukryte elementy (wł./wył.)"
+      - toggleExtensions: "Pokaż rozszerzenia nazw plików (wł./wył.)"
+      - refresh: "Odśwież"
+      - properties: "Właściwości"
+      - separator: "Separator"
     - command: wt.exe
       $name: Program or path
+      $name:ru-RU: "Программа или путь"
+      $name:fr-FR: "Programme ou chemin"
+      $name:es-ES: "Programa o ruta"
+      $name:de-DE: "Programm oder Pfad"
+      $name:ro-RO: "Program sau cale"
+      $name:pt-BR: "Programa ou caminho"
+      $name:it-IT: "Programma o percorso"
+      $name:pl-PL: "Program lub ścieżka"
       $description: >-
         For "Run a program" and "Open". Placeholders and environment variables
         such as %USERPROFILE% can be used.
+      $description:ru-RU: >-
+        Для действий "Запустить программу" и "Открыть". Можно использовать
+        заполнители и переменные среды, например %USERPROFILE%.
+      $description:fr-FR: >-
+        Pour "Exécuter un programme" et "Ouvrir". Les espaces réservés et les
+        variables d'environnement comme %USERPROFILE% sont acceptés.
+      $description:es-ES: >-
+        Para "Ejecutar un programa" y "Abrir". Se pueden usar marcadores de
+        posición y variables de entorno como %USERPROFILE%.
+      $description:de-DE: >-
+        Für „Programm ausführen“ und „Öffnen“. Platzhalter und
+        Umgebungsvariablen wie %USERPROFILE% können verwendet werden.
+      $description:ro-RO: >-
+        Pentru "Executare program" și "Deschidere". Se pot folosi substituenți
+        și variabile de mediu precum %USERPROFILE%.
+      $description:pt-BR: >-
+        Para "Executar um programa" e "Abrir". É possível usar espaços
+        reservados e variáveis de ambiente como %USERPROFILE%.
+      $description:it-IT: >-
+        Per "Esegui un programma" e "Apri". Si possono usare segnaposto e
+        variabili d'ambiente come %USERPROFILE%.
+      $description:pl-PL: >-
+        Dla akcji „Uruchom program” i „Otwórz”. Można używać symboli
+        zastępczych i zmiennych środowiskowych, takich jak %USERPROFILE%.
     - arguments: '-d "%folder%"'
       $name: Arguments
+      $name:ru-RU: "Аргументы"
+      $name:es-ES: "Argumentos"
+      $name:de-DE: "Argumente"
+      $name:ro-RO: "Argumente"
+      $name:pt-BR: "Argumentos"
+      $name:it-IT: "Argomenti"
+      $name:pl-PL: "Argumenty"
       $description: >-
         For "Run a program". Placeholders: %folder% the current folder,
         %selected% all selected items (each in quotes), %first% the first
         selected item, %name% its name, %path% the first selected item or else
         the current folder, %count% the number of selected items.
+      $description:ru-RU: >-
+        Для действия "Запустить программу". Заполнители: %folder% — текущая
+        папка, %selected% — все выбранные элементы (каждый в кавычках),
+        %first% — первый выбранный элемент, %name% — его имя, %path% — первый
+        выбранный элемент или текущая папка, %count% — число выбранных
+        элементов.
+      $description:fr-FR: >-
+        Pour "Exécuter un programme". Espaces réservés : %folder% le dossier
+        actuel, %selected% tous les éléments sélectionnés (chacun entre
+        guillemets), %first% le premier élément sélectionné, %name% son nom,
+        %path% le premier élément sélectionné ou à défaut le dossier actuel,
+        %count% le nombre d'éléments sélectionnés.
+      $description:es-ES: >-
+        Para "Ejecutar un programa". Marcadores de posición: %folder% la
+        carpeta actual, %selected% todos los elementos seleccionados (cada uno
+        entre comillas), %first% el primer elemento seleccionado, %name% su
+        nombre, %path% el primer elemento seleccionado o, si no, la carpeta
+        actual, %count% el número de elementos seleccionados.
+      $description:de-DE: >-
+        Für „Programm ausführen“. Platzhalter: %folder% der aktuelle Ordner,
+        %selected% alle ausgewählten Elemente (jeweils in Anführungszeichen),
+        %first% das erste ausgewählte Element, %name% dessen Name, %path% das
+        erste ausgewählte Element oder sonst der aktuelle Ordner, %count% die
+        Anzahl der ausgewählten Elemente.
+      $description:ro-RO: >-
+        Pentru "Executare program". Substituenți: %folder% folderul curent,
+        %selected% toate elementele selectate (fiecare între ghilimele),
+        %first% primul element selectat, %name% numele său, %path% primul
+        element selectat sau, altfel, folderul curent, %count% numărul de
+        elemente selectate.
+      $description:pt-BR: >-
+        Para "Executar um programa". Espaços reservados: %folder% a pasta
+        atual, %selected% todos os itens selecionados (cada um entre aspas),
+        %first% o primeiro item selecionado, %name% o nome dele, %path% o
+        primeiro item selecionado ou, se não houver, a pasta atual, %count% o
+        número de itens selecionados.
+      $description:it-IT: >-
+        Per "Esegui un programma". Segnaposto: %folder% la cartella corrente,
+        %selected% tutti gli elementi selezionati (ognuno tra virgolette),
+        %first% il primo elemento selezionato, %name% il suo nome, %path% il
+        primo elemento selezionato o altrimenti la cartella corrente, %count%
+        il numero di elementi selezionati.
+      $description:pl-PL: >-
+        Dla akcji „Uruchom program”. Symbole zastępcze: %folder% bieżący
+        folder, %selected% wszystkie zaznaczone elementy (każdy w
+        cudzysłowie), %first% pierwszy zaznaczony element, %name% jego nazwa,
+        %path% pierwszy zaznaczony element lub bieżący folder, %count% liczba
+        zaznaczonych elementów.
     - showFor: always
       $name: Show
+      $name:ru-RU: "Показывать"
+      $name:fr-FR: "Afficher"
+      $name:es-ES: "Mostrar"
+      $name:de-DE: "Anzeigen"
+      $name:ro-RO: "Afișare"
+      $name:pt-BR: "Mostrar"
+      $name:it-IT: "Mostra"
+      $name:pl-PL: "Pokaż"
       $options:
       - always: Always
       - selection: When items are selected
       - noSelection: When nothing is selected
       - files: When only files are selected
       - folders: When only folders are selected
+      $options:ru-RU:
+      - always: "Всегда"
+      - selection: "Когда выбраны элементы"
+      - noSelection: "Когда ничего не выбрано"
+      - files: "Когда выбраны только файлы"
+      - folders: "Когда выбраны только папки"
+      $options:fr-FR:
+      - always: "Toujours"
+      - selection: "Quand des éléments sont sélectionnés"
+      - noSelection: "Quand rien n'est sélectionné"
+      - files: "Quand seuls des fichiers sont sélectionnés"
+      - folders: "Quand seuls des dossiers sont sélectionnés"
+      $options:es-ES:
+      - always: "Siempre"
+      - selection: "Cuando hay elementos seleccionados"
+      - noSelection: "Cuando no hay nada seleccionado"
+      - files: "Cuando solo hay archivos seleccionados"
+      - folders: "Cuando solo hay carpetas seleccionadas"
+      $options:de-DE:
+      - always: "Immer"
+      - selection: "Wenn Elemente ausgewählt sind"
+      - noSelection: "Wenn nichts ausgewählt ist"
+      - files: "Wenn nur Dateien ausgewählt sind"
+      - folders: "Wenn nur Ordner ausgewählt sind"
+      $options:ro-RO:
+      - always: "Întotdeauna"
+      - selection: "Când sunt selectate elemente"
+      - noSelection: "Când nu este nimic selectat"
+      - files: "Când sunt selectate doar fișiere"
+      - folders: "Când sunt selectate doar foldere"
+      $options:pt-BR:
+      - always: "Sempre"
+      - selection: "Quando há itens selecionados"
+      - noSelection: "Quando nada está selecionado"
+      - files: "Quando só há arquivos selecionados"
+      - folders: "Quando só há pastas selecionadas"
+      $options:it-IT:
+      - always: "Sempre"
+      - selection: "Quando ci sono elementi selezionati"
+      - noSelection: "Quando non è selezionato nulla"
+      - files: "Quando sono selezionati solo file"
+      - folders: "Quando sono selezionate solo cartelle"
+      $options:pl-PL:
+      - always: "Zawsze"
+      - selection: "Gdy zaznaczono elementy"
+      - noSelection: "Gdy nic nie jest zaznaczone"
+      - files: "Gdy zaznaczono tylko pliki"
+      - folders: "Gdy zaznaczono tylko foldery"
     - submenu: ""
       $name: Submenu
+      $name:ru-RU: "Подменю"
+      $name:fr-FR: "Sous-menu"
+      $name:es-ES: "Submenú"
+      $name:de-DE: "Untermenü"
+      $name:ro-RO: "Submeniu"
+      $name:it-IT: "Sottomenu"
+      $name:pl-PL: "Podmenu"
       $description: >-
         Items with the same submenu name are grouped into a submenu. Leave
         empty to show the item in the main menu.
+      $description:ru-RU: >-
+        Элементы с одинаковым именем подменю объединяются в подменю. Оставьте
+        пустым, чтобы показать элемент в главном меню.
+      $description:fr-FR: >-
+        Les éléments portant le même nom de sous-menu sont regroupés dans un
+        sous-menu. Laissez vide pour afficher l'élément dans le menu
+        principal.
+      $description:es-ES: >-
+        Los elementos con el mismo nombre de submenú se agrupan en un submenú.
+        Déjalo vacío para mostrar el elemento en el menú principal.
+      $description:de-DE: >-
+        Elemente mit demselben Untermenünamen werden in einem Untermenü
+        gruppiert. Leer lassen, um das Element im Hauptmenü anzuzeigen.
+      $description:ro-RO: >-
+        Elementele cu același nume de submeniu sunt grupate într-un submeniu.
+        Lăsați gol pentru a afișa elementul în meniul principal.
+      $description:pt-BR: >-
+        Itens com o mesmo nome de submenu são agrupados em um submenu. Deixe
+        vazio para mostrar o item no menu principal.
+      $description:it-IT: >-
+        Gli elementi con lo stesso nome di sottomenu vengono raggruppati in un
+        sottomenu. Lascia vuoto per mostrare l'elemento nel menu principale.
+      $description:pl-PL: >-
+        Elementy o tej samej nazwie podmenu są grupowane w podmenu. Pozostaw
+        puste, aby pokazać element w menu głównym.
     - icon: ""
       $name: Icon
+      $name:ru-RU: "Значок"
+      $name:fr-FR: "Icône"
+      $name:es-ES: "Icono"
+      $name:de-DE: "Symbol"
+      $name:ro-RO: "Pictogramă"
+      $name:pt-BR: "Ícone"
+      $name:it-IT: "Icona"
+      $name:pl-PL: "Ikona"
       $description: >-
         An .ico, .exe or .dll file with an optional ",index", for example
         "shell32.dll,4", or a shell item such as
@@ -558,9 +3175,81 @@ The window edits the same settings as Windhawk, so both always show the same con
         picks one automatically (the program's icon for "Run a program" and
         "Open"); "none" shows no icon. A submenu shows the icon of its first
         item.
+      $description:ru-RU: >-
+        Файл .ico, .exe или .dll с необязательным ",index", например
+        "shell32.dll,4", или элемент оболочки, например
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Если
+        пусто, значок выбирается автоматически (значок программы для
+        "Запустить программу" и "Открыть"); "none" — без значка. Подменю
+        показывает значок своего первого элемента.
+      $description:fr-FR: >-
+        Un fichier .ico, .exe ou .dll avec un ",index" facultatif, par exemple
+        "shell32.dll,4", ou un élément shell comme
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Vide
+        en choisit une automatiquement (l'icône du programme pour "Exécuter un
+        programme" et "Ouvrir") ; "none" n'affiche aucune icône. Un sous-menu
+        affiche l'icône de son premier élément.
+      $description:es-ES: >-
+        Un archivo .ico, .exe o .dll con un ",índice" opcional, por ejemplo
+        "shell32.dll,4", o un elemento de shell como
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Si
+        está vacío, se elige uno automáticamente (el icono del programa para
+        "Ejecutar un programa" y "Abrir"); "none" no muestra ningún icono. Un
+        submenú muestra el icono de su primer elemento.
+      $description:de-DE: >-
+        Eine ICO-, EXE- oder DLL-Datei mit optionalem ",Index", zum Beispiel
+        "shell32.dll,4", oder ein Shellelement wie
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Leer
+        wählt automatisch eines aus (das Programmsymbol für "Programm
+        ausführen" und "Öffnen"); "none" zeigt kein Symbol an. Ein Untermenü
+        zeigt das Symbol seines ersten Elements.
+      $description:ro-RO: >-
+        Un fișier .ico, .exe sau .dll cu un ",index" opțional, de exemplu
+        "shell32.dll,4", sau un element shell precum
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Gol
+        alege unul automat (pictograma programului pentru "Executare program"
+        și "Deschidere"); "none" nu afișează nicio pictogramă. Un submeniu
+        afișează pictograma primului său element.
+      $description:pt-BR: >-
+        Um arquivo .ico, .exe ou .dll com um ",índice" opcional, por exemplo
+        "shell32.dll,4", ou um item do shell como
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Vazio
+        escolhe um automaticamente (o ícone do programa para "Executar um
+        programa" e "Abrir"); "none" não mostra ícone. Um submenu mostra o
+        ícone do primeiro item dele.
+      $description:it-IT: >-
+        Un file .ico, .exe o .dll con un ",indice" facoltativo, ad esempio
+        "shell32.dll,4", oppure un elemento della shell come
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Se
+        vuoto, ne viene scelta una automaticamente (l'icona del programma per
+        "Esegui un programma" e "Apri"); "none" non mostra alcuna icona. Un
+        sottomenu mostra l'icona del suo primo elemento.
+      $description:pl-PL: >-
+        Plik .ico, .exe lub .dll z opcjonalnym ",index", na przykład
+        "shell32.dll,4", albo element powłoki, taki jak
+        "shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App". Puste
+        wybiera ikonę automatycznie (ikonę programu dla „Uruchom program” i
+        „Otwórz”); "none" nie pokazuje ikony. Podmenu pokazuje ikonę swojego
+        pierwszego elementu.
     - admin: false
       $name: Run as administrator
+      $name:ru-RU: "Запуск от имени администратора"
+      $name:fr-FR: "Exécuter en tant qu'administrateur"
+      $name:es-ES: "Ejecutar como administrador"
+      $name:de-DE: "Als Administrator ausführen"
+      $name:ro-RO: "Executare ca administrator"
+      $name:pt-BR: "Executar como administrador"
+      $name:it-IT: "Esegui come amministratore"
+      $name:pl-PL: "Uruchom jako administrator"
       $description: For "Run a program"
+      $description:ru-RU: "Для действия \"Запустить программу\""
+      $description:fr-FR: "Pour \"Exécuter un programme\""
+      $description:es-ES: "Para \"Ejecutar un programa\""
+      $description:de-DE: "Für „Programm ausführen“"
+      $description:ro-RO: "Pentru \"Executare program\""
+      $description:pt-BR: "Para \"Executar um programa\""
+      $description:it-IT: "Per \"Esegui un programma\""
+      $description:pl-PL: "Dla akcji „Uruchom program”"
   - - name: Command Prompt
     - action: run
     - command: cmd.exe
@@ -658,12 +3347,60 @@ The window edits the same settings as Windhawk, so both always show the same con
     - icon: ""
     - admin: false
   $name: Custom context menu items
+  $name:ru-RU: "Элементы собственного контекстного меню"
+  $name:fr-FR: "Éléments du menu contextuel personnalisé"
+  $name:es-ES: "Elementos del menú contextual personalizado"
+  $name:de-DE: "Benutzerdefinierte Kontextmenüelemente"
+  $name:ro-RO: "Elemente meniu contextual personalizat"
+  $name:pt-BR: "Itens do menu de contexto personalizado"
+  $name:it-IT: "Elementi del menu di scelta rapida personalizzato"
+  $name:pl-PL: "Elementy niestandardowego menu kontekstowego"
 - defaultMenuCtrlAlt: true
   $name: Windows context menu (Ctrl+Alt+right-click)
+  $name:ru-RU: "Контекстное меню Windows (Ctrl+Alt+щелчок правой кнопкой)"
+  $name:fr-FR: "Menu contextuel de Windows (Ctrl+Alt+clic droit)"
+  $name:es-ES: "Menú contextual de Windows (Ctrl+Alt+clic derecho)"
+  $name:de-DE: "Windows-Kontextmenü (Strg+Alt+Rechtsklick)"
+  $name:ro-RO: "Meniu contextual Windows (Ctrl+Alt+clic dreapta)"
+  $name:pt-BR: "Menu de contexto do Windows (Ctrl+Alt+clique com o botão direito)"
+  $name:it-IT: "Menu di scelta rapida di Windows (Ctrl+Alt+clic destro)"
+  $name:pl-PL: "Menu kontekstowe systemu Windows (Ctrl+Alt+kliknięcie prawym przyciskiem)"
   $description: >-
     Hold Ctrl+Alt and right-click in the file list to show File Explorer's own
     context menu instead of the one of a menu-replacing extension such as
     Nilesoft Shell.
+  $description:ru-RU: >-
+    Удерживайте Ctrl+Alt и щелкните правой кнопкой в списке файлов, чтобы
+    показать собственное контекстное меню Проводника вместо меню расширения,
+    заменяющего его, например Nilesoft Shell.
+  $description:fr-FR: >-
+    Maintenez Ctrl+Alt et cliquez avec le bouton droit dans la liste des
+    fichiers pour afficher le menu contextuel de l'Explorateur de fichiers au
+    lieu de celui d'une extension qui le remplace, comme Nilesoft Shell.
+  $description:es-ES: >-
+    Mantén presionadas Ctrl+Alt y haz clic con el botón derecho en la lista de
+    archivos para mostrar el menú contextual propio del Explorador de archivos
+    en lugar del de una extensión que lo reemplace, como Nilesoft Shell.
+  $description:de-DE: >-
+    Halten Sie Strg+Alt gedrückt, und klicken Sie mit der rechten Maustaste in
+    die Dateiliste, um das eigene Kontextmenü des Datei-Explorers statt des
+    Menüs einer menüersetzenden Erweiterung wie Nilesoft Shell anzuzeigen.
+  $description:ro-RO: >-
+    Țineți apăsat Ctrl+Alt și faceți clic dreapta în lista de fișiere pentru a
+    afișa meniul contextual propriu al Explorerului de fișiere în locul celui
+    al unei extensii care înlocuiește meniul, precum Nilesoft Shell.
+  $description:pt-BR: >-
+    Mantenha Ctrl+Alt pressionados e clique com o botão direito na lista de
+    arquivos para mostrar o próprio menu de contexto do Explorador de Arquivos
+    em vez do de uma extensão que substitui o menu, como o Nilesoft Shell.
+  $description:it-IT: >-
+    Tieni premuto Ctrl+Alt e fai clic destro nell'elenco dei file per mostrare
+    il menu di scelta rapida di Esplora file invece di quello di un'estensione
+    che sostituisce il menu, come Nilesoft Shell.
+  $description:pl-PL: >-
+    Przytrzymaj Ctrl+Alt i kliknij prawym przyciskiem na liście plików, aby
+    wyświetlić własne menu kontekstowe Eksploratora plików zamiast menu
+    rozszerzenia, które je zastępuje, takiego jak Nilesoft Shell.
 */
 // ==/WindhawkModSettings==
 
@@ -742,6 +3479,275 @@ namespace muxc = winrt::Microsoft::UI::Xaml::Controls;
 namespace muxm = winrt::Microsoft::UI::Xaml::Media;
 #pragma endregion
 // clang-format on
+
+////////////////////////////////////////////////////////////////////////////////
+// Translations
+//
+// The mod's own text is written in English in the code. Tr() looks it up in
+// kTranslations (at the end of the file) for the language of the "language"
+// setting, and falls back to the English text. TrF() also fills in {0}, {1}...
+// TrN() picks a plural form: its text holds the forms separated by "|"
+// (English: one|other; Russian, Polish and Romanian: one|few|many) and {0} is the
+// number.
+
+enum Language {
+    kLangEn,
+    kLangRu,
+    kLangFr,
+    kLangEs,
+    kLangDe,
+    kLangRo,
+    kLangPt,
+    kLangIt,
+    kLangPl,
+    kLangCount,
+};
+
+std::atomic<int> g_language{kLangEn};
+
+struct Translation {
+    PCWSTR en;
+    PCWSTR text[kLangCount - 1];  // ru, fr, es, de, ro, pt, it, pl
+};
+
+extern const Translation kTranslations[];
+extern const size_t kTranslationCount;
+
+int LanguageFromSetting(PCWSTR value) {
+    static const PCWSTR kCodes[kLangCount] = {
+        L"en", L"ru", L"fr", L"es", L"de", L"ro", L"pt", L"it", L"pl"};
+    if (value && wcscmp(value, L"auto") == 0) {
+        switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
+            case LANG_RUSSIAN:
+                return kLangRu;
+            case LANG_FRENCH:
+                return kLangFr;
+            case LANG_SPANISH:
+                return kLangEs;
+            case LANG_GERMAN:
+                return kLangDe;
+            case LANG_ROMANIAN:
+                return kLangRo;
+            case LANG_PORTUGUESE:
+                return kLangPt;
+            case LANG_ITALIAN:
+                return kLangIt;
+            case LANG_POLISH:
+                return kLangPl;
+            default:
+                return kLangEn;
+        }
+    }
+    for (int i = 0; value && i < kLangCount; i++) {
+        if (wcscmp(value, kCodes[i]) == 0)
+            return i;
+    }
+    return kLangEn;
+}
+
+const Translation* FindTranslation(std::wstring_view en) {
+    // Built on first use; thread-safe as a function-local static.
+    static const std::unordered_map<std::wstring_view, const Translation*>
+        map = [] {
+            std::unordered_map<std::wstring_view, const Translation*> m;
+            m.reserve(kTranslationCount);
+            for (size_t i = 0; i < kTranslationCount; i++)
+                m.emplace(kTranslations[i].en, &kTranslations[i]);
+            return m;
+        }();
+    auto it = map.find(en);
+    return it == map.end() ? nullptr : it->second;
+}
+
+PCWSTR Tr(PCWSTR en) {
+    int lang = g_language.load(std::memory_order_relaxed);
+    if (!en || !*en || lang <= kLangEn || lang >= kLangCount)
+        return en;
+    const Translation* t = FindTranslation(en);
+    if (!t || !t->text[lang - 1] || !*t->text[lang - 1])
+        return en;
+    return t->text[lang - 1];
+}
+
+std::wstring FillPlaceholders(std::wstring text,
+                              std::initializer_list<std::wstring_view> args) {
+    std::wstring result;
+    result.reserve(text.size());
+    for (size_t i = 0; i < text.size(); i++) {
+        if (text[i] == L'{' && i + 2 < text.size() && text[i + 2] == L'}' &&
+            text[i + 1] >= L'0' && text[i + 1] <= L'9') {
+            size_t index = text[i + 1] - L'0';
+            if (index < args.size()) {
+                result += *(args.begin() + index);
+                i += 2;
+                continue;
+            }
+        }
+        result += text[i];
+    }
+    return result;
+}
+
+std::wstring TrF(PCWSTR en, std::initializer_list<std::wstring_view> args) {
+    return FillPlaceholders(Tr(en), args);
+}
+
+std::wstring TrN(PCWSTR forms,
+                 int n,
+                 std::initializer_list<std::wstring_view> args = {}) {
+    std::wstring_view all = Tr(forms);
+    std::vector<std::wstring_view> parts;
+    size_t start = 0;
+    while (true) {
+        size_t bar = all.find(L'|', start);
+        parts.push_back(all.substr(start, bar == std::wstring_view::npos
+                                              ? std::wstring_view::npos
+                                              : bar - start));
+        if (bar == std::wstring_view::npos)
+            break;
+        start = bar + 1;
+    }
+    int lang = g_language.load(std::memory_order_relaxed);
+    if (all == forms)  // No translation: the English forms.
+        lang = kLangEn;
+    int abs = n < 0 ? -n : n;
+    size_t form;
+    switch (lang) {
+        case kLangRu:
+            form = abs % 10 == 1 && abs % 100 != 11 ? 0
+                   : abs % 10 >= 2 && abs % 10 <= 4 &&
+                           (abs % 100 < 12 || abs % 100 > 14)
+                       ? 1
+                       : 2;
+            break;
+        case kLangRo:
+            form = abs == 1                                       ? 0
+                   : abs == 0 || (abs % 100 >= 1 && abs % 100 <= 19) ? 1
+                                                                     : 2;
+            break;
+        case kLangPl:
+            form = abs == 1 ? 0
+                   : abs % 10 >= 2 && abs % 10 <= 4 &&
+                           (abs % 100 < 12 || abs % 100 > 14)
+                       ? 1
+                       : 2;
+            break;
+        case kLangFr:
+        case kLangPt:
+            form = abs <= 1 ? 0 : 1;
+            break;
+        default:
+            form = abs == 1 ? 0 : 1;
+            break;
+    }
+    if (form >= parts.size())
+        form = parts.size() - 1;
+    std::wstring number = std::to_wstring(n);
+    std::vector<std::wstring_view> all_args{number};
+    all_args.insert(all_args.end(), args.begin(), args.end());
+    std::wstring text(parts[form]);
+    std::wstring result;
+    for (size_t i = 0; i < text.size(); i++) {
+        if (text[i] == L'{' && i + 2 < text.size() && text[i + 2] == L'}' &&
+            text[i + 1] >= L'0' && text[i + 1] <= L'9') {
+            size_t index = text[i + 1] - L'0';
+            if (index < all_args.size()) {
+                result += all_args[index];
+                i += 2;
+                continue;
+            }
+        }
+        result += text[i];
+    }
+    return result;
+}
+
+// Translates the Text, Content, PlaceholderText, Header and tooltip attributes
+// of XAML markup.
+void TranslateXaml(std::wstring& xaml) {
+    if (g_language.load(std::memory_order_relaxed) == kLangEn)
+        return;
+    auto unescape = [](std::wstring_view v) {
+        std::wstring out;
+        for (size_t i = 0; i < v.size(); i++) {
+            if (v[i] != L'&') {
+                out += v[i];
+                continue;
+            }
+            size_t semi = v.find(L';', i);
+            if (semi == std::wstring_view::npos) {
+                out += v[i];
+                continue;
+            }
+            std::wstring_view entity = v.substr(i + 1, semi - i - 1);
+            if (entity == L"amp")
+                out += L'&';
+            else if (entity == L"lt")
+                out += L'<';
+            else if (entity == L"gt")
+                out += L'>';
+            else if (entity == L"quot")
+                out += L'"';
+            else if (entity == L"apos")
+                out += L'\'';
+            else if (entity.size() > 2 && entity[0] == L'#' &&
+                     (entity[1] == L'x' || entity[1] == L'X'))
+                out += (WCHAR)wcstoul(std::wstring(entity.substr(2)).c_str(),
+                                      nullptr, 16);
+            else if (entity.size() > 1 && entity[0] == L'#')
+                out += (WCHAR)wcstoul(std::wstring(entity.substr(1)).c_str(),
+                                      nullptr, 10);
+            else {
+                out += v[i];
+                continue;
+            }
+            i = semi;
+        }
+        return out;
+    };
+    auto escape = [](std::wstring_view v) {
+        std::wstring out;
+        for (WCHAR c : v) {
+            switch (c) {
+                case L'&':
+                    out += L"&amp;";
+                    break;
+                case L'<':
+                    out += L"&lt;";
+                    break;
+                case L'>':
+                    out += L"&gt;";
+                    break;
+                case L'"':
+                    out += L"&quot;";
+                    break;
+                default:
+                    out += c;
+            }
+        }
+        return out;
+    };
+    for (PCWSTR attribute : {L" Text=\"", L" Content=\"", L" PlaceholderText=\"",
+                             L" Header=\"", L" ToolTipService.ToolTip=\""}) {
+        size_t attributeLength = wcslen(attribute);
+        size_t pos = 0;
+        while ((pos = xaml.find(attribute, pos)) != std::wstring::npos) {
+            size_t start = pos + attributeLength;
+            size_t end = xaml.find(L'"', start);
+            if (end == std::wstring::npos)
+                break;
+            std::wstring value =
+                unescape(std::wstring_view(xaml).substr(start, end - start));
+            PCWSTR translated = Tr(value.c_str());
+            if (translated != value.c_str()) {
+                std::wstring replacement = escape(translated);
+                xaml.replace(start, end - start, replacement);
+                end = start + replacement.size();
+            }
+            pos = end + 1;
+        }
+    }
+}
 
 ////////////////////////////////////////////////////////////////////////////////
 // Settings
@@ -1151,6 +4157,9 @@ void LoadSettings() {
     else
         s.colorMode = kColorModeDark;
     Wh_FreeStringSetting(colorMode);
+    PCWSTR language = Wh_GetStringSetting(L"language");
+    g_language = LanguageFromSetting(language);
+    Wh_FreeStringSetting(language);
     PCWSTR theme = Wh_GetStringSetting(L"theme");
     s.theme = FindTheme(theme);
     Wh_FreeStringSetting(theme);
@@ -8022,16 +11031,12 @@ std::wstring FormatStatus(int count,
                           ULONGLONG size,
                           bool haveSize,
                           bool sizePending) {
-    WCHAR buffer[128];
-    swprintf_s(buffer, ARRAYSIZE(buffer), L"%d %s", count,
-               count == 1 ? L"item" : L"items");
-    std::wstring text = buffer;
+    std::wstring text = TrN(L"{0} item|{0} items", count);
     if (selected > 0) {
-        swprintf_s(buffer, ARRAYSIZE(buffer), L"%d selected", selected);
         text += L"     ";
-        text += buffer;
+        text += TrN(L"{0} selected|{0} selected", selected);
         if (sizePending && size == 0) {
-            text += L" \u00B7 Calculating size\u2026";
+            text += L" \u00B7 " + std::wstring(Tr(L"Calculating size\u2026"));
         } else if (haveSize || sizePending) {
             WCHAR sizeText[64];
             if (StrFormatByteSizeEx(size,
@@ -9214,7 +12219,7 @@ std::wstring HomeItemName(HomeItem const& item) {
             size_t dot = name.rfind(L'.');
             if (dot != std::wstring::npos && dot > 0)
                 name.resize(dot);
-            return name.empty() ? L"Command" : name;
+            return name.empty() ? Tr(L"Command") : name;
         }
         default:
             return HomeDisplayName(ExpandEnv(item.target));
@@ -10974,7 +13979,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         p.ItemBackground(hit, r, false, radius);
         p.Text(L"\uE9E9", g_text.icon16.get(),
                {r.left + 4, r.top, r.left + 28, r.bottom}, p.palette.text);
-        p.Text(L"Settings", g_text.label.get(),
+        p.Text(Tr(L"Settings"), g_text.label.get(),
                {r.left + 36, r.top, r.right - 8, r.bottom}, p.palette.text);
         scrollBottom = r.top - 4;
     }
@@ -11013,7 +14018,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             p.Text(L"\uE80F", g_text.icon16.get(),
                    {r.left + 4, r.top, r.left + 28, r.bottom},
                    ColorF(0xF7894AU));
-            p.Text(L"Home", g_text.label.get(),
+            p.Text(Tr(L"Home"), g_text.label.get(),
                    {r.left + 36, r.top, r.right - 4, r.bottom},
                    p.palette.text);
         }
@@ -11060,7 +14065,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             !s->xamlFavHeader && g_settings.showFavoritesLabel;
         bool favoritesShown = !favoritesHeader || s->favoritesExpanded;
         if (favoritesHeader) {
-            sectionHeader(L"\uE718", L"Favorites", s->favoritesExpanded,
+            sectionHeader(L"\uE718", Tr(L"Favorites"), s->favoritesExpanded,
                           kHitFavoritesHeader);
             y += 2;
         }
@@ -11128,7 +14133,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             y += rows * cellH + 4;
         }
         if (favoritesShown && s->favorites.empty() && s->sideLoaded) {
-            p.Text(L"Drop folders here", g_text.label.get(),
+            p.Text(Tr(L"Drop folders here"), g_text.label.get(),
                    {x0 + 36, y, x1 - 8, y + 30}, p.palette.textSecondary);
             y += 30;
         }
@@ -11150,7 +14155,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         // Its hit comes first so that it wins over the header's.
         D2D1_RECT_F openRect{x1 - 32, y + 3, x1 - 4, y + 29};
         int openHit = p.AddHit(openRect, kHitThisPcOpen, 0);
-        sectionHeader(L"\uE7F8", L"This PC", s->drivesExpanded,
+        sectionHeader(L"\uE7F8", Tr(L"This PC"), s->drivesExpanded,
                       kHitDrivesHeader, openHit);
         if (s->hover == openHit || s->hover == openHit + 1) {
             p.ItemBackground(openHit, openRect, false, 4);
@@ -11228,7 +14233,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         D2D1_RECT_F trash{x1 - 32, y + 3, x1 - 4, y + 29};
         if (!shelf.empty())
             clearHit = p.AddHit(trash, kHitShelfClear, 0);
-        sectionHeader(L"\uE7B8", L"Shelf", s->shelfExpanded, kHitShelfHeader,
+        sectionHeader(L"\uE7B8", Tr(L"Shelf"), s->shelfExpanded, kHitShelfHeader,
                       clearHit);
         if (clearHit >= 0 &&
             (s->hover == clearHit || s->hover == clearHit + 1)) {
@@ -11239,7 +14244,7 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         }
         if (s->shelfExpanded) {
             if (shelf.empty()) {
-                p.Text(L"Drop files here", g_text.label.get(),
+                p.Text(Tr(L"Drop files here"), g_text.label.get(),
                        {x0 + 44, y, x1 - 8, y + 30}, p.palette.textSecondary);
                 y += 30;
             } else {
@@ -11763,11 +14768,7 @@ void PaintStatusBar(Painter& p) {
     if (g_settings.showStatusBar) {
         std::wstring text = s->statusText;
         if (s->homeOpen) {
-            WCHAR buffer[64];
-            swprintf_s(buffer, ARRAYSIZE(buffer), L"%u %s",
-                       static_cast<unsigned>(s->home.size()),
-                       s->home.size() == 1 ? L"item" : L"items");
-            text = buffer;
+            text = TrN(L"{0} item|{0} items", static_cast<int>(s->home.size()));
         }
         p.Text(text.c_str(), g_text.status.get(),
                {textLeft, top, std::max(textLeft, textRight), bottom},
@@ -11882,7 +14883,7 @@ void BeginHomeEdit(WindowState* s) {
         s->homeEditing = true;
         // "Home", selected, like File Explorer's address bar shows the
         // current location: typing replaces it.
-        std::wstring text = L"Home";
+        std::wstring text = Tr(L"Home");
         s->homeEditText = text;
         s->homeEditAnchor = 0;
         s->homeEditCaret = static_cast<int>(text.size());
@@ -11955,7 +14956,7 @@ void PaintHomeEdit(Painter& p, D2D1_RECT_F r) {
         return;
 
     if (s->homeEditText.empty()) {
-        p.Text(L"Type a path", g_text.address.get(),
+        p.Text(Tr(L"Type a path"), g_text.address.get(),
                {textLeft, r.top, textRight, r.bottom}, p.palette.textSecondary);
     }
     auto layout = HomeEditLayout(s, height);
@@ -12008,7 +15009,8 @@ void RunHomeAddress(WindowState* s) {
     if (text.size() >= 2 && text.front() == L'"' && text.back() == L'"')
         text = text.substr(1, text.size() - 2);
     // Nothing typed, or Home itself: stays on the Home page.
-    if (text.empty() || _wcsicmp(text.c_str(), L"Home") == 0) {
+    if (text.empty() || _wcsicmp(text.c_str(), L"Home") == 0 ||
+        _wcsicmp(text.c_str(), Tr(L"Home")) == 0) {
         EndHomeEdit(s, true);
         return;
     }
@@ -12284,7 +15286,7 @@ float PaintHomeHeader(Painter& p, float left, float top, float right) {
             p.Text(L"\uE76C", g_text.chevron.get(),
                    {x, r.top, x + 16, r.bottom}, p.palette.text);
             x += 16 + 10;
-            p.Text(L"Home", g_text.address.get(),
+            p.Text(Tr(L"Home"), g_text.address.get(),
                    {x, r.top, r.right - 8, r.bottom}, p.palette.text);
         }
     }
@@ -12315,7 +15317,24 @@ void PaintHome(Painter& p) {
     float x1 = right - padding;
     float y = top + 20 - s->homeScroll;
 
-    p.Text(L"Home", g_text.title.get(), {x0, y, x1 - 170, y + 40},
+    // The Add button is as wide as its (translated) text.
+    PCWSTR addText = Tr(L"Add");
+    float addWidth = 94;
+    winrt::com_ptr<IDWriteTextLayout> addLayout;
+    if (g_dwriteFactory &&
+        SUCCEEDED(g_dwriteFactory->CreateTextLayout(
+            addText, static_cast<UINT32>(wcslen(addText)),
+            g_text.label.get(), 10000.0f, 32, addLayout.put()))) {
+        DWRITE_TEXT_METRICS metrics{};
+        if (SUCCEEDED(addLayout->GetMetrics(&metrics))) {
+            // Icon and gap (36), text, chevron (24).
+            addWidth = std::max(addWidth, 36 + std::ceil(metrics.width) + 2 + 24);
+        }
+    }
+    float addRight = x1 - 52 - 8;
+    float addLeft = std::max(x0, addRight - addWidth);
+
+    p.Text(Tr(L"Home"), g_text.title.get(), {x0, y, addLeft - 16, y + 40},
            p.palette.text);
     {
         // Grouping options, right of Add.
@@ -12332,14 +15351,14 @@ void PaintHome(Painter& p) {
     }
     {
         // Opens a menu, so it has a chevron like the grouping button.
-        D2D1_RECT_F r{x1 - 52 - 8 - 94, y + 4, x1 - 52 - 8, y + 36};
+        D2D1_RECT_F r{addLeft, y + 4, addRight, y + 36};
         int hit = p.AddHit(r, kHitHomeAdd, 0);
         p.Fill(r, p.palette.card, 6);
         p.ItemBackground(hit, r, false, 6);
         p.Stroke(r, p.palette.separator, 6);
         p.Text(L"\uE710", g_text.icon14.get(),
                {r.left + 10, r.top, r.left + 30, r.bottom}, p.palette.text);
-        p.Text(L"Add", g_text.label.get(),
+        p.Text(addText, g_text.label.get(),
                {r.left + 36, r.top, r.right - 24, r.bottom}, p.palette.text);
         p.Text(L"\uE70D", g_text.chevron.get(),
                {r.right - 24, r.top, r.right - 8, r.bottom},
@@ -12366,7 +15385,7 @@ void PaintHome(Painter& p) {
         }
         if (!drives.empty()) {
             if (grouped) {
-                p.Text(L"Drives", g_text.section.get(), {x0, y, x1, y + 28},
+                p.Text(Tr(L"Drives"), g_text.section.get(), {x0, y, x1, y + 28},
                        p.palette.text);
                 y += 32;
             } else {
@@ -12417,9 +15436,9 @@ void PaintHome(Painter& p) {
     if (s->home.empty()) {
         p.Text(L"\uE718", g_text.icon32.get(), {x0, y + 40, x1, y + 90},
                p.palette.textSecondary);
-        p.Text(L"Nothing here yet", g_text.center.get(),
+        p.Text(Tr(L"Nothing here yet"), g_text.center.get(),
                {x0, y + 96, x1, y + 120}, p.palette.text);
-        p.Text(L"Use Add, right-click, or drop files and folders here.",
+        p.Text(Tr(L"Use Add, right-click, or drop files and folders here."),
                g_text.center.get(),
                {x0, y + 120, x1, y + 144}, p.palette.textSecondary);
         y += 160;
@@ -12449,7 +15468,7 @@ void PaintHome(Painter& p) {
             continue;
 
         if (section.title) {
-            p.Text(section.title, g_text.section.get(), {x0, y, x1, y + 28},
+            p.Text(Tr(section.title), g_text.section.get(), {x0, y, x1, y + 28},
                    p.palette.text);
             y += 32;
         } else {
@@ -13268,6 +16287,20 @@ const Choice kLayoutChoices[] = {
     {L"list", L"List"},
 };
 
+// The languages by their own names (not translated).
+const Choice kLanguageChoices[] = {
+    {L"en", L"English"},
+    {L"de", L"Deutsch"},
+    {L"es", L"Español"},
+    {L"fr", L"Français"},
+    {L"it", L"Italiano"},
+    {L"pl", L"Polski"},
+    {L"pt", L"Português"},
+    {L"ro", L"Română"},
+    {L"ru", L"Русский"},
+    {L"auto", L"Windows display language"},
+};
+
 // A page starts with a Page entry (key = its tag) and runs until the next.
 struct Field {
     Kind kind;
@@ -13482,6 +16515,11 @@ const Field kFields[] = {
          L"Renaming a file to another extension doesn't ask \"If you change a "
          L"file name extension, the file might become unusable\" first.",
          L"\xE8AC"),
+    Header(L"Language"),
+    Pick(L"language", L"Language",
+         L"The language of the mod's sidebar, Home page, menus and this "
+         L"window.",
+         L"\xE775", kLanguageChoices),
 
     Page(L"appearance", L"Appearance",
          L"The backdrop of the window, the content panel and its separators, "
@@ -13682,6 +16720,7 @@ struct FieldDefault {
 const FieldDefault kFieldDefaults[] = {
     {L"sidebarWidth", 200, L""},
     {L"colorMode", 0, L"dark"},
+    {L"language", 0, L"en"},
     {L"theme", 0, L"windows"},
     {L"backdrop", 0, L"mica"},
     {L"backdropDarkness", 15, L""},
@@ -13771,23 +16810,23 @@ bool GetDefaultValue(Field const& field, Value* value) {
 std::wstring DescribeDefaultValue(Field const& field, Value const& value) {
     switch (field.kind) {
         case Kind::Bool:
-            return value.number ? L"On" : L"Off";
+            return value.number ? Tr(L"On") : Tr(L"Off");
         case Kind::Int:
             return std::to_wstring(value.number);
         case Kind::Choice:
             for (int i = 0; i < field.choiceCount; i++) {
                 if (value.text == field.choices[i].value)
-                    return field.choices[i].label;
+                    return Tr(field.choices[i].label);
             }
             return value.text;
         case Kind::Color:
-            return value.text.empty() ? L"Auto" : value.text;
+            return value.text.empty() ? Tr(L"Auto") : value.text;
         case Kind::Folder:
-            return value.text.empty() ? L"Empty" : value.text;
+            return value.text.empty() ? Tr(L"Empty") : value.text;
         case Kind::Font:
-            return value.text.empty() ? L"File Explorer's font" : value.text;
+            return value.text.empty() ? Tr(L"File Explorer's font") : value.text;
         case Kind::Drives:
-            return value.text.empty() ? L"All drives shown" : value.text;
+            return value.text.empty() ? Tr(L"All drives shown") : value.text;
         default:
             return L"";
     }
@@ -14299,16 +17338,16 @@ DWORD WriteModSettings(std::vector<RegEntry> entries,
 std::wstring DescribeSaveError(DWORD error) {
     switch (error) {
         case ERROR_CANCELLED:
-            return L"The administrator prompt was canceled. Windhawk keeps "
+            return Tr(L"The administrator prompt was canceled. Windhawk keeps "
                    L"mod settings in a protected registry key, so saving them "
-                   L"needs administrator approval.";
+                   L"needs administrator approval.");
         case ERROR_FILE_NOT_FOUND:
-            return L"The settings of this mod weren't found in the registry. "
+            return Tr(L"The settings of this mod weren't found in the registry. "
                    L"Saving from this window requires the installed (not "
-                   L"portable) version of Windhawk.";
+                   L"portable) version of Windhawk.");
         default:
-            return L"Writing the settings failed (error " +
-                   std::to_wstring(error) + L").";
+            return TrF(L"Writing the settings failed (error {0}).",
+                       {std::to_wstring(error)});
     }
 }
 
@@ -14585,8 +17624,8 @@ bool ReadSettingsYaml(std::wstring const& yaml,
 
         size_t colon = FindYamlUnquoted(text, L':');
         if (colon == std::wstring::npos) {
-            *error = L"Line " + std::to_wstring(number) +
-                     L": expected \"name: value\".";
+            *error = TrF(L"Line {0}: expected \"name: value\".",
+                         {std::to_wstring(number)});
             return false;
         }
         std::wstring key = TrimText(text.substr(0, colon));
@@ -14602,8 +17641,8 @@ bool ReadSettingsYaml(std::wstring const& yaml,
         }
         std::wstring value;
         if (!ParseYamlScalar(rest, &value)) {
-            *error = L"Line " + std::to_wstring(number) +
-                     L": the quoted value isn't closed.";
+            *error = TrF(L"Line {0}: the quoted value isn't closed.",
+                         {std::to_wstring(number)});
             return false;
         }
         if (rest == L"[]" || rest == L"{}")
@@ -14772,14 +17811,15 @@ bool ImportSettingsText(std::wstring const& text,
         wdj::JsonValue value{nullptr};
         if (!wdj::JsonValue::TryParse(text, value) ||
             value.ValueType() != wdj::JsonValueType::Object) {
-            *error = L"The file isn't a valid JSON object.";
+            *error = Tr(L"The file isn't a valid JSON object.");
             return false;
         }
         FlattenJsonSettings(value, std::wstring(), &root);
     } else {
         std::wstring parseError;
         if (!ReadSettingsYaml(text, &root, &parseError)) {
-            *error = L"The file isn't valid YAML. " + parseError;
+            *error = Tr(L"The file isn't valid YAML.") +
+                     std::wstring(L" ") + parseError;
             return false;
         }
     }
@@ -14831,8 +17871,7 @@ bool ImportSettingsText(std::wstring const& text,
     if (ImportMenuItems(root, items))
         recognized++;
     if (recognized == 0) {
-        *error = std::wstring(L"The file doesn't contain ") + kModName +
-                 L" settings.";
+        *error = TrF(L"The file doesn't contain {0} settings.", {kModName});
         return false;
     }
     return true;
@@ -14908,12 +17947,6 @@ constexpr COMDLG_FILTERSPEC kExportFileFilters[] = {
     {L"JSON", L"*.json"},
 };
 
-constexpr COMDLG_FILTERSPEC kImportFileFilters[] = {
-    {L"Explorer New Look settings (YAML, JSON)", L"*.yaml;*.yml;*.json"},
-    {L"YAML", L"*.yaml;*.yml"},
-    {L"JSON", L"*.json"},
-    {L"All files", L"*.*"},
-};
 
 std::wstring BrowseForOpenFile(HWND owner) {
     winrt::com_ptr<IFileOpenDialog> dialog;
@@ -14922,8 +17955,14 @@ std::wstring BrowseForOpenFile(HWND owner) {
                                 IID_PPV_ARGS(dialog.put())))) {
         return std::wstring();
     }
-    dialog->SetTitle(L"Import settings");
-    dialog->SetFileTypes(ARRAYSIZE(kImportFileFilters), kImportFileFilters);
+    COMDLG_FILTERSPEC filters[] = {
+        {Tr(L"Explorer New Look settings (YAML, JSON)"), L"*.yaml;*.yml;*.json"},
+        {L"YAML", L"*.yaml;*.yml"},
+        {L"JSON", L"*.json"},
+        {Tr(L"All files"), L"*.*"},
+    };
+    dialog->SetTitle(Tr(L"Import settings"));
+    dialog->SetFileTypes(ARRAYSIZE(filters), filters);
     DWORD options = 0;
     dialog->GetOptions(&options);
     dialog->SetOptions(options | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST |
@@ -14944,10 +17983,10 @@ std::wstring BrowseForProgram(HWND owner) {
         return std::wstring();
     }
     COMDLG_FILTERSPEC filters[] = {
-        {L"Programs", L"*.exe;*.bat;*.cmd;*.ps1;*.msc;*.com;*.lnk"},
-        {L"All files", L"*.*"},
+        {Tr(L"Programs"), L"*.exe;*.bat;*.cmd;*.ps1;*.msc;*.com;*.lnk"},
+        {Tr(L"All files"), L"*.*"},
     };
-    dialog->SetTitle(L"Choose a program, file or folder");
+    dialog->SetTitle(Tr(L"Choose a program, file or folder"));
     dialog->SetFileTypes(ARRAYSIZE(filters), filters);
     DWORD options = 0;
     dialog->GetOptions(&options);
@@ -14969,7 +18008,7 @@ std::wstring BrowseForFolder(HWND owner, std::wstring const& current) {
                                 IID_PPV_ARGS(dialog.put())))) {
         return std::wstring();
     }
-    dialog->SetTitle(L"Choose a folder");
+    dialog->SetTitle(Tr(L"Choose a folder"));
     DWORD options = 0;
     dialog->GetOptions(&options);
     dialog->SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM |
@@ -15001,7 +18040,7 @@ std::wstring BrowseForSaveFile(HWND owner) {
                                 IID_PPV_ARGS(dialog.put())))) {
         return std::wstring();
     }
-    dialog->SetTitle(L"Export settings");
+    dialog->SetTitle(Tr(L"Export settings"));
     dialog->SetFileTypes(ARRAYSIZE(kExportFileFilters), kExportFileFilters);
     dialog->SetDefaultExtension(L"yaml");
     dialog->SetFileName(L"explorer-new-look-settings.yaml");
@@ -15146,6 +18185,7 @@ class Window {
     void LoadStyles();
     mux::Style FindStyle(PCWSTR key);
     mux::UIElement BuildRoot();
+    void ApplySavedLanguage();
     void ApplyTheme();
     void ShowPage(std::wstring const& tag);
 
@@ -15374,7 +18414,7 @@ bool Window::Create(HWND hHintWnd) {
     GetMonitorInfoW(monitor, &monitorInfo);
     RECT work = monitorInfo.rcWork;
 
-    std::wstring title = std::wstring(kModName) + L" Settings";
+    std::wstring title = TrF(L"{0} Settings", {kModName});
     m_hwnd = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP, kClassName,
                              title.c_str(), WS_OVERLAPPEDWINDOW, work.left,
                              work.top, 800, 600, nullptr, nullptr,
@@ -15420,7 +18460,8 @@ bool Window::Create(HWND hHintWnd) {
         std::wstring error = DescribeCurrentException();
         Wh_Log(L"The settings window couldn't be opened: %s", error.c_str());
         std::wstring text =
-            L"The settings window couldn't be opened.\n\nError: " + error;
+            TrF(L"The settings window couldn't be opened.\n\nError: {0}",
+                {error});
         MessageBoxW(nullptr, text.c_str(), title.c_str(),
                     MB_ICONERROR | MB_SETFOREGROUND);
         return false;
@@ -15746,6 +18787,7 @@ void Window::ApplyTheme() {
 
 mux::UIElement Window::BuildRoot() {
     LoadStyles();
+    m_navButtons.clear();
 
     m_root = muxc::Grid();
     if (m_resources)
@@ -15784,9 +18826,10 @@ mux::UIElement Window::BuildRoot() {
     auto creditInlines = creditText.Inlines();
     muxd::Run createdWith;
 #ifdef WH_MOD_VERSION
-    createdWith.Text(L"v" WH_MOD_VERSION L" | Created with ");
+    createdWith.Text(L"v" WH_MOD_VERSION L" | " +
+                     std::wstring(Tr(L"Created with")) + L" ");
 #else
-    createdWith.Text(L"Created with ");
+    createdWith.Text(std::wstring(Tr(L"Created with")) + L" ");
 #endif
     creditInlines.Append(createdWith);
     muxd::Run heart;
@@ -15795,7 +18838,7 @@ mux::UIElement Window::BuildRoot() {
         muxm::SolidColorBrush(winrt::Windows::UI::Color{255, 0xF0, 0x4A, 0x5E}));
     creditInlines.Append(heart);
     muxd::Run by;
-    by.Text(L" by\xA0");
+    by.Text(L" " + std::wstring(Tr(L"by")) + L"\xA0");
     creditInlines.Append(by);
     credit.Children().Append(creditText);
 
@@ -15810,17 +18853,17 @@ mux::UIElement Window::BuildRoot() {
     authorLink.MinHeight(0);
     authorLink.VerticalAlignment(mux::VerticalAlignment::Center);
     muxc::ToolTipService::SetToolTip(authorLink,
-                                     BoxString(L"Developer homepage"));
+                                     BoxString(Tr(L"Developer homepage")));
     authorLink.Click([](wf::IInspectable const&, mux::RoutedEventArgs const&) {
         OpenUrl(kHomepageUrl);
     });
     credit.Children().Append(authorLink);
 
-    auto donateButton = MakeTextButton(L"Donate");
+    auto donateButton = MakeTextButton(Tr(L"Donate"));
     donateButton.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
     donateButton.Margin({16, 8, 16, 0});
     muxc::ToolTipService::SetToolTip(
-        donateButton, BoxString(L"Support the development of this mod"));
+        donateButton, BoxString(Tr(L"Support the development of this mod")));
     donateButton.Click(
         [](wf::IInspectable const&, mux::RoutedEventArgs const&) {
             OpenUrl(kDonateUrl);
@@ -15831,19 +18874,19 @@ mux::UIElement Window::BuildRoot() {
     transferButtons.Margin({16, 8, 16, 0});
     AddGridColumn(transferButtons, StarLength());
     AddGridColumn(transferButtons, StarLength());
-    auto importButton = MakeTextButton(L"Import");
+    auto importButton = MakeTextButton(Tr(L"Import"));
     importButton.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
     muxc::ToolTipService::SetToolTip(importButton,
-                                     BoxString(L"Import settings from a file"));
+                                     BoxString(Tr(L"Import settings from a file")));
     importButton.Click(
         [this](wf::IInspectable const&, mux::RoutedEventArgs const&) {
             PostMessageW(m_hwnd, kMsgImport, 0, 0);
         });
     transferButtons.Children().Append(importButton);
-    auto exportButton = MakeTextButton(L"Export");
+    auto exportButton = MakeTextButton(Tr(L"Export"));
     exportButton.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
     muxc::ToolTipService::SetToolTip(
-        exportButton, BoxString(L"Export all settings to a file"));
+        exportButton, BoxString(Tr(L"Export all settings to a file")));
     exportButton.Click(
         [this](wf::IInspectable const&, mux::RoutedEventArgs const&) {
             PostMessageW(m_hwnd, kMsgExport, 0, 0);
@@ -15883,7 +18926,7 @@ mux::UIElement Window::BuildRoot() {
         icon.VerticalAlignment(mux::VerticalAlignment::Center);
         itemContent.Children().Append(icon);
         muxc::TextBlock text;
-        text.Text(page.title);
+        text.Text(Tr(page.title));
         text.FontSize(14);
         text.VerticalAlignment(mux::VerticalAlignment::Center);
         itemContent.Children().Append(text);
@@ -15893,7 +18936,8 @@ mux::UIElement Window::BuildRoot() {
             navItem.Style(navItemStyle);
         navItem.GroupName(L"SettingsNavigation");
         navItem.Content(itemContent);
-        mux::Automation::AutomationProperties::SetName(navItem, page.title);
+        mux::Automation::AutomationProperties::SetName(navItem,
+                                                       Tr(page.title));
         navItem.Checked(
             [this, tag](wf::IInspectable const&, mux::RoutedEventArgs const&) {
                 if (tag != m_currentPage)
@@ -15944,13 +18988,13 @@ mux::UIElement Window::BuildRoot() {
     muxc::Grid::SetColumn(m_savingRing, 1);
     footerGrid.Children().Append(m_savingRing);
 
-    m_discardButton = MakeTextButton(L"Discard changes");
+    m_discardButton = MakeTextButton(Tr(L"Discard changes"));
     m_discardButton.Click([this](wf::IInspectable const&,
                                  mux::RoutedEventArgs const&) { Discard(); });
     muxc::Grid::SetColumn(m_discardButton, 2);
     footerGrid.Children().Append(m_discardButton);
 
-    m_saveButton = MakeTextButton(L"Save");
+    m_saveButton = MakeTextButton(Tr(L"Save"));
     m_saveButton.MinWidth(120);
     if (auto style = FindStyle(L"AccentButtonStyle"))
         m_saveButton.Style(style);
@@ -16009,12 +19053,33 @@ mux::UIElement Window::BuildRoot() {
         true);
 
     ApplyTheme();
-    if (firstItem)
-        firstItem.IsChecked(true);
-    if (m_currentPage.empty() && !m_navButtons.empty())
-        ShowPage(m_navButtons.front().first);
+    // The first page, or the page shown before a rebuild (a new language).
+    std::wstring page = m_currentPage;
+    if (page.empty() && !m_navButtons.empty())
+        page = m_navButtons.front().first;
+    m_currentPage = page;  // So that checking its button doesn't show it again.
+    for (auto const& [tag, item] : m_navButtons) {
+        if (tag == page)
+            item.IsChecked(true);
+    }
+    if (!page.empty())
+        ShowPage(page);
     UpdateFooter();
     return m_root;
+}
+
+// Shows the window in the language of the saved settings, if it changed.
+void Window::ApplySavedLanguage() {
+    int index = FieldIndex(L"language");
+    if (index < 0)
+        return;
+    int language = LanguageFromSetting(m_saved[index].text.c_str());
+    if (language == g_language)
+        return;
+    // The settings change notification sets it too, a moment later.
+    g_language = language;
+    SetWindowTextW(m_hwnd, TrF(L"{0} Settings", {kModName}).c_str());
+    m_source.Content(BuildRoot());
 }
 
 void Window::ShowPage(std::wstring const& tag) {
@@ -16137,8 +19202,8 @@ muxc::Border Window::MakeCard(PCWSTR glyph,
         resetButton.VerticalAlignment(mux::VerticalAlignment::Center);
         resetButton.Content(MakeGlyph(L"\xE777", 12));
         std::wstring tooltip =
-            L"Restore the default (" +
-            DescribeDefaultValue(kFields[fieldIndex], defaultValue) + L")";
+            TrF(L"Restore the default ({0})",
+                {DescribeDefaultValue(kFields[fieldIndex], defaultValue)});
         muxc::ToolTipService::SetToolTip(resetButton, BoxString(tooltip));
         winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
             resetButton, tooltip);
@@ -16225,7 +19290,7 @@ mux::FrameworkElement Window::MakeSegmentedControl(int index) {
     }
     for (int i = 0; i < field.choiceCount; i++) {
         muxc::Primitives::ToggleButton button;
-        button.Content(BoxString(field.choices[i].label));
+        button.Content(BoxString(Tr(field.choices[i].label)));
         button.MinWidth(88);
         double left = i == 0 ? 4 : 0;
         double right = i == field.choiceCount - 1 ? 4 : 0;
@@ -16350,7 +19415,8 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
             comboBox.MinWidth(200);
             int selected = 0;
             for (int i = 0; i < field.choiceCount; i++) {
-                comboBox.Items().Append(BoxString(field.choices[i].label));
+                comboBox.Items().Append(
+                    BoxString(Tr(field.choices[i].label)));
                 if (m_values[index].text == field.choices[i].value)
                     selected = i;
             }
@@ -16390,7 +19456,7 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
                              }) == families.end()) {
                 families.insert(families.begin(), current);
             }
-            comboBox.Items().Append(BoxString(L"File Explorer's font"));
+            comboBox.Items().Append(BoxString(Tr(L"File Explorer's font")));
             int selected = 0;
             for (size_t i = 0; i < families.size(); i++) {
                 comboBox.Items().Append(BoxString(families[i]));
@@ -16431,9 +19497,9 @@ mux::FrameworkElement Window::MakeFieldControl(int index) {
                 OnModelChanged();
             });
             panel.Children().Append(box);
-            auto browseButton = MakeTextButton(L"Browse");
+            auto browseButton = MakeTextButton(Tr(L"Browse"));
             muxc::ToolTipService::SetToolTip(browseButton,
-                                             BoxString(L"Choose a folder"));
+                                             BoxString(Tr(L"Choose a folder")));
             browseButton.Click([this, index](wf::IInspectable const&,
                                              mux::RoutedEventArgs const&) {
                 PostMessageW(m_hwnd, kMsgBrowseFolder, (WPARAM)index, 0);
@@ -16465,7 +19531,7 @@ mux::FrameworkElement Window::MakeColorControl(int index) {
         swatch.Style(style);
     swatchButton.Content(swatch);
     muxc::ToolTipService::SetToolTip(swatchButton,
-                                     BoxString(L"Choose a color"));
+                                     BoxString(Tr(L"Choose a color")));
     swatchButton.Click(
         [this, index](wf::IInspectable const&, mux::RoutedEventArgs const&) {
             PostMessageW(m_hwnd, kMsgPickColor, (WPARAM)index, 0);
@@ -16475,7 +19541,7 @@ mux::FrameworkElement Window::MakeColorControl(int index) {
     muxc::TextBox box;
     box.Width(120);
     box.MaxLength(7);
-    box.PlaceholderText(L"Auto");
+    box.PlaceholderText(Tr(L"Auto"));
     box.Text(m_values[index].text);
     box.TextChanged([this, index](wf::IInspectable const& sender,
                                   muxc::TextChangedEventArgs const&) {
@@ -16486,9 +19552,9 @@ mux::FrameworkElement Window::MakeColorControl(int index) {
     });
     panel.Children().Append(box);
 
-    auto autoButton = MakeTextButton(L"Auto");
+    auto autoButton = MakeTextButton(Tr(L"Auto"));
     muxc::ToolTipService::SetToolTip(autoButton,
-                                     BoxString(L"Use the automatic color"));
+                                     BoxString(Tr(L"Use the automatic color")));
     autoButton.Click(
         [this, index](wf::IInspectable const&, mux::RoutedEventArgs const&) {
             auto it = m_colorControls.find(index);
@@ -16634,7 +19700,7 @@ mux::FrameworkElement Window::MakePresetTile(int index, int preset) {
     grid.Children().Append(preview);
 
     muxc::TextBlock label;
-    label.Text(field.choices[preset].label);
+    label.Text(Tr(field.choices[preset].label));
     label.HorizontalAlignment(mux::HorizontalAlignment::Center);
     label.VerticalAlignment(mux::VerticalAlignment::Center);
     label.TextTrimming(mux::TextTrimming::CharacterEllipsis);
@@ -16645,7 +19711,7 @@ mux::FrameworkElement Window::MakePresetTile(int index, int preset) {
     border.Child(grid);
 
     winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
-        border, field.choices[preset].label);
+        border, Tr(field.choices[preset].label));
     border.Tapped([this, index, preset](wf::IInspectable const&,
                                         mux::Input::TappedRoutedEventArgs const&) {
         SelectPreset(index, preset);
@@ -16675,7 +19741,7 @@ mux::FrameworkElement Window::MakePresetTile(int index, int preset) {
 // The "Themes" section header, with a button which restores the default
 // theme, shown while another one is selected.
 mux::FrameworkElement Window::BuildThemesHeader(int index) {
-    auto header = MakeText(L"Themes", m_sectionHeaderStyle);
+    auto header = MakeText(Tr(L"Themes"), m_sectionHeaderStyle);
     if (!m_sectionHeaderStyle)
         header.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
     muxc::StackPanel row;
@@ -16704,8 +19770,8 @@ mux::FrameworkElement Window::BuildThemesHeader(int index) {
     resetButton.VerticalAlignment(mux::VerticalAlignment::Center);
     resetButton.Content(MakeGlyph(L"\xE777", 12));
     std::wstring tooltip =
-        L"Restore the default (" +
-        DescribeDefaultValue(kFields[index], defaultValue) + L")";
+        TrF(L"Restore the default ({0})",
+            {DescribeDefaultValue(kFields[index], defaultValue)});
     muxc::ToolTipService::SetToolTip(resetButton, BoxString(tooltip));
     winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetName(
         resetButton, tooltip);
@@ -16842,7 +19908,8 @@ mux::FrameworkElement Window::BuildPage(int pageIndex) {
     panel.Margin({36, 24, 36, 36});
     panel.MaxWidth(1000);
     panel.Children().Append(
-        MakePageHeader(page.title, page.description ? page.description : L""));
+        MakePageHeader(Tr(page.title),
+                       page.description ? Tr(page.description) : L""));
 
     bool first = true;
     for (int i = pageIndex + 1; i < kFieldCount; i++) {
@@ -16864,8 +19931,9 @@ mux::FrameworkElement Window::BuildPage(int pageIndex) {
                 wcscmp(kFields[i + 1].key ? kFields[i + 1].key : L"",
                        L"colorMode") == 0) {
                 auto const& mode = kFields[i + 1];
-                auto card = MakeCard(mode.glyph, mode.title,
-                                     mode.description ? mode.description : L"",
+                auto card = MakeCard(mode.glyph, Tr(mode.title),
+                                     mode.description ? Tr(mode.description)
+                                                      : L"",
                                      MakeFieldControl(i + 1), i + 1);
                 panel.Children().Append(card);
                 m_cards.insert_or_assign(i + 1, card);
@@ -16874,15 +19942,16 @@ mux::FrameworkElement Window::BuildPage(int pageIndex) {
             gallery.Margin({0, 4, 0, 4});
             panel.Children().Append(MakeGroup(gallery));
         } else if (field.kind == Kind::Header) {
-            auto header = MakeText(field.title, m_sectionHeaderStyle);
+            auto header = MakeText(Tr(field.title), m_sectionHeaderStyle);
             if (!m_sectionHeaderStyle) {
                 header.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
                 header.Margin({1, 28, 0, 8});
             }
             panel.Children().Append(header);
         } else {
-            auto card = MakeCard(field.glyph, field.title,
-                                 field.description ? field.description : L"",
+            auto card = MakeCard(field.glyph, Tr(field.title),
+                                 field.description ? Tr(field.description)
+                                                   : L"",
                                  MakeFieldControl(i), i);
             if (first)
                 card.Margin({0, 24, 0, 4});
@@ -17081,9 +20150,9 @@ void Window::ResetField(int index) {
 void Window::UpdateFooter() {
     if (!m_statusText)
         return;
-    m_statusText.Text(m_saving  ? L"Saving\x2026"
-                      : m_dirty ? L"You have unsaved changes."
-                                : L"No unsaved changes.");
+    m_statusText.Text(m_saving  ? Tr(L"Saving\x2026")
+                      : m_dirty ? Tr(L"You have unsaved changes.")
+                                : Tr(L"No unsaved changes."));
     m_savingRing.IsActive(m_saving);
     m_savingRing.Visibility(m_saving ? mux::Visibility::Visible
                                      : mux::Visibility::Collapsed);
@@ -17111,8 +20180,8 @@ void Window::Save(bool closeAfter) {
     if (!StartWorkerThread(SaveThread, job)) {
         delete job;
         ShowMessage(muxc::InfoBarSeverity::Error,
-                    L"Couldn't save the settings",
-                    L"The save thread couldn't be started.");
+                    Tr(L"Couldn't save the settings"),
+                    Tr(L"The save thread couldn't be started."));
         return;
     }
 
@@ -17134,13 +20203,14 @@ void Window::OnSaveCompleted(DWORD result) {
             DestroyWindow(m_hwnd);
             return;
         }
-        ShowMessage(muxc::InfoBarSeverity::Success, L"Settings saved",
-                    L"File Explorer applies them in a moment.");
+        ApplySavedLanguage();
+        ShowMessage(muxc::InfoBarSeverity::Success, Tr(L"Settings saved"),
+                    Tr(L"File Explorer applies them in a moment."));
     } else {
         std::wstring error = DescribeSaveError(result);
         Wh_Log(L"Saving failed: %s", error.c_str());
         ShowMessage(muxc::InfoBarSeverity::Error,
-                    L"Couldn't save the settings", error);
+                    Tr(L"Couldn't save the settings"), error);
     }
     m_closeAfterSave = false;
     UpdateFooter();
@@ -17179,13 +20249,13 @@ void Window::ShowUnsavedChangesDialog() {
             dialog.Style(style);
         dialog.XamlRoot(m_root.XamlRoot());
         dialog.RequestedTheme(m_root.RequestedTheme());
-        dialog.Title(BoxString(L"Save your changes?"));
-        dialog.Content(BoxString(std::wstring(L"Your changes to the ") +
-                                 kModName +
-                                 L" settings haven't been saved yet."));
-        dialog.PrimaryButtonText(L"Save");
-        dialog.SecondaryButtonText(L"Don't save");
-        dialog.CloseButtonText(L"Cancel");
+        dialog.Title(BoxString(Tr(L"Save your changes?")));
+        dialog.Content(BoxString(
+            TrF(L"Your changes to the {0} settings haven't been saved yet.",
+                {kModName})));
+        dialog.PrimaryButtonText(Tr(L"Save"));
+        dialog.SecondaryButtonText(Tr(L"Don't save"));
+        dialog.CloseButtonText(Tr(L"Cancel"));
         dialog.DefaultButton(muxc::ContentDialogButton::Primary);
         m_dialog = dialog;
 
@@ -17274,12 +20344,12 @@ void Window::ExportSettings() {
     bool isJson = LowerText(PathFindExtensionW(path.c_str())) == L".json";
     if (WriteUtf8File(path, isJson ? BuildSettingsJson(entries)
                                    : BuildSettingsYaml(entries))) {
-        ShowMessage(muxc::InfoBarSeverity::Success, L"Settings exported", path);
+        ShowMessage(muxc::InfoBarSeverity::Success, Tr(L"Settings exported"), path);
     } else {
         ShowMessage(muxc::InfoBarSeverity::Error,
-                    L"Couldn't export the settings",
-                    L"Writing " + path + L" failed (error " +
-                        std::to_wstring(GetLastError()) + L").");
+                    Tr(L"Couldn't export the settings"),
+                    TrF(L"Writing {0} failed (error {1}).",
+                        {path, std::to_wstring(GetLastError())}));
     }
 }
 
@@ -17297,7 +20367,7 @@ void Window::ImportSettings() {
     std::wstring error;
     if (text.empty()) {
         error =
-            L"The file couldn't be read, or it's empty or larger than 1 MB.";
+            Tr(L"The file couldn't be read, or it's empty or larger than 1 MB.");
     } else if (ImportSettingsText(text, IsJsonSettingsFile(path, text),
                                   &imported, &importedItems, &error)) {
         m_values = imported;
@@ -17305,11 +20375,11 @@ void Window::ImportSettings() {
         m_selectedItem = -1;
         ShowPage(m_currentPage);
         OnModelChanged();
-        ShowMessage(muxc::InfoBarSeverity::Success, L"Settings imported",
-                    L"Review them, then click Save to apply them.");
+        ShowMessage(muxc::InfoBarSeverity::Success, Tr(L"Settings imported"),
+                    Tr(L"Review them, then click Save to apply them."));
         return;
     }
-    ShowMessage(muxc::InfoBarSeverity::Error, L"Couldn't import the settings",
+    ShowMessage(muxc::InfoBarSeverity::Error, Tr(L"Couldn't import the settings"),
                 error);
 }
 
@@ -17344,7 +20414,7 @@ PCWSTR MenuActionGlyph(MenuAction action) {
 }
 
 std::wstring DescribeMenuItem(CustomMenuItem const& item) {
-    std::wstring text = kMenuActions[(int)item.action].label;
+    std::wstring text = Tr(kMenuActions[(int)item.action].label);
     if ((item.action == MenuAction::Run || item.action == MenuAction::Open) &&
         !item.command.empty()) {
         text += L": " + item.command;
@@ -17352,11 +20422,12 @@ std::wstring DescribeMenuItem(CustomMenuItem const& item) {
             text += L" " + item.arguments;
     }
     if (!item.submenu.empty())
-        text += L" \xB7 in " + item.submenu;
+        text += L" \xB7 " + TrF(L"in {0}", {item.submenu});
     if (item.showFor != MenuShowFor::Always)
-        text += std::wstring(L" \xB7 ") + kMenuShowFor[(int)item.showFor].label;
+        text += std::wstring(L" \xB7 ") +
+                Tr(kMenuShowFor[(int)item.showFor].label);
     if (item.admin && item.action == MenuAction::Run)
-        text += L" \xB7 as administrator";
+        text += L" \xB7 " + std::wstring(Tr(L"as administrator"));
     return text;
 }
 
@@ -17398,30 +20469,30 @@ mux::FrameworkElement Window::BuildMenuItemsEditor() {
     muxc::StackPanel commands;
     commands.Orientation(muxc::Orientation::Horizontal);
     commands.Spacing(8);
-    auto addButton = MakeIconButton(L"\xE710", L"Add item", nullptr);
+    auto addButton = MakeIconButton(L"\xE710", Tr(L"Add item"), nullptr);
     if (auto style = FindStyle(L"AccentButtonStyle"))
         addButton.Style(style);
     addButton.Click([this](auto&&, auto&&) { AddMenuItem(false); });
     commands.Children().Append(addButton);
-    auto separatorButton = MakeIconButton(L"\xE76F", L"Add separator", nullptr);
+    auto separatorButton = MakeIconButton(L"\xE76F", Tr(L"Add separator"), nullptr);
     separatorButton.Click([this](auto&&, auto&&) { AddMenuItem(true); });
     commands.Children().Append(separatorButton);
-    m_itemUpButton = MakeIconButton(L"\xE74A", nullptr, L"Move up");
+    m_itemUpButton = MakeIconButton(L"\xE74A", nullptr, Tr(L"Move up"));
     m_itemUpButton.Click([this](auto&&, auto&&) { MoveMenuItem(-1); });
     commands.Children().Append(m_itemUpButton);
-    m_itemDownButton = MakeIconButton(L"\xE74B", nullptr, L"Move down");
+    m_itemDownButton = MakeIconButton(L"\xE74B", nullptr, Tr(L"Move down"));
     m_itemDownButton.Click([this](auto&&, auto&&) { MoveMenuItem(1); });
     commands.Children().Append(m_itemDownButton);
-    m_itemDuplicateButton = MakeIconButton(L"\xE8C8", nullptr, L"Duplicate");
+    m_itemDuplicateButton = MakeIconButton(L"\xE8C8", nullptr, Tr(L"Duplicate"));
     m_itemDuplicateButton.Click([this](auto&&, auto&&) { DuplicateMenuItem(); });
     commands.Children().Append(m_itemDuplicateButton);
-    m_itemDeleteButton = MakeIconButton(L"\xE74D", nullptr, L"Delete");
+    m_itemDeleteButton = MakeIconButton(L"\xE74D", nullptr, Tr(L"Delete"));
     m_itemDeleteButton.Click([this](auto&&, auto&&) { DeleteMenuItem(); });
     commands.Children().Append(m_itemDeleteButton);
     toolbar.Children().Append(commands);
     auto defaultsButton =
-        MakeIconButton(L"\xE777", L"Restore defaults",
-                       L"Replace the items with the default ones");
+        MakeIconButton(L"\xE777", Tr(L"Restore defaults"),
+                       Tr(L"Replace the items with the default ones"));
     defaultsButton.Click([this](auto&&, auto&&) {
         m_items = DefaultMenuItems();
         m_selectedItem = -1;
@@ -17538,8 +20609,8 @@ void Window::UpdateMenuItemRow(int index) {
     auto& row = m_itemRows[index];
     row.icon.Glyph(MenuActionGlyph(item.action));
     bool separator = item.action == MenuAction::Separator;
-    std::wstring title = separator ? L"Separator"
-                         : item.name.empty() ? L"(unnamed)"
+    std::wstring title = separator ? Tr(L"Separator")
+                         : item.name.empty() ? Tr(L"(unnamed)")
                                              : item.name;
     if (!separator) {
         // Without the access key marker.
@@ -17557,8 +20628,8 @@ void Window::UpdateMenuItemRow(int index) {
     row.title.Text(title);
     row.title.Opacity(separator ? 0.7 : 1.0);
     row.details.Text(separator ? (item.submenu.empty()
-                                      ? std::wstring(L"Between items")
-                                      : L"In " + item.submenu)
+                                      ? std::wstring(Tr(L"Between items"))
+                                      : TrF(L"In {0}", {item.submenu}))
                                : DescribeMenuItem(item));
 }
 
@@ -17619,9 +20690,9 @@ void Window::BuildMenuItemEditor() {
     CustomMenuItem* item = SelectedMenuItem();
     if (!item) {
         auto hint = MakeText(m_items.empty()
-                                 ? L"The menu has no items. Add one with Add "
-                                   L"item, or click Restore defaults."
-                                 : L"Select an item to edit it.",
+                                 ? Tr(L"The menu has no items. Add one with Add "
+                                   L"item, or click Restore defaults.")
+                                 : Tr(L"Select an item to edit it."),
                              m_secondaryTextStyle);
         hint.Margin({2, 4, 0, 0});
         m_itemEditorHost.Children().Append(hint);
@@ -17630,7 +20701,7 @@ void Window::BuildMenuItemEditor() {
     m_loadingItemEditor = true;
     int index = m_selectedItem;
 
-    auto header = MakeText(L"Item", m_sectionHeaderStyle);
+    auto header = MakeText(Tr(L"Item"), m_sectionHeaderStyle);
     if (!m_sectionHeaderStyle) {
         header.FontWeight(winrt::Windows::UI::Text::FontWeight{600});
         header.Margin({1, 20, 0, 8});
@@ -17696,17 +20767,17 @@ void Window::BuildMenuItemEditor() {
 
     m_itemName = muxc::TextBox();
     m_itemName.Text(item->name);
-    m_itemName.PlaceholderText(L"Text of the item");
+    m_itemName.PlaceholderText(Tr(L"Text of the item"));
     m_itemName.TextChanged(onText(
         [](CustomMenuItem& it, std::wstring const& v) { it.name = v; }));
-    addRow(L"Name", L"An & before a letter makes it the access key.",
+    addRow(Tr(L"Name"), Tr(L"An & before a letter makes it the access key."),
            m_itemName);
     m_itemNamedControls.push_back(m_itemName);
 
     m_itemAction = muxc::ComboBox();
     m_itemAction.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
     for (auto const& action : kMenuActions)
-        m_itemAction.Items().Append(BoxString(action.label));
+        m_itemAction.Items().Append(BoxString(Tr(action.label)));
     m_itemAction.SelectedIndex((int)item->action);
     m_itemAction.SelectionChanged([this, index](auto&&, auto&&) {
         if (m_loadingItemEditor || index != m_selectedItem)
@@ -17718,19 +20789,20 @@ void Window::BuildMenuItemEditor() {
         UpdateMenuItemEditorState();
         OnMenuItemEdited();
     });
-    addRow(L"Action", nullptr, m_itemAction);
+    addRow(Tr(L"Action"), nullptr, m_itemAction);
 
     m_itemCommand = muxc::TextBox();
     m_itemCommand.Text(item->command);
-    m_itemCommand.PlaceholderText(L"For example wt.exe, or a folder or URL");
+    m_itemCommand.PlaceholderText(
+        Tr(L"For example wt.exe, or a folder or URL"));
     m_itemCommand.TextChanged(onText(
         [](CustomMenuItem& it, std::wstring const& v) { it.command = v; }));
-    auto commandBrowse = MakeTextButton(L"Browse\x2026");
+    auto commandBrowse = MakeTextButton(Tr(L"Browse\x2026"));
     commandBrowse.Click([this, index](auto&&, auto&&) {
         PostMessageW(m_hwnd, kMsgBrowseCommand, (WPARAM)index, 0);
     });
-    addRow(L"Program or path",
-           L"Placeholders and environment variables can be used.",
+    addRow(Tr(L"Program or path"),
+           Tr(L"Placeholders and environment variables can be used."),
            withButtons(m_itemCommand, {commandBrowse}));
     m_itemCommandControls.push_back(m_itemCommand);
     m_itemCommandControls.push_back(commandBrowse);
@@ -17740,19 +20812,19 @@ void Window::BuildMenuItemEditor() {
     m_itemArguments.TextChanged(onText(
         [](CustomMenuItem& it, std::wstring const& v) { it.arguments = v; }));
     muxc::DropDownButton placeholders;
-    placeholders.Content(BoxString(L"Insert"));
+    placeholders.Content(BoxString(Tr(L"Insert")));
     muxc::ToolTipService::SetToolTip(placeholders,
-                                     BoxString(L"Insert a placeholder"));
+                                     BoxString(Tr(L"Insert a placeholder")));
     muxc::MenuFlyout placeholderMenu;
     placeholderMenu.Placement(
         mux::Controls::Primitives::FlyoutPlacementMode::BottomEdgeAlignedRight);
-    static const std::pair<PCWSTR, PCWSTR> kPlaceholders[] = {
-        {L"\"%folder%\"", L"The current folder"},
-        {L"%selected%", L"All selected items, each in quotes"},
-        {L"\"%first%\"", L"The first selected item"},
-        {L"%name%", L"The name of the first selected item"},
-        {L"\"%path%\"", L"The first selected item, or the current folder"},
-        {L"%count%", L"The number of selected items"},
+    const std::pair<PCWSTR, PCWSTR> kPlaceholders[] = {
+        {L"\"%folder%\"", Tr(L"The current folder")},
+        {L"%selected%", Tr(L"All selected items, each in quotes")},
+        {L"\"%first%\"", Tr(L"The first selected item")},
+        {L"%name%", Tr(L"The name of the first selected item")},
+        {L"\"%path%\"", Tr(L"The first selected item, or the current folder")},
+        {L"%count%", Tr(L"The number of selected items")},
     };
     for (auto const& [placeholder, label] : kPlaceholders) {
         muxc::MenuFlyoutItem entry;
@@ -17777,7 +20849,7 @@ void Window::BuildMenuItemEditor() {
         placeholderMenu.Items().Append(entry);
     }
     placeholders.Flyout(placeholderMenu);
-    addRow(L"Arguments", L"For Run a program.",
+    addRow(Tr(L"Arguments"), Tr(L"For Run a program."),
            withButtons(m_itemArguments, {placeholders}));
     m_itemRunControls.push_back(m_itemArguments);
     m_itemRunControls.push_back(placeholders);
@@ -17785,7 +20857,7 @@ void Window::BuildMenuItemEditor() {
     m_itemShowFor = muxc::ComboBox();
     m_itemShowFor.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
     for (auto const& showFor : kMenuShowFor)
-        m_itemShowFor.Items().Append(BoxString(showFor.label));
+        m_itemShowFor.Items().Append(BoxString(Tr(showFor.label)));
     m_itemShowFor.SelectedIndex((int)item->showFor);
     m_itemShowFor.SelectionChanged([this, index](auto&&, auto&&) {
         if (m_loadingItemEditor || index != m_selectedItem)
@@ -17796,15 +20868,15 @@ void Window::BuildMenuItemEditor() {
         m_items[index].showFor = static_cast<MenuShowFor>(selected);
         OnMenuItemEdited();
     });
-    addRow(L"Show", nullptr, m_itemShowFor);
+    addRow(Tr(L"Show"), nullptr, m_itemShowFor);
 
     m_itemSubmenu = muxc::TextBox();
     m_itemSubmenu.Text(item->submenu);
-    m_itemSubmenu.PlaceholderText(L"The main menu");
+    m_itemSubmenu.PlaceholderText(Tr(L"The main menu"));
     m_itemSubmenu.TextChanged(onText(
         [](CustomMenuItem& it, std::wstring const& v) { it.submenu = v; }));
     muxc::DropDownButton submenuChoose;
-    submenuChoose.Content(BoxString(L"Choose"));
+    submenuChoose.Content(BoxString(Tr(L"Choose")));
     muxc::MenuFlyout submenuMenu;
     submenuMenu.Placement(
         mux::Controls::Primitives::FlyoutPlacementMode::BottomEdgeAlignedRight);
@@ -17830,33 +20902,33 @@ void Window::BuildMenuItemEditor() {
             });
             entries.Append(entry);
         };
-        add(L"The main menu (no submenu)", L"");
+        add(Tr(L"The main menu (no submenu)"), L"");
         if (!names.empty())
             entries.Append(muxc::MenuFlyoutSeparator());
         for (auto const& name : names)
             add(name, name);
     });
     submenuChoose.Flyout(submenuMenu);
-    addRow(L"Submenu",
-           L"Items with the same submenu name are grouped into a submenu.",
+    addRow(Tr(L"Submenu"),
+           Tr(L"Items with the same submenu name are grouped into a submenu."),
            withButtons(m_itemSubmenu, {submenuChoose}));
 
     m_itemIcon = muxc::TextBox();
     m_itemIcon.Text(item->icon);
-    m_itemIcon.PlaceholderText(L"Automatic");
+    m_itemIcon.PlaceholderText(Tr(L"Automatic"));
     m_itemIcon.TextChanged(onText(
         [](CustomMenuItem& it, std::wstring const& v) { it.icon = v; }));
-    auto iconBrowse = MakeTextButton(L"Browse\x2026");
+    auto iconBrowse = MakeTextButton(Tr(L"Browse\x2026"));
     iconBrowse.Click([this, index](auto&&, auto&&) {
         PostMessageW(m_hwnd, kMsgBrowseIcon, (WPARAM)index, 0);
     });
-    auto iconNone = MakeTextButton(L"None");
-    muxc::ToolTipService::SetToolTip(iconNone, BoxString(L"Show no icon"));
+    auto iconNone = MakeTextButton(Tr(L"None"));
+    muxc::ToolTipService::SetToolTip(iconNone, BoxString(Tr(L"Show no icon")));
     iconNone.Click([this](auto&&, auto&&) {
         if (m_itemIcon)
             m_itemIcon.Text(L"none");
     });
-    addRow(L"Icon",
+    addRow(Tr(L"Icon"),
            L"An .ico, .exe or .dll file with an optional \",index\". Empty "
            L"picks one automatically, \"none\" shows no icon.",
            withButtons(m_itemIcon, {iconBrowse, iconNone}));
@@ -17872,7 +20944,7 @@ void Window::BuildMenuItemEditor() {
         m_items[index].admin = m_itemAdmin.IsOn();
         OnMenuItemEdited();
     });
-    addRow(L"Run as administrator", L"For Run a program.", m_itemAdmin);
+    addRow(Tr(L"Run as administrator"), Tr(L"For Run a program."), m_itemAdmin);
     m_itemRunControls.push_back(m_itemAdmin);
 
     UpdateMenuItemEditorState();
@@ -17907,7 +20979,7 @@ void Window::AddMenuItem(bool separator) {
     if (separator) {
         item.action = MenuAction::Separator;
     } else {
-        item.name = L"New item";
+        item.name = Tr(L"New item");
         item.action = MenuAction::Run;
     }
     // After the selected item, in its submenu.
@@ -18197,9 +21269,9 @@ std::vector<std::wstring> PickPaths(HWND owner,
     dialog->SetTitle(title);
     if (kind == PickKind::App) {
         COMDLG_FILTERSPEC filters[] = {
-            {L"Programs",
+            {Tr(L"Programs"),
              L"*.exe;*.lnk;*.bat;*.cmd;*.ps1;*.msc;*.appref-ms;*.url;*.com"},
-            {L"All files", L"*.*"},
+            {Tr(L"All files"), L"*.*"},
         };
         dialog->SetFileTypes(ARRAYSIZE(filters), filters);
         winrt::com_ptr<IShellItem> folder;
@@ -18210,10 +21282,10 @@ std::vector<std::wstring> PickPaths(HWND owner,
         }
     } else if (kind == PickKind::Image) {
         COMDLG_FILTERSPEC filters[] = {
-            {L"Icons and images",
+            {Tr(L"Icons and images"),
              L"*.ico;*.exe;*.dll;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;"
              L"*.webp"},
-            {L"All files", L"*.*"},
+            {Tr(L"All files"), L"*.*"},
         };
         dialog->SetFileTypes(ARRAYSIZE(filters), filters);
     }
@@ -18373,7 +21445,7 @@ void UpdateFields(HWND dialog) {
     static const PCWSTR kTargetLabels[] = {L"Folder:", L"Program:", L"File:",
                                            L"Command:", L"URL:"};
     SetDlgItemTextW(dialog, kIdTargetLabel,
-                    kTargetLabels[static_cast<int>(kind)]);
+                    Tr(kTargetLabels[static_cast<int>(kind)]));
     bool program = kind == HomeKind::App || kind == HomeKind::File ||
                    kind == HomeKind::Command;
     EnableWindow(GetDlgItem(dialog, kIdTargetBrowse),
@@ -18391,9 +21463,9 @@ void BrowseTarget(HWND dialog) {
                     : kind == HomeKind::File ? PickKind::File
                                              : PickKind::App;
     auto paths = PickPaths(dialog, pick, false,
-                           kind == HomeKind::Folder ? L"Choose a folder"
-                           : kind == HomeKind::File ? L"Choose a file"
-                                                    : L"Choose an app");
+                           kind == HomeKind::Folder ? Tr(L"Choose a folder")
+                           : kind == HomeKind::File ? Tr(L"Choose a file")
+                                                    : Tr(L"Choose an app"));
     if (!paths.empty())
         SetDlgItemTextW(dialog, kIdTarget, paths[0].c_str());
 }
@@ -18403,11 +21475,11 @@ void BrowseIcon(HWND dialog) {
     HMENU popup = CreatePopupMenu();
     if (!popup)
         return;
-    AppendMenuW(popup, MF_STRING, kFile, L"Image, app or icon file\u2026");
-        AppendMenuW(popup, MF_STRING, kFavicon, L"Website favicon");
-    AppendMenuW(popup, MF_STRING, kGlyph, L"Glyph (Segoe Fluent Icons)");
+    AppendMenuW(popup, MF_STRING, kFile, Tr(L"Image, app or icon file\u2026"));
+        AppendMenuW(popup, MF_STRING, kFavicon, Tr(L"Website favicon"));
+    AppendMenuW(popup, MF_STRING, kGlyph, Tr(L"Glyph (Segoe Fluent Icons)"));
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(popup, MF_STRING, kDefault, L"Default icon");
+    AppendMenuW(popup, MF_STRING, kDefault, Tr(L"Default icon"));
     RECT button;
     GetWindowRect(GetDlgItem(dialog, kIdIconBrowse), &button);
     UINT command =
@@ -18419,7 +21491,7 @@ void BrowseIcon(HWND dialog) {
     switch (command) {
         case kFile: {
             auto paths =
-                PickPaths(dialog, PickKind::Image, false, L"Choose an icon");
+                PickPaths(dialog, PickKind::Image, false, Tr(L"Choose an icon"));
             if (!paths.empty())
                 SetWindowTextW(icon, paths[0].c_str());
             break;
@@ -18493,14 +21565,14 @@ INT_PTR CALLBACK DialogProc(HWND dialog, UINT msg, WPARAM wParam,
             SetWindowLongPtrW(dialog, DWLP_USER, lParam);
             HomeItem const& item = *state->item;
             for (PCWSTR type :
-                 {L"Folder", L"App", L"File", L"Command", L"Website"}) {
+                 {Tr(L"Folder"), Tr(L"App"), Tr(L"File"), Tr(L"Command"), Tr(L"Website")}) {
                 SendDlgItemMessageW(dialog, kIdType, CB_ADDSTRING, 0,
                                     reinterpret_cast<LPARAM>(type));
             }
             SendDlgItemMessageW(dialog, kIdType, CB_SETCURSEL,
                                 static_cast<int>(item.kind), 0);
             for (PCWSTR show :
-                 {L"Normal window", L"Minimized", L"Maximized", L"Hidden"}) {
+                 {Tr(L"Normal window"), Tr(L"Minimized"), Tr(L"Maximized"), Tr(L"Hidden")}) {
                 SendDlgItemMessageW(dialog, kIdShow, CB_ADDSTRING, 0,
                                     reinterpret_cast<LPARAM>(show));
             }
@@ -18515,12 +21587,12 @@ INT_PTR CALLBACK DialogProc(HWND dialog, UINT msg, WPARAM wParam,
             CheckDlgButton(dialog, kIdAdmin,
                            item.admin ? BST_CHECKED : BST_UNCHECKED);
             SendDlgItemMessageW(dialog, kIdLabel, EM_SETCUEBANNER, TRUE,
-                                reinterpret_cast<LPARAM>(L"Default name"));
+                                reinterpret_cast<LPARAM>(Tr(L"Default name")));
             SendDlgItemMessageW(dialog, kIdStartIn, EM_SETCUEBANNER, TRUE,
-                                reinterpret_cast<LPARAM>(L"The program's folder"));
+                                reinterpret_cast<LPARAM>(Tr(L"The program's folder")));
             SendDlgItemMessageW(
                 dialog, kIdIcon, EM_SETCUEBANNER, TRUE,
-                reinterpret_cast<LPARAM>(L"Default icon"));
+                reinterpret_cast<LPARAM>(Tr(L"Default icon")));
             if (state->dark) {
                 state->background = CreateSolidBrush(kDarkBackground);
                 state->field = CreateSolidBrush(kDarkField);
@@ -18576,7 +21648,7 @@ INT_PTR CALLBACK DialogProc(HWND dialog, UINT msg, WPARAM wParam,
                     return TRUE;
                 case kIdStartInBrowse: {
                     auto paths = PickPaths(dialog, PickKind::Folder, false,
-                                           L"Choose the start folder");
+                                           Tr(L"Choose the start folder"));
                     if (!paths.empty())
                         SetDlgItemTextW(dialog, kIdStartIn, paths[0].c_str());
                     return TRUE;
@@ -18658,39 +21730,39 @@ bool Edit(HWND owner, HomeItem& item, PCWSTR title) {
 
     Template t(title, 320, 190);
     short y = 8;
-    t.Control(kStatic, 0xFFFF, L"Type:", 0, kLabelX, y + 2, kLabelW, 8);
+    t.Control(kStatic, 0xFFFF, Tr(L"Type:"), 0, kLabelX, y + 2, kLabelW, 8);
     t.Control(kCombo, kIdType, L"", kComboStyle, kFieldX, y, 100, 120);
     y += 18;
-    t.Control(kStatic, kIdTargetLabel, L"Target:", 0, kLabelX, y + 3, kLabelW,
+    t.Control(kStatic, kIdTargetLabel, Tr(L"Target:"), 0, kLabelX, y + 3, kLabelW,
               8);
     t.Control(kEdit, kIdTarget, L"", kEditStyle, kFieldX, y, kShortW, 14,
               WS_EX_CLIENTEDGE);
-    t.Control(kButton, kIdTargetBrowse, L"Browse\u2026", WS_TABSTOP,
+    t.Control(kButton, kIdTargetBrowse, Tr(L"Browse\u2026"), WS_TABSTOP,
               kBrowseX, y, kBrowseW, 14);
     y += 18;
-    t.Control(kStatic, kIdArgsLabel, L"Arguments:", 0, kLabelX, y + 3,
+    t.Control(kStatic, kIdArgsLabel, Tr(L"Arguments:"), 0, kLabelX, y + 3,
               kLabelW, 8);
     t.Control(kEdit, kIdArgs, L"", kEditStyle, kFieldX, y, kFieldW, 14,
               WS_EX_CLIENTEDGE);
     y += 18;
-    t.Control(kStatic, kIdStartInLabel, L"Start in:", 0, kLabelX, y + 3,
+    t.Control(kStatic, kIdStartInLabel, Tr(L"Start in:"), 0, kLabelX, y + 3,
               kLabelW, 8);
     t.Control(kEdit, kIdStartIn, L"", kEditStyle, kFieldX, y, kShortW, 14,
               WS_EX_CLIENTEDGE);
-    t.Control(kButton, kIdStartInBrowse, L"Browse\u2026", WS_TABSTOP,
+    t.Control(kButton, kIdStartInBrowse, Tr(L"Browse\u2026"), WS_TABSTOP,
               kBrowseX, y, kBrowseW, 14);
     y += 18;
-    t.Control(kStatic, 0xFFFF, L"Name:", 0, kLabelX, y + 3, kLabelW, 8);
+    t.Control(kStatic, 0xFFFF, Tr(L"Name:"), 0, kLabelX, y + 3, kLabelW, 8);
     t.Control(kEdit, kIdLabel, L"", kEditStyle, kFieldX, y, kFieldW, 14,
               WS_EX_CLIENTEDGE);
     y += 18;
-    t.Control(kStatic, 0xFFFF, L"Icon:", 0, kLabelX, y + 3, kLabelW, 8);
+    t.Control(kStatic, 0xFFFF, Tr(L"Icon:"), 0, kLabelX, y + 3, kLabelW, 8);
     t.Control(kEdit, kIdIcon, L"", kEditStyle, kFieldX, y, kShortW, 14,
               WS_EX_CLIENTEDGE);
-    t.Control(kButton, kIdIconBrowse, L"Choose\u2026", WS_TABSTOP, kBrowseX,
+    t.Control(kButton, kIdIconBrowse, Tr(L"Choose\u2026"), WS_TABSTOP, kBrowseX,
               y, kBrowseW, 14);
     y += 22;
-    t.Control(kStatic, kIdShowLabel, L"Run:", 0, kLabelX, y + 2, kLabelW,
+    t.Control(kStatic, kIdShowLabel, Tr(L"Run:"), 0, kLabelX, y + 2, kLabelW,
               8);
     t.Control(kCombo, kIdShow, L"", kComboStyle, kFieldX, y, 100, 80);
     y += 20;
@@ -18698,12 +21770,12 @@ bool Edit(HWND owner, HomeItem& item, PCWSTR title) {
     // draws its own text black.
     t.Control(kButton, kIdAdmin, L"", WS_TABSTOP | BS_AUTOCHECKBOX, kFieldX,
               y, 10, 10);
-    t.Control(kStatic, kIdAdminLabel, L"Run as administrator", SS_NOTIFY,
+    t.Control(kStatic, kIdAdminLabel, Tr(L"Run as administrator"), SS_NOTIFY,
               kFieldX + 14, y + 1, 150, 8);
     y += 22;
     t.Control(kButton, IDOK, L"OK", WS_TABSTOP | BS_DEFPUSHBUTTON, 204, y, 50,
               14);
-    t.Control(kButton, IDCANCEL, L"Cancel", WS_TABSTOP, 262, y, 50, 14);
+    t.Control(kButton, IDCANCEL, Tr(L"Cancel"), WS_TABSTOP, 262, y, 50, 14);
 
     HomeItem edited = item;
     DialogState state{&edited, g_darkMode};
@@ -18787,7 +21859,7 @@ void UpdateFields(Editor* ed) {
     HomeKind kind = SelectedKind(ed);
     static const PCWSTR kTargetLabels[] = {L"Folder", L"Program", L"File",
                                            L"Command", L"URL"};
-    ed->targetLabel.Text(kTargetLabels[static_cast<int>(kind)]);
+    ed->targetLabel.Text(Tr(kTargetLabels[static_cast<int>(kind)]));
     bool program = kind == HomeKind::App || kind == HomeKind::File ||
                    kind == HomeKind::Command;
     for (auto const& control : ed->programOnly)
@@ -18796,7 +21868,7 @@ void UpdateFields(Editor* ed) {
     ed->target.PlaceholderText(kind == HomeKind::Website
                                    ? L"https://example.com"
                                : kind == HomeKind::Command
-                                   ? L"cmd.exe, or a whole command line"
+                                   ? Tr(L"cmd.exe, or a whole command line")
                                    : L"");
 }
 
@@ -18894,9 +21966,9 @@ void UpdateHeader(Editor* ed, bool withIcon) {
     HomeItem item = FieldsItem(ed);
     static const PCWSTR kKindNames[] = {L"Folder", L"App", L"File",
                                         L"Command", L"Website"};
-    ed->headerName.Text(item.target.empty() ? std::wstring(L"New item")
+    ed->headerName.Text(item.target.empty() ? std::wstring(Tr(L"New item"))
                                             : HomeItemName(item));
-    std::wstring info = kKindNames[static_cast<int>(item.kind)];
+    std::wstring info = Tr(kKindNames[static_cast<int>(item.kind)]);
     if (!item.target.empty())
         info += L" \u00B7 " + item.target;
     ed->headerInfo.Text(info);
@@ -18974,23 +22046,23 @@ void OnBrowse(Editor* ed, WPARAM which) {
                             : kind == HomeKind::File ? PickKind::File
                                                      : PickKind::App;
             auto paths = PickPaths(ed->hWnd, pick, false,
-                                   kind == HomeKind::Folder ? L"Choose a folder"
-                                   : kind == HomeKind::File ? L"Choose a file"
-                                                            : L"Choose an app");
+                                   kind == HomeKind::Folder ? Tr(L"Choose a folder")
+                                   : kind == HomeKind::File ? Tr(L"Choose a file")
+                                                            : Tr(L"Choose an app"));
             if (!paths.empty())
                 ed->target.Text(paths[0]);
             break;
         }
         case kBrowseStartIn: {
             auto paths = PickPaths(ed->hWnd, PickKind::Folder, false,
-                                   L"Choose the start folder");
+                                   Tr(L"Choose the start folder"));
             if (!paths.empty())
                 ed->startIn.Text(paths[0]);
             break;
         }
         case kBrowseIcon: {
             auto paths =
-                PickPaths(ed->hWnd, PickKind::Image, false, L"Choose an icon");
+                PickPaths(ed->hWnd, PickKind::Image, false, Tr(L"Choose an icon"));
             if (!paths.empty())
                 ed->icon.Text(paths[0]);
             break;
@@ -19128,6 +22200,7 @@ std::wstring Markup(bool dark) {
     replace(L"THEME", dark ? L"Dark" : L"Light");
     replace(L"FOOTER", dark ? L"#33000000" : L"#66FFFFFF");
     replace(L"ACCENT", L"Style=\"{StaticResource AccentButtonStyle}\"");
+    TranslateXaml(xaml);
     return xaml;
 }
 
@@ -19904,7 +22977,7 @@ void SwitchTo(Popover* pop, Branch const& branch) {
     if (!branch.remote) {
         StartJob(pop, Job::Switch,
                  L"switch --end-of-options \"" + branch.name + L"\"",
-                 L"Switching to " + branch.name + L"\u2026");
+                 TrF(L"Switching to {0}\u2026", {branch.name}));
         return;
     }
     // A remote branch: its local branch if there is one, or a new one that
@@ -19919,32 +22992,32 @@ void SwitchTo(Popover* pop, Branch const& branch) {
     }
     StartJob(pop, Job::Switch,
              L"switch --track --end-of-options \"" + branch.name + L"\"",
-             L"Switching to " + local + L"\u2026");
+             TrF(L"Switching to {0}\u2026", {local}));
 }
 
 void CreateBranch(Popover* pop, std::wstring name) {
     name = Trimmed(name);
     if (!IsSafeRefName(name)) {
         SetMessage(pop,
-                   name.empty() ? L"Type a name for the new branch."
-                                : L"A branch name can't contain spaces or "
-                                  L"any of \" \\ ^ ~ : ? * [",
+                   name.empty() ? Tr(L"Type a name for the new branch.")
+                                : Tr(L"A branch name can't contain spaces or "
+                                  L"any of \" \\ ^ ~ : ? * ["),
                    true);
         return;
     }
     StartJob(pop, Job::Create, L"switch -c \"" + name + L"\"",
-             L"Creating " + name + L"\u2026");
+             TrF(L"Creating {0}\u2026", {name}));
 }
 
 void SetCreateMode(Popover* pop, bool on) {
     pop->createMode = on;
     pop->notice.clear();
     pop->search.Text(L"");
-    pop->search.PlaceholderText(on ? L"Name of the new branch"
-                                   : L"Search for branches");
+    pop->search.PlaceholderText(on ? Tr(L"Name of the new branch")
+                                   : Tr(L"Search for branches"));
     SetMessage(pop,
-               on ? L"Enter creates the branch from the current one and "
-                    L"switches to it. Esc goes back."
+               on ? Tr(L"Enter creates the branch from the current one and "
+                    L"switches to it. Esc goes back.")
                   : L"",
                false);
     pop->search.Focus(mux::FocusState::Programmatic);
@@ -19977,33 +23050,41 @@ struct Row {
 };
 
 std::wstring Commits(int n) {
-    return std::to_wstring(n) + (n == 1 ? L" commit" : L" commits");
+    return TrN(L"{0} commit|{0} commits", n);
 }
 
 // What the ahead/behind badge of a branch means, for its tooltip.
 std::wstring TrackTooltip(Branch const& b) {
-    std::wstring upstream = b.upstream.empty() ? L"its upstream" : b.upstream;
+    std::wstring upstream =
+        b.upstream.empty() ? std::wstring(Tr(L"its upstream")) : b.upstream;
     if (b.gone) {
-        return L"The branch this one tracks, " + upstream +
-               L", no longer exists on the remote.";
+        return TrF(L"The branch this one tracks, {0}, no longer exists on the "
+                   L"remote.",
+                   {upstream});
     }
     std::wstring tip;
     if (b.behind) {
-        tip += L"↓ " + Commits(b.behind) + L" on " + upstream +
-               L" that " + (b.behind == 1 ? L"isn't" : L"aren't") +
-               L" here yet. " +
-               (b.current ? L"Pull to get them." : L"Switch and pull to get "
-                                                   L"them.");
+        tip += L"↓ " +
+               TrN(L"{0} commit on {1} that isn't here yet.|"
+                   L"{0} commits on {1} that aren't here yet.",
+                   b.behind, {upstream}) +
+               L" " +
+               (b.current ? Tr(L"Pull to get them.")
+                          : Tr(L"Switch and pull to get them."));
     }
     if (b.ahead) {
         if (!tip.empty())
             tip += L"\n";
-        tip += L"↑ " + Commits(b.ahead) + L" here that " +
-               (b.ahead == 1 ? L"isn't" : L"aren't") + L" on " + upstream +
-               L" yet. Push to publish them.";
+        tip += L"↑ " +
+               TrN(L"{0} commit here that isn't on {1} yet.|"
+                   L"{0} commits here that aren't on {1} yet.",
+                   b.ahead, {upstream}) +
+               L" " + Tr(L"Push to publish them.");
     }
-    if (b.ahead && b.behind)
-        tip += L"\nThe branches have diverged: a pull merges or rebases them.";
+    if (b.ahead && b.behind) {
+        tip += L"\n" + std::wstring(Tr(L"The branches have diverged: a pull "
+                                       L"merges or rebases them."));
+    }
     return tip;
 }
 
@@ -20453,20 +23534,20 @@ void Rebuild(Popover* pop) {
     if (!filtering) {
         Row create;
         create.glyph = L"\xE710";
-        create.text = L"New Branch\u2026";
+        create.text = Tr(L"New Branch\u2026");
         create.action = [](Popover* pop) { SetCreateMode(pop, true); };
         AddRow(pop, create);
         AddRemoteButton(pop);
         Row fetch;
         fetch.glyph = L"\xE896";
-        fetch.text = L"Fetch";
+        fetch.text = Tr(L"Fetch");
         fetch.tooltip =
-            L"Downloads new commits and branches from every remote without "
+            Tr(L"Downloads new commits and branches from every remote without "
             L"changing your files, and removes remote branches that were "
-            L"deleted.";
+            L"deleted.");
         fetch.action = [](Popover* pop) {
             StartJob(pop, Job::Fetch, L"fetch --all --prune",
-                     L"Fetching\u2026", 120000);
+                     Tr(L"Fetching\u2026"), 120000);
         };
 
         Branch const* current = nullptr;
@@ -20477,51 +23558,53 @@ void Rebuild(Popover* pop) {
         Row pull;
         pull.glyph = L"\xEBD3";  // CloudDownload, if the icon can't load.
         pull.pullIcon = true;
-        pull.text = L"Pull";
+        pull.text = Tr(L"Pull");
         if (current && !current->upstream.empty()) {
-            pull.tooltip = L"Fetches " + current->upstream +
-                           L" and merges its new commits into " +
-                           current->name + L" (or rebases, if Git is set up "
-                                           L"to).";
+            pull.tooltip =
+                TrF(L"Fetches {0} and merges its new commits into {1} (or "
+                    L"rebases, if Git is set up to).",
+                    {current->upstream, current->name});
         } else {
             pull.tooltip =
-                L"Fetches the branch the current one tracks and merges its "
-                L"new commits into it.";
+                Tr(L"Fetches the branch the current one tracks and merges its "
+                   L"new commits into it.");
         }
         pull.action = [](Popover* pop) {
             // --no-edit: a merge commit gets git's message instead of an
             // editor nobody can see.
-            StartJob(pop, Job::Pull, L"pull --no-edit", L"Pulling\u2026");
+            StartJob(pop, Job::Pull, L"pull --no-edit", Tr(L"Pulling\u2026"));
         };
 
         // Push: only with commits its upstream doesn't have yet.
         Row push;
         push.glyph = L"\xE898";  // Upload, if the arrow can't load.
         push.pushIcon = true;
-        push.text = L"Push";
+        push.text = Tr(L"Push");
         bool canPush = current && !current->upstream.empty() &&
                        !current->gone && current->ahead > 0;
         if (canPush) {
             push.highlighted = true;
-            push.tooltip = L"Uploads " + Commits(current->ahead) + L" of " +
-                           current->name + L" to " + current->upstream + L".";
+            push.tooltip = TrF(L"Uploads {0} of {1} to {2}.",
+                               {Commits(current->ahead), current->name,
+                                current->upstream});
             std::wstring target = current->upstream;
             push.action = [target](Popover* pop) {
                 pop->pushTarget = target;
-                StartJob(pop, Job::Push, L"push", L"Pushing\u2026", 120000);
+                StartJob(pop, Job::Push, L"push", Tr(L"Pushing\u2026"), 120000);
             };
         } else {
             push.disabled = true;
-            push.tooltip = !current ? L"Nothing to push."
-                           : current->upstream.empty()
-                               ? L"Nothing to push: " + current->name +
-                                     L" has no upstream branch."
-                           : current->gone
-                               ? L"Nothing to push: the upstream branch of " +
-                                     current->name + L" was deleted."
-                               : L"Nothing to push: " + current->name +
-                                     L" is up to date with " +
-                                     current->upstream + L".";
+            push.tooltip =
+                !current ? std::wstring(Tr(L"Nothing to push."))
+                : current->upstream.empty()
+                    ? TrF(L"Nothing to push: {0} has no upstream branch.",
+                          {current->name})
+                : current->gone
+                    ? TrF(L"Nothing to push: the upstream branch of {0} was "
+                          L"deleted.",
+                          {current->name})
+                    : TrF(L"Nothing to push: {0} is up to date with {1}.",
+                          {current->name, current->upstream});
         }
         // One row: Fetch, Pull, Push.
         AddActionRow(pop, {fetch, pull, push});
@@ -20530,7 +23613,7 @@ void Rebuild(Popover* pop) {
         std::wstring name = Trimmed(std::wstring(pop->search.Text()));
         Row create;
         create.glyph = L"\xE710";
-        create.text = L"New branch \u201C" + name + L"\u201D";
+        create.text = TrF(L"New branch \u201C{0}\u201D", {name});
         create.action = [name](Popover* pop) { CreateBranch(pop, name); };
         AddRow(pop, create);
         AddSeparator(pop);
@@ -20626,17 +23709,16 @@ std::wstring FetchResult(JobData const* job) {
             updated++;
     }
     if (!updated && !pruned)
-        return L"Fetched: everything is up to date.";
-    std::wstring text = L"Fetched: ";
+        return Tr(L"Fetched: everything is up to date.");
+    std::wstring text = std::wstring(Tr(L"Fetched:")) + L" ";
     if (updated) {
-        text += std::to_wstring(updated) +
-                (updated == 1 ? L" branch or tag updated"
-                              : L" branches or tags updated");
+        text += TrN(L"{0} branch or tag updated|{0} branches or tags updated",
+                    updated);
     }
     if (pruned) {
-        text += (updated ? L", " : L"") + std::to_wstring(pruned) +
-                (pruned == 1 ? L" deleted branch removed"
-                             : L" deleted branches removed");
+        text += (updated ? L", " : L"") +
+                TrN(L"{0} deleted branch removed|{0} deleted branches removed",
+                    pruned);
     }
     return text + L".";
 }
@@ -20659,7 +23741,7 @@ std::wstring PullResult(JobData const* job) {
         if (line.find(L"Successfully rebased") != std::wstring::npos)
             rebased = true;
     }
-    std::wstring text = rebased ? L"Pulled and rebased." : L"Pulled.";
+    std::wstring text = rebased ? Tr(L"Pulled and rebased.") : Tr(L"Pulled.");
     if (!summary.empty())
         text += L" " + summary;
     return text;
@@ -20671,9 +23753,10 @@ std::wstring ErrorText(JobData const* job);
 std::wstring PushResult(JobData const* job, std::wstring const& target) {
     for (std::wstring const& line : OutputLines(job->output)) {
         if (line.find(L"Everything up-to-date") != std::wstring::npos)
-            return L"Pushed: everything is up to date.";
+            return Tr(L"Pushed: everything is up to date.");
     }
-    return target.empty() ? L"Pushed." : L"Pushed to " + target + L".";
+    return target.empty() ? std::wstring(Tr(L"Pushed."))
+                          : TrF(L"Pushed to {0}.", {target});
 }
 
 // A failed pull: conflicts get the files and what to do next, other errors
@@ -20695,19 +23778,22 @@ std::wstring PullError(JobData const* job) {
         }
     }
     if (conflicts.empty())
-        return L"Pull failed: " + ErrorText(job);
-    std::wstring text = L"Pull stopped with conflicts in " +
-                        std::to_wstring(conflicts.size()) +
-                        (conflicts.size() == 1 ? L" file:" : L" files:");
+        return TrF(L"Pull failed: {0}", {ErrorText(job)});
+    std::wstring text =
+        TrN(L"Pull stopped with conflicts in {0} file:|"
+            L"Pull stopped with conflicts in {0} files:",
+            (int)conflicts.size());
     for (size_t i = 0; i < conflicts.size() && i < 4; i++)
         text += L"\n\u2022 " + conflicts[i];
     if (conflicts.size() > 4)
-        text += L"\n\u2022 \u2026and " + std::to_wstring(conflicts.size() - 4) +
-                L" more";
-    text += rebase ? L"\nResolve them and run git rebase --continue, or "
-                     L"git rebase --abort to undo the pull."
-                   : L"\nResolve them and commit, or run git merge --abort "
-                     L"to undo the pull.";
+        text += L"\n\u2022 \u2026" +
+                TrF(L"and {0} more",
+                    {std::to_wstring(conflicts.size() - 4)});
+    text += L"\n";
+    text += rebase ? Tr(L"Resolve them and run git rebase --continue, or "
+                        L"git rebase --abort to undo the pull.")
+                   : Tr(L"Resolve them and commit, or run git merge --abort "
+                        L"to undo the pull.");
     return text;
 }
 
@@ -20715,7 +23801,7 @@ std::wstring PullError(JobData const* job) {
 std::wstring ErrorText(JobData const* job) {
     std::wstring text = Trimmed(Utf8ToWide(job->output));
     if (text.empty())
-        return job->ran ? L"git failed." : L"git couldn't be started.";
+        return job->ran ? Tr(L"git failed.") : Tr(L"git couldn't be started.");
     std::vector<std::wstring> lines;
     size_t start = 0;
     while (start <= text.size()) {
@@ -20736,7 +23822,7 @@ std::wstring ErrorText(JobData const* job) {
             result += L"\n";
         result += lines[i];
     }
-    return result.empty() ? L"git failed." : result;
+    return result.empty() ? Tr(L"git failed.") : result;
 }
 
 void OnJobDone(Popover* pop, JobData* job) {
@@ -20826,9 +23912,10 @@ void OnJobDone(Popover* pop, JobData* job) {
                     output.find(L"[rejected]") != std::wstring::npos ||
                             output.find(L"non-fast-forward") !=
                                 std::wstring::npos
-                        ? L"Push rejected: the remote has commits that "
-                          L"aren't here. Pull first, then push again."
-                        : L"Push failed: " + ErrorText(job);
+                        ? std::wstring(
+                              Tr(L"Push rejected: the remote has commits that "
+                                 L"aren't here. Pull first, then push again."))
+                        : TrF(L"Push failed: {0}", {ErrorText(job)});
             }
             pop->noticeError = !ok;
             LoadBranches(pop);
@@ -20843,7 +23930,7 @@ void OnJobDone(Popover* pop, JobData* job) {
                 pop->notice = ok ? PullResult(job) : PullError(job);
             } else {
                 pop->notice = ok ? FetchResult(job)
-                                 : L"Fetch failed: " + ErrorText(job);
+                                 : TrF(L"Fetch failed: {0}", {ErrorText(job)});
             }
             pop->noticeError = !ok;
             LoadBranches(pop);
@@ -20919,6 +24006,7 @@ std::wstring Markup(bool dark) {
 </Grid>)XAML";
     size_t pos = xaml.find(L"THEME");
     xaml.replace(pos, 5, dark ? L"Dark" : L"Light");
+    TranslateXaml(xaml);
     return xaml;
 }
 
@@ -21231,28 +24319,28 @@ void AddHomeOfKind(WindowState* s, HomeKind kind) {
         if (kind == HomeKind::Website)
             item.icon = L"favicon";
         OpenItemEditor(s->hWnd, item,
-                       kind == HomeKind::Command ? L"Add a command"
-                                                 : L"Add a website",
+                       kind == HomeKind::Command ? Tr(L"Add a command")
+                                                 : Tr(L"Add a website"),
                        [](HomeItem const& added) { AddHomeItemList({added}); });
         return;
     }
     PickKind pick = kind == HomeKind::Folder ? PickKind::Folder
                     : kind == HomeKind::App  ? PickKind::App
                                              : PickKind::File;
-    PCWSTR title = kind == HomeKind::Folder ? L"Add folders to Home"
-                   : kind == HomeKind::App  ? L"Add apps to Home"
-                                            : L"Add files to Home";
+    PCWSTR title = kind == HomeKind::Folder ? Tr(L"Add folders to Home")
+                   : kind == HomeKind::App  ? Tr(L"Add apps to Home")
+                                            : Tr(L"Add files to Home");
     auto paths = PickPaths(s->hWnd, pick, true, title);
     AddHomeItems(paths, &kind);
 }
 
 // The "Add ..." commands of a menu, with ids first .. first + 4.
 void AppendAddItems(HMENU popup, UINT first) {
-    AppendMenuW(popup, MF_STRING, first, L"Add folders\u2026");
-    AppendMenuW(popup, MF_STRING, first + 1, L"Add files\u2026");
-    AppendMenuW(popup, MF_STRING, first + 2, L"Add apps\u2026");
-    AppendMenuW(popup, MF_STRING, first + 3, L"Add a command\u2026");
-    AppendMenuW(popup, MF_STRING, first + 4, L"Add a website\u2026");
+    AppendMenuW(popup, MF_STRING, first, Tr(L"Add folders\u2026"));
+    AppendMenuW(popup, MF_STRING, first + 1, Tr(L"Add files\u2026"));
+    AppendMenuW(popup, MF_STRING, first + 2, Tr(L"Add apps\u2026"));
+    AppendMenuW(popup, MF_STRING, first + 3, Tr(L"Add a command\u2026"));
+    AppendMenuW(popup, MF_STRING, first + 4, Tr(L"Add a website\u2026"));
 }
 
 bool HandleAddCommand(WindowState* s, UINT command, UINT first) {
@@ -21308,8 +24396,8 @@ void SetHomeShowDrives(WindowState* s, bool show) {
 
 void AppendGroupingItems(HMENU popup, UINT groupedId, UINT togetherId) {
     bool grouped = HomeGrouped();
-    AppendMenuW(popup, MF_STRING, groupedId, L"Group by type");
-    AppendMenuW(popup, MF_STRING, togetherId, L"Show all together");
+    AppendMenuW(popup, MF_STRING, groupedId, Tr(L"Group by type"));
+    AppendMenuW(popup, MF_STRING, togetherId, Tr(L"Show all together"));
     CheckMenuRadioItem(popup, groupedId, togetherId,
                        grouped ? groupedId : togetherId, MF_BYCOMMAND);
 }
@@ -21323,7 +24411,7 @@ void ShowHomeGroupMenu(WindowState* s, POINT pt) {
     AppendGroupingItems(popup, kGrouped, kTogether);
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(popup, MF_STRING | (HomeShowDrives() ? MF_CHECKED : 0),
-                kShowDrives, L"Show drives");
+                kShowDrives, Tr(L"Show drives"));
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                     pt.x, pt.y, s->overlay, nullptr);
     DestroyMenu(popup);
@@ -21344,7 +24432,7 @@ void ShowHomeBackgroundMenu(WindowState* s, POINT pt) {
         AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
         // Not "Select all": Explorer's menu drawing gives that caption an
         // icon, the only one in this menu.
-        AppendMenuW(popup, MF_STRING, kSelectAll, L"Select all items");
+        AppendMenuW(popup, MF_STRING, kSelectAll, Tr(L"Select all items"));
     }
     HWND hWnd = s->hWnd;
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
@@ -21456,7 +24544,7 @@ void EditHomeItem(WindowState* s, int index) {
     if (index < 0 || index >= (int)s->home.size())
         return;
     HomeItem item = s->home[index].item;
-    OpenItemEditor(s->hWnd, item, L"Item properties",
+    OpenItemEditor(s->hWnd, item, Tr(L"Item properties"),
                    [](HomeItem const& edited) { UpdateHomeItem(edited); });
 }
 
@@ -22152,7 +25240,7 @@ void ShowShellContextMenu(WindowState* s, PCIDLIST_ABSOLUTE pidl, POINT pt,
         }
         if (unpinCommand) {
             // The entry's own text, so it's in the system's language.
-            std::wstring text = L"Unpin from &Quick access";
+            std::wstring text = Tr(L"Unpin from &Quick access");
             if (HMENU entryPopup = CreatePopupMenu()) {
                 if (SUCCEEDED(entryMenu->QueryContextMenu(entryPopup, 0, 1,
                                                           0x7FFF, CMF_NORMAL))) {
@@ -22250,13 +25338,13 @@ void ShowShelfMenu(WindowState* s, std::wstring const& path, POINT pt) {
         InvalidateRect(s->overlay, nullptr, FALSE);
     }
     std::vector<std::wstring> selected = ShelfDragItems(s, path);
-    AppendMenuW(popup, MF_STRING, kOpen, L"Open");
-    AppendMenuW(popup, MF_STRING, kShowInFolder, L"Show in folder");
+    AppendMenuW(popup, MF_STRING, kOpen, Tr(L"Open"));
+    AppendMenuW(popup, MF_STRING, kShowInFolder, Tr(L"Show in folder"));
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(popup, MF_STRING, kRemove,
-                selected.size() > 1 ? L"Remove the selected items from shelf"
-                                    : L"Remove from shelf");
-    AppendMenuW(popup, MF_STRING, kClear, L"Clear shelf");
+                selected.size() > 1 ? Tr(L"Remove the selected items from shelf")
+                                    : Tr(L"Remove from shelf"));
+    AppendMenuW(popup, MF_STRING, kClear, Tr(L"Clear shelf"));
     SetMenuDefaultItem(popup, kOpen, FALSE);
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                     pt.x, pt.y, s->overlay, nullptr);
@@ -22297,22 +25385,22 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
     if (!popup)
         return;
     if (onShelf && g_settings.showShelf && !GetShelf().empty()) {
-        AppendMenuW(popup, MF_STRING, kClear, L"Clear shelf");
+        AppendMenuW(popup, MF_STRING, kClear, Tr(L"Clear shelf"));
         AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
     }
     auto toggle = [&](UINT id, bool shown, PCWSTR text) {
         AppendMenuW(popup, MF_STRING | (shown ? MF_CHECKED : 0), id, text);
     };
-    toggle(kHome, g_settings.showHome, L"Show Home");
-    toggle(kFavorites, g_settings.showFavorites, L"Show favorites");
-    toggle(kDrives, g_settings.showDrives, L"Show This PC");
+    toggle(kHome, g_settings.showHome, Tr(L"Show Home"));
+    toggle(kFavorites, g_settings.showFavorites, Tr(L"Show favorites"));
+    toggle(kDrives, g_settings.showDrives, Tr(L"Show This PC"));
     // After This PC.
-    toggle(kOneDrive, g_settings.showOneDrive, L"Show OneDrive");
-    toggle(kNetwork, g_settings.showNetwork, L"Show Network");
-    toggle(kOtherDevices, g_settings.showOtherDevices, L"Show other devices");
-    toggle(kShelf, g_settings.showShelf, L"Show the shelf");
+    toggle(kOneDrive, g_settings.showOneDrive, Tr(L"Show OneDrive"));
+    toggle(kNetwork, g_settings.showNetwork, Tr(L"Show Network"));
+    toggle(kOtherDevices, g_settings.showOtherDevices, Tr(L"Show other devices"));
+    toggle(kShelf, g_settings.showShelf, Tr(L"Show the shelf"));
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
-    toggle(kSettings, g_settings.showSettings, L"Show the settings");
+    toggle(kSettings, g_settings.showSettings, Tr(L"Show the settings"));
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                     pt.x, pt.y, s->overlay, nullptr);
     DestroyMenu(popup);
@@ -22453,19 +25541,19 @@ void ShowHomeItemMenu(WindowState* s, int index, POINT pt) {
                    item.kind == HomeKind::File ||
                    item.kind == HomeKind::Command;
     std::wstring path = ExpandEnv(item.target);
-    AppendMenuW(popup, MF_STRING, kOpen, L"Open");
+    AppendMenuW(popup, MF_STRING, kOpen, Tr(L"Open"));
     if (item.kind == HomeKind::Folder)
-        AppendMenuW(popup, MF_STRING, kNewWindow, L"Open in new window");
+        AppendMenuW(popup, MF_STRING, kNewWindow, Tr(L"Open in new window"));
     if (program && !item.admin)
-        AppendMenuW(popup, MF_STRING, kRunAsAdmin, L"Run as administrator");
+        AppendMenuW(popup, MF_STRING, kRunAsAdmin, Tr(L"Run as administrator"));
     if (IsPathKind(item.kind) && PathFileExistsW(path.c_str()))
-        AppendMenuW(popup, MF_STRING, kShowInFolder, L"Show in folder");
+        AppendMenuW(popup, MF_STRING, kShowInFolder, Tr(L"Show in folder"));
     AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(popup, MF_STRING, kProperties, L"Properties\u2026");
+    AppendMenuW(popup, MF_STRING, kProperties, Tr(L"Properties\u2026"));
     AppendMenuW(popup, MF_STRING, kRemove,
                 s->homeSelection.count(index) && s->homeSelection.size() > 1
-                    ? L"Remove selected from Home"
-                    : L"Remove from Home");
+                    ? Tr(L"Remove selected from Home")
+                    : Tr(L"Remove from Home"));
     SetMenuDefaultItem(popup, kOpen, FALSE);
     UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
                                     pt.x, pt.y, s->overlay, nullptr);
@@ -22513,24 +25601,25 @@ PCWSTR SplitTooltip(WindowState* s);
 std::wstring TooltipText(WindowState* s, Hit const& hit) {
     switch (hit.kind) {
         case kHitToggle:
-            return s->collapsed ? L"Expand sidebar (Ctrl+B)"
-                                : L"Collapse sidebar (Ctrl+B)";
+            return s->collapsed ? Tr(L"Expand sidebar (Ctrl+B)")
+                                : Tr(L"Collapse sidebar (Ctrl+B)");
         case kHitNav:
             // On the Home page, back and up return to the folder Home was
             // opened from.
             if (s->homeOpen && hit.index == 0)
-                return L"Back (to previous folder)";
+                return Tr(L"Back (to previous folder)");
             if (s->homeOpen && hit.index == 2)
-                return L"Up (to previous folder)";
-            return hit.index >= 0 && hit.index < 4 ? kNavTooltips[hit.index]
+                return Tr(L"Up (to previous folder)");
+            return hit.index >= 0 && hit.index < 4 ? Tr(kNavTooltips[hit.index])
                                                    : L"";
         case kHitGit:
-            return L"Branch " + s->gitBranch + L" \u00B7 click to switch branches";
+            return TrF(L"Branch {0} \u00B7 click to switch branches",
+                       {s->gitBranch});
         case kHitViewMode:
             if (hit.index == 2)
                 return SplitTooltip(s);
-            return hit.index == 0 ? L"Details (Ctrl+Shift+6)"
-                                  : L"Large icons (Ctrl+Shift+2)";
+            return hit.index == 0 ? Tr(L"Details (Ctrl+Shift+6)")
+                                  : Tr(L"Large icons (Ctrl+Shift+2)");
         case kHitFavorite:
             return hit.index < (int)s->favorites.size()
                        ? s->favorites[hit.index].name
@@ -22547,11 +25636,11 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
                        ? s->drives[hit.index].parsing
                        : L"";
         case kHitHomeGroup:
-            return L"Grouping";
+            return Tr(L"Grouping");
         case kHitShelfClear:
-            return L"Clear shelf";
+            return Tr(L"Clear shelf");
         case kHitThisPcOpen:
-            return L"Open This PC";
+            return Tr(L"Open This PC");
         default:
             break;
     }
@@ -22559,15 +25648,15 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
         return L"";
     switch (hit.kind) {
         case kHitHome:
-            return L"Home";
+            return Tr(L"Home");
         case kHitDrive:
             return hit.index < (int)s->drives.size()
                        ? s->drives[hit.index].name
                        : L"";
         case kHitShelfHeader:
-            return L"Shelf";
+            return Tr(L"Shelf");
         case kHitSettings:
-            return L"Settings";
+            return Tr(L"Settings");
         default:
             return L"";
     }
@@ -22740,8 +25829,8 @@ mux::UIElement MakeSplitIcon(muxm::Brush const& brush) {
 }
 
 PCWSTR SplitTooltip(WindowState* s) {
-    return s->split && s->splitOn ? L"Close split view"
-                                  : L"Split into two panes";
+    return s->split && s->splitOn ? Tr(L"Close split view")
+                                  : Tr(L"Split into two panes");
 }
 
 // The split button's background: lighter while split, and while the mouse
@@ -22776,8 +25865,8 @@ void SetSplitButtonHover(WindowState* s, bool hover) {
 }
 
 PCWSTR ToggleTooltip(WindowState* s) {
-    return s->collapsed ? L"Expand sidebar (Ctrl+B)"
-                        : L"Collapse sidebar (Ctrl+B)";
+    return s->collapsed ? Tr(L"Expand sidebar (Ctrl+B)")
+                        : Tr(L"Collapse sidebar (Ctrl+B)");
 }
 
 void RevokeXamlClicks(WindowState* s) {
@@ -23410,10 +26499,10 @@ mux::UIElement BuildCloneHeader(WindowState* s,
         PCWSTR tooltip;
         CloneCommand command;
     } buttons[] = {
-        {L"\uE72B", L"Back", kCloneBack},
-        {L"\uE72A", L"Forward", kCloneForward},
-        {L"\uE74A", L"Up", kCloneUp},
-        {L"\uE72C", L"Refresh", kCloneRefresh},
+        {L"\uE72B", Tr(L"Back"), kCloneBack},
+        {L"\uE72A", Tr(L"Forward"), kCloneForward},
+        {L"\uE74A", Tr(L"Up"), kCloneUp},
+        {L"\uE72C", Tr(L"Refresh"), kCloneRefresh},
     };
     double x = 4;
     double buttonsRight = 0;
@@ -23712,7 +26801,7 @@ void UpdateXamlSidebar(WindowState* s) {
                 double height = dip(s->tabNavRect.bottom - s->tabNavRect.top);
                 for (int i = 0; i < 4; i++) {
                     auto button = MakeXamlButton(s, kCmdNav + i, width, height,
-                                                 kNavTooltips[i]);
+                                                 Tr(kNavTooltips[i]));
                     button.Content(MakeGlyph(
                         kNavGlyphs[i], 14,
                         XamlBrush(NeutralColor(), g_darkMode ? 1.0f : 0.9f)));
@@ -24087,7 +27176,7 @@ void CreateNewItem(WindowState* s, MenuContext const& c, bool folder) {
     std::wstring base = c.folder;
     if (base.back() != L'\\')
         base += L'\\';
-    base += folder ? L"New folder" : L"New Text Document";
+    base += folder ? Tr(L"New folder") : Tr(L"New Text Document");
     PCWSTR extension = folder ? L"" : L".txt";
     for (int n = 1; n < 1000; n++) {
         std::wstring path = base;
@@ -24615,7 +27704,7 @@ void ShowCustomMenu(WindowState* s, POINT pt) {
 
     if (GetMenuItemCount(root) <= 0) {
         AppendMenuW(root, MF_STRING | MF_GRAYED, 0,
-                    L"No items (add them in the mod's settings)");
+                    Tr(L"No items (add them in the mod's settings)"));
     }
 
     t_customMenuReclick = {};
@@ -28908,3 +31997,4111 @@ void Wh_ModSettingsChanged() {
     Wh_Log(L">");
     ApplySettingsChange();
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// Translations of the mod's text (see Tr): the English text, then Russian,
+// French, Spanish, German and Romanian.
+
+// clang-format off
+// ==TranslationsBegin==
+const Translation kTranslations[] = {
+    {L"{0} item|{0} items",
+     {L"{0} элемент|{0} элемента|{0} элементов",
+      L"{0} élément|{0} éléments",
+      L"{0} elemento|{0} elementos",
+      L"{0} Element|{0} Elemente",
+      L"{0} element|{0} elemente|{0} de elemente",
+      L"{0} item|{0} itens",
+      L"{0} elemento|{0} elementi",
+      L"{0} element|{0} elementy|{0} elementów"}},
+    {L"{0} selected|{0} selected",
+     {L"Выбран {0}|Выбрано {0}|Выбрано {0}",
+      L"{0} sélectionné|{0} sélectionnés",
+      L"{0} seleccionado|{0} seleccionados",
+      L"{0} ausgewählt|{0} ausgewählt",
+      L"{0} selectat|{0} selectate|{0} selectate",
+      L"{0} selecionado|{0} selecionados",
+      L"{0} selezionato|{0} selezionati",
+      L"{0} zaznaczony|{0} zaznaczone|{0} zaznaczonych"}},
+    {L"Calculating size…",
+     {L"Вычисление размера…",
+      L"Calcul de la taille…",
+      L"Calculando tamaño…",
+      L"Größe wird berechnet…",
+      L"Se calculează dimensiunea…",
+      L"Calculando tamanho…",
+      L"Calcolo dimensioni…",
+      L"Obliczanie rozmiaru…"}},
+    {L"Command",
+     {L"Команда",
+      L"Commande",
+      L"Comando",
+      L"Befehl",
+      L"Comandă",
+      L"Comando",
+      L"Comando",
+      L"Polecenie"}},
+    {L"Settings",
+     {L"Параметры",
+      L"Paramètres",
+      L"Configuración",
+      L"Einstellungen",
+      L"Setări",
+      L"Configurações",
+      L"Impostazioni",
+      L"Ustawienia"}},
+    {L"Home",
+     {L"Главная",
+      L"Accueil",
+      L"Inicio",
+      L"Start",
+      L"Acasă",
+      L"Início",
+      L"Home",
+      L"Strona główna"}},
+    {L"Favorites",
+     {L"Избранное",
+      L"Favoris",
+      L"Favoritos",
+      L"Favoriten",
+      L"Favorite",
+      L"Favoritos",
+      L"Preferiti",
+      L"Ulubione"}},
+    {L"Drop folders here",
+     {L"Перетащите сюда папки",
+      L"Déposez des dossiers ici",
+      L"Coloca carpetas aquí",
+      L"Ordner hier ablegen",
+      L"Plasați folderele aici",
+      L"Solte pastas aqui",
+      L"Trascina qui le cartelle",
+      L"Upuść foldery tutaj"}},
+    {L"This PC",
+     {L"Этот компьютер",
+      L"Ce PC",
+      L"Este equipo",
+      L"Dieser PC",
+      L"Acest PC",
+      L"Este Computador",
+      L"Questo PC",
+      L"Ten komputer"}},
+    {L"Shelf",
+     {L"Полка",
+      L"Étagère",
+      L"Estante",
+      L"Ablage",
+      L"Raft",
+      L"Prateleira",
+      L"Mensola",
+      L"Półka"}},
+    {L"Drop files here",
+     {L"Перетащите сюда файлы",
+      L"Déposez des fichiers ici",
+      L"Coloca archivos aquí",
+      L"Dateien hier ablegen",
+      L"Plasați fișierele aici",
+      L"Solte arquivos aqui",
+      L"Trascina qui i file",
+      L"Upuść pliki tutaj"}},
+    {L"Type a path",
+     {L"Введите путь",
+      L"Tapez un chemin",
+      L"Escribe una ruta",
+      L"Pfad eingeben",
+      L"Tastați o cale",
+      L"Digite um caminho",
+      L"Digita un percorso",
+      L"Wpisz ścieżkę"}},
+    {L"Add",
+     {L"Добавить",
+      L"Ajouter",
+      L"Agregar",
+      L"Hinzufügen",
+      L"Adăugare",
+      L"Adicionar",
+      L"Aggiungi",
+      L"Dodaj"}},
+    {L"Drives",
+     {L"Диски",
+      L"Lecteurs",
+      L"Unidades",
+      L"Laufwerke",
+      L"Unități",
+      L"Unidades",
+      L"Unità",
+      L"Dyski"}},
+    {L"Nothing here yet",
+     {L"Здесь пока ничего нет",
+      L"Rien pour l'instant",
+      L"Aún no hay nada",
+      L"Noch nichts vorhanden",
+      L"Nimic aici încă",
+      L"Nada aqui ainda",
+      L"Ancora niente qui",
+      L"Nic tu jeszcze nie ma"}},
+    {L"Use Add, right-click, or drop files and folders here.",
+     {L"Нажмите «Добавить», щелкните правой кнопкой или перетащите сюда файлы и папки.",
+      L"Utilisez Ajouter, le clic droit, ou déposez ici des fichiers et des dossiers.",
+      L"Usa Agregar, haz clic con el botón derecho o arrastra archivos y carpetas aquí.",
+      L"Verwenden Sie „Hinzufügen“, klicken Sie mit der rechten Maustaste, oder legen Sie Dateien und Ordner hier ab.",
+      L"Folosiți Adăugare, clic dreapta sau plasați aici fișiere și foldere.",
+      L"Use Adicionar, clique com o botão direito ou solte arquivos e pastas aqui.",
+      L"Usa Aggiungi, il clic destro o trascina qui file e cartelle.",
+      L"Użyj przycisku Dodaj, kliknij prawym przyciskiem lub upuść tutaj pliki i foldery."}},
+    {L"On",
+     {L"Вкл.",
+      L"Activé",
+      L"Activado",
+      L"Ein",
+      L"Activat",
+      L"Ativado",
+      L"Attivato",
+      L"Wł."}},
+    {L"Off",
+     {L"Выкл.",
+      L"Désactivé",
+      L"Desactivado",
+      L"Aus",
+      L"Dezactivat",
+      L"Desativado",
+      L"Disattivato",
+      L"Wył."}},
+    {L"Auto",
+     {L"Авто",
+      L"Auto",
+      L"Automático",
+      L"Automatisch",
+      L"Automat",
+      L"Automático",
+      L"Automatico",
+      L"Automatycznie"}},
+    {L"Empty",
+     {L"Пусто",
+      L"Vide",
+      L"Vacío",
+      L"Leer",
+      L"Gol",
+      L"Vazio",
+      L"Vuoto",
+      L"Puste"}},
+    {L"File Explorer's font",
+     {L"Шрифт Проводника",
+      L"Police de l'Explorateur de fichiers",
+      L"Fuente del Explorador de archivos",
+      L"Schriftart des Datei-Explorers",
+      L"Fontul Explorerului de fișiere",
+      L"Fonte do Explorador de Arquivos",
+      L"Carattere di Esplora file",
+      L"Czcionka Eksploratora plików"}},
+    {L"All drives shown",
+     {L"Показаны все диски",
+      L"Tous les lecteurs sont affichés",
+      L"Se muestran todas las unidades",
+      L"Alle Laufwerke angezeigt",
+      L"Toate unitățile sunt afișate",
+      L"Todas as unidades exibidas",
+      L"Tutte le unità visibili",
+      L"Wyświetlane są wszystkie dyski"}},
+    {L"The administrator prompt was canceled. Windhawk keeps mod settings in a protected registry key, so saving them needs administrator approval.",
+     {L"Запрос администратора отменен. Windhawk хранит параметры модов в защищенном разделе реестра, поэтому для их сохранения нужно разрешение администратора.",
+      L"L'invite administrateur a été annulée. Windhawk conserve les paramètres des mods dans une clé de Registre protégée : leur enregistrement nécessite l'approbation d'un administrateur.",
+      L"Se canceló la solicitud de administrador. Windhawk guarda la configuración de los mods en una clave protegida del registro, por lo que guardarla requiere la aprobación de un administrador.",
+      L"Die Administratorabfrage wurde abgebrochen. Windhawk speichert Mod-Einstellungen in einem geschützten Registrierungsschlüssel, daher erfordert das Speichern eine Administratorgenehmigung.",
+      L"Solicitarea de administrator a fost anulată. Windhawk păstrează setările modurilor într-o cheie de registry protejată, deci salvarea lor necesită aprobarea administratorului.",
+      L"A solicitação de administrador foi cancelada. O Windhawk guarda as configurações dos mods em uma chave protegida do Registro, então salvá-las exige aprovação de administrador.",
+      L"La richiesta di amministratore è stata annullata. Windhawk conserva le impostazioni delle mod in una chiave del Registro di sistema protetta, quindi per salvarle serve l'approvazione dell'amministratore.",
+      L"Monit administratora został anulowany. Windhawk przechowuje ustawienia modów w chronionym kluczu rejestru, więc ich zapisanie wymaga zgody administratora."}},
+    {L"The settings of this mod weren't found in the registry. Saving from this window requires the installed (not portable) version of Windhawk.",
+     {L"Параметры этого мода не найдены в реестре. Для сохранения из этого окна нужна установленная (не портативная) версия Windhawk.",
+      L"Les paramètres de ce mod sont introuvables dans le Registre. L'enregistrement depuis cette fenêtre nécessite la version installée (et non portable) de Windhawk.",
+      L"No se encontró la configuración de este mod en el registro. Para guardar desde esta ventana se necesita la versión instalada (no portátil) de Windhawk.",
+      L"Die Einstellungen dieser Mod wurden nicht in der Registrierung gefunden. Das Speichern aus diesem Fenster erfordert die installierte (nicht portable) Version von Windhawk.",
+      L"Setările acestui mod nu au fost găsite în registry. Salvarea din această fereastră necesită versiunea instalată (nu cea portabilă) a Windhawk.",
+      L"As configurações deste mod não foram encontradas no Registro. Salvar por esta janela exige a versão instalada (não portátil) do Windhawk.",
+      L"Le impostazioni di questa mod non sono state trovate nel Registro di sistema. Per salvare da questa finestra serve la versione installata (non portable) di Windhawk.",
+      L"Nie znaleziono ustawień tego moda w rejestrze. Zapisywanie z tego okna wymaga zainstalowanej (nie przenośnej) wersji Windhawk."}},
+    {L"Writing the settings failed (error {0}).",
+     {L"Не удалось записать параметры (ошибка {0}).",
+      L"L'écriture des paramètres a échoué (erreur {0}).",
+      L"No se pudo escribir la configuración (error {0}).",
+      L"Fehler beim Schreiben der Einstellungen (Fehler {0}).",
+      L"Scrierea setărilor a eșuat (eroare {0}).",
+      L"Falha ao gravar as configurações (erro {0}).",
+      L"Scrittura delle impostazioni non riuscita (errore {0}).",
+      L"Zapisywanie ustawień nie powiodło się (błąd {0})."}},
+    {L"Line {0}: expected \"name: value\".",
+     {L"Строка {0}: ожидается \"name: value\".",
+      L"Ligne {0} : \"nom: valeur\" attendu.",
+      L"Línea {0}: se esperaba \"nombre: valor\".",
+      L"Zeile {0}: „Name: Wert“ erwartet.",
+      L"Linia {0}: se aștepta \"nume: valoare\".",
+      L"Linha {0}: esperado \"nome: valor\".",
+      L"Riga {0}: previsto \"nome: valore\".",
+      L"Wiersz {0}: oczekiwano „nazwa: wartość”."}},
+    {L"Line {0}: the quoted value isn't closed.",
+     {L"Строка {0}: значение в кавычках не закрыто.",
+      L"Ligne {0} : la valeur entre guillemets n'est pas fermée.",
+      L"Línea {0}: el valor entre comillas no está cerrado.",
+      L"Zeile {0}: Der Wert in Anführungszeichen ist nicht geschlossen.",
+      L"Linia {0}: valoarea dintre ghilimele nu este închisă.",
+      L"Linha {0}: o valor entre aspas não foi fechado.",
+      L"Riga {0}: il valore tra virgolette non è chiuso.",
+      L"Wiersz {0}: wartość w cudzysłowie nie jest zamknięta."}},
+    {L"The file isn't a valid JSON object.",
+     {L"Файл не является допустимым объектом JSON.",
+      L"Le fichier n'est pas un objet JSON valide.",
+      L"El archivo no es un objeto JSON válido.",
+      L"Die Datei ist kein gültiges JSON-Objekt.",
+      L"Fișierul nu este un obiect JSON valid.",
+      L"O arquivo não é um objeto JSON válido.",
+      L"Il file non è un oggetto JSON valido.",
+      L"Plik nie jest prawidłowym obiektem JSON."}},
+    {L"The file isn't valid YAML.",
+     {L"Файл не является допустимым YAML.",
+      L"Le fichier n'est pas un YAML valide.",
+      L"El archivo no es un YAML válido.",
+      L"Die Datei ist kein gültiges YAML.",
+      L"Fișierul nu este YAML valid.",
+      L"O arquivo não é um YAML válido.",
+      L"Il file non è un YAML valido.",
+      L"Plik nie jest prawidłowym plikiem YAML."}},
+    {L"The file doesn't contain {0} settings.",
+     {L"Файл не содержит параметров {0}.",
+      L"Le fichier ne contient pas de paramètres {0}.",
+      L"El archivo no contiene configuración de {0}.",
+      L"Die Datei enthält keine {0}-Einstellungen.",
+      L"Fișierul nu conține setări {0}.",
+      L"O arquivo não contém configurações do {0}.",
+      L"Il file non contiene impostazioni di {0}.",
+      L"Plik nie zawiera ustawień {0}."}},
+    {L"Explorer New Look settings (YAML, JSON)",
+     {L"Параметры Explorer New Look (YAML, JSON)",
+      L"Paramètres Explorer New Look (YAML, JSON)",
+      L"Configuración de Explorer New Look (YAML, JSON)",
+      L"Explorer New Look-Einstellungen (YAML, JSON)",
+      L"Setări Explorer New Look (YAML, JSON)",
+      L"Configurações do Explorer New Look (YAML, JSON)",
+      L"Impostazioni di Explorer New Look (YAML, JSON)",
+      L"Ustawienia Explorer New Look (YAML, JSON)"}},
+    {L"All files",
+     {L"Все файлы",
+      L"Tous les fichiers",
+      L"Todos los archivos",
+      L"Alle Dateien",
+      L"Toate fișierele",
+      L"Todos os arquivos",
+      L"Tutti i file",
+      L"Wszystkie pliki"}},
+    {L"Import settings",
+     {L"Импорт параметров",
+      L"Importer les paramètres",
+      L"Importar configuración",
+      L"Einstellungen importieren",
+      L"Importare setări",
+      L"Importar configurações",
+      L"Importa impostazioni",
+      L"Importuj ustawienia"}},
+    {L"Programs",
+     {L"Программы",
+      L"Programmes",
+      L"Programas",
+      L"Programme",
+      L"Programe",
+      L"Programas",
+      L"Programmi",
+      L"Programy"}},
+    {L"Choose a program, file or folder",
+     {L"Выберите программу, файл или папку",
+      L"Choisir un programme, un fichier ou un dossier",
+      L"Elige un programa, archivo o carpeta",
+      L"Programm, Datei oder Ordner auswählen",
+      L"Alegeți un program, un fișier sau un folder",
+      L"Escolha um programa, arquivo ou pasta",
+      L"Scegli un programma, un file o una cartella",
+      L"Wybierz program, plik lub folder"}},
+    {L"Choose a folder",
+     {L"Выберите папку",
+      L"Choisir un dossier",
+      L"Elige una carpeta",
+      L"Ordner auswählen",
+      L"Alegeți un folder",
+      L"Escolha uma pasta",
+      L"Scegli una cartella",
+      L"Wybierz folder"}},
+    {L"Export settings",
+     {L"Экспорт параметров",
+      L"Exporter les paramètres",
+      L"Exportar configuración",
+      L"Einstellungen exportieren",
+      L"Exportare setări",
+      L"Exportar configurações",
+      L"Esporta impostazioni",
+      L"Eksportuj ustawienia"}},
+    {L"{0} Settings",
+     {L"Параметры {0}",
+      L"Paramètres de {0}",
+      L"Configuración de {0}",
+      L"{0} – Einstellungen",
+      L"Setări {0}",
+      L"Configurações do {0}",
+      L"Impostazioni di {0}",
+      L"Ustawienia {0}"}},
+    {L"The settings window couldn't be opened.\n\nError: {0}",
+     {L"Не удалось открыть окно параметров.\n\nОшибка: {0}",
+      L"Impossible d'ouvrir la fenêtre des paramètres.\n\nErreur : {0}",
+      L"No se pudo abrir la ventana de configuración.\n\nError: {0}",
+      L"Das Einstellungsfenster konnte nicht geöffnet werden.\n\nFehler: {0}",
+      L"Fereastra de setări nu a putut fi deschisă.\n\nEroare: {0}",
+      L"Não foi possível abrir a janela de configurações.\n\nErro: {0}",
+      L"Impossibile aprire la finestra delle impostazioni.\n\nErrore: {0}",
+      L"Nie można otworzyć okna ustawień.\n\nBłąd: {0}"}},
+    {L"Created with",
+     {L"Создано с помощью",
+      L"Créé avec",
+      L"Creado con",
+      L"Erstellt mit",
+      L"Creat cu",
+      L"Criado com",
+      L"Creato con",
+      L"Stworzone z"}},
+    {L"by",
+     {L"от",
+      L"par",
+      L"por",
+      L"von",
+      L"de",
+      L"por",
+      L"da",
+      L"przez"}},
+    {L"Developer homepage",
+     {L"Сайт разработчика",
+      L"Site du développeur",
+      L"Página del desarrollador",
+      L"Website des Entwicklers",
+      L"Pagina dezvoltatorului",
+      L"Página do desenvolvedor",
+      L"Sito dello sviluppatore",
+      L"Strona autora"}},
+    {L"Donate",
+     {L"Пожертвовать",
+      L"Faire un don",
+      L"Donar",
+      L"Spenden",
+      L"Donați",
+      L"Doar",
+      L"Dona",
+      L"Wesprzyj"}},
+    {L"Support the development of this mod",
+     {L"Поддержите разработку этого мода",
+      L"Soutenir le développement de ce mod",
+      L"Apoya el desarrollo de este mod",
+      L"Die Entwicklung dieser Mod unterstützen",
+      L"Susțineți dezvoltarea acestui mod",
+      L"Apoie o desenvolvimento deste mod",
+      L"Sostieni lo sviluppo di questa mod",
+      L"Wesprzyj rozwój tego moda"}},
+    {L"Import",
+     {L"Импорт",
+      L"Importer",
+      L"Importar",
+      L"Importieren",
+      L"Importare",
+      L"Importar",
+      L"Importa",
+      L"Importuj"}},
+    {L"Import settings from a file",
+     {L"Импортировать параметры из файла",
+      L"Importer les paramètres depuis un fichier",
+      L"Importar la configuración desde un archivo",
+      L"Einstellungen aus einer Datei importieren",
+      L"Importați setările dintr-un fișier",
+      L"Importar configurações de um arquivo",
+      L"Importa le impostazioni da un file",
+      L"Importuj ustawienia z pliku"}},
+    {L"Export",
+     {L"Экспорт",
+      L"Exporter",
+      L"Exportar",
+      L"Exportieren",
+      L"Exportare",
+      L"Exportar",
+      L"Esporta",
+      L"Eksportuj"}},
+    {L"Export all settings to a file",
+     {L"Экспортировать все параметры в файл",
+      L"Exporter tous les paramètres dans un fichier",
+      L"Exportar toda la configuración a un archivo",
+      L"Alle Einstellungen in eine Datei exportieren",
+      L"Exportați toate setările într-un fișier",
+      L"Exportar todas as configurações para um arquivo",
+      L"Esporta tutte le impostazioni in un file",
+      L"Eksportuj wszystkie ustawienia do pliku"}},
+    {L"Discard changes",
+     {L"Отменить изменения",
+      L"Annuler les modifications",
+      L"Descartar cambios",
+      L"Änderungen verwerfen",
+      L"Renunțare la modificări",
+      L"Descartar alterações",
+      L"Annulla modifiche",
+      L"Odrzuć zmiany"}},
+    {L"Save",
+     {L"Сохранить",
+      L"Enregistrer",
+      L"Guardar",
+      L"Speichern",
+      L"Salvare",
+      L"Salvar",
+      L"Salva",
+      L"Zapisz"}},
+    {L"Restore the default ({0})",
+     {L"Восстановить значение по умолчанию ({0})",
+      L"Rétablir la valeur par défaut ({0})",
+      L"Restaurar el valor predeterminado ({0})",
+      L"Standard wiederherstellen ({0})",
+      L"Restabilire valoare implicită ({0})",
+      L"Restaurar o padrão ({0})",
+      L"Ripristina il predefinito ({0})",
+      L"Przywróć domyślne ({0})"}},
+    {L"Browse",
+     {L"Обзор",
+      L"Parcourir",
+      L"Examinar",
+      L"Durchsuchen",
+      L"Răsfoire",
+      L"Procurar",
+      L"Sfoglia",
+      L"Przeglądaj"}},
+    {L"Choose a color",
+     {L"Выберите цвет",
+      L"Choisir une couleur",
+      L"Elige un color",
+      L"Farbe auswählen",
+      L"Alegeți o culoare",
+      L"Escolha uma cor",
+      L"Scegli un colore",
+      L"Wybierz kolor"}},
+    {L"Use the automatic color",
+     {L"Использовать автоматический цвет",
+      L"Utiliser la couleur automatique",
+      L"Usar el color automático",
+      L"Automatische Farbe verwenden",
+      L"Utilizați culoarea automată",
+      L"Usar a cor automática",
+      L"Usa il colore automatico",
+      L"Użyj koloru automatycznego"}},
+    {L"Themes",
+     {L"Темы",
+      L"Thèmes",
+      L"Temas",
+      L"Designs",
+      L"Teme",
+      L"Temas",
+      L"Temi",
+      L"Motywy"}},
+    {L"Saving…",
+     {L"Сохранение…",
+      L"Enregistrement…",
+      L"Guardando…",
+      L"Wird gespeichert…",
+      L"Se salvează…",
+      L"Salvando…",
+      L"Salvataggio…",
+      L"Zapisywanie…"}},
+    {L"You have unsaved changes.",
+     {L"Есть несохраненные изменения.",
+      L"Vous avez des modifications non enregistrées.",
+      L"Hay cambios sin guardar.",
+      L"Sie haben ungespeicherte Änderungen.",
+      L"Aveți modificări nesalvate.",
+      L"Há alterações não salvas.",
+      L"Ci sono modifiche non salvate.",
+      L"Masz niezapisane zmiany."}},
+    {L"No unsaved changes.",
+     {L"Нет несохраненных изменений.",
+      L"Aucune modification non enregistrée.",
+      L"No hay cambios sin guardar.",
+      L"Keine ungespeicherten Änderungen.",
+      L"Nicio modificare nesalvată.",
+      L"Nenhuma alteração não salva.",
+      L"Nessuna modifica non salvata.",
+      L"Brak niezapisanych zmian."}},
+    {L"Couldn't save the settings",
+     {L"Не удалось сохранить параметры",
+      L"Impossible d'enregistrer les paramètres",
+      L"No se pudo guardar la configuración",
+      L"Die Einstellungen konnten nicht gespeichert werden",
+      L"Setările nu au putut fi salvate",
+      L"Não foi possível salvar as configurações",
+      L"Impossibile salvare le impostazioni",
+      L"Nie udało się zapisać ustawień"}},
+    {L"The save thread couldn't be started.",
+     {L"Не удалось запустить поток сохранения.",
+      L"Le thread d'enregistrement n'a pas pu démarrer.",
+      L"No se pudo iniciar el subproceso de guardado.",
+      L"Der Speichervorgang konnte nicht gestartet werden.",
+      L"Firul de execuție pentru salvare nu a putut fi pornit.",
+      L"Não foi possível iniciar o thread de salvamento.",
+      L"Impossibile avviare il thread di salvataggio.",
+      L"Nie można uruchomić wątku zapisu."}},
+    {L"Settings saved",
+     {L"Параметры сохранены",
+      L"Paramètres enregistrés",
+      L"Configuración guardada",
+      L"Einstellungen gespeichert",
+      L"Setări salvate",
+      L"Configurações salvas",
+      L"Impostazioni salvate",
+      L"Zapisano ustawienia"}},
+    {L"File Explorer applies them in a moment.",
+     {L"Проводник применит их через мгновение.",
+      L"L'Explorateur de fichiers les appliquera dans un instant.",
+      L"El Explorador de archivos la aplicará en un momento.",
+      L"Der Datei-Explorer übernimmt sie in Kürze.",
+      L"Explorerul de fișiere le aplică în câteva momente.",
+      L"O Explorador de Arquivos as aplicará em instantes.",
+      L"Esplora file le applicherà tra un attimo.",
+      L"Eksplorator plików zastosuje je za chwilę."}},
+    {L"Save your changes?",
+     {L"Сохранить изменения?",
+      L"Enregistrer vos modifications ?",
+      L"¿Quieres guardar los cambios?",
+      L"Änderungen speichern?",
+      L"Salvați modificările?",
+      L"Salvar as alterações?",
+      L"Salvare le modifiche?",
+      L"Zapisać zmiany?"}},
+    {L"Your changes to the {0} settings haven't been saved yet.",
+     {L"Изменения параметров {0} еще не сохранены.",
+      L"Vos modifications des paramètres de {0} n'ont pas encore été enregistrées.",
+      L"Los cambios en la configuración de {0} aún no se han guardado.",
+      L"Ihre Änderungen an den {0}-Einstellungen wurden noch nicht gespeichert.",
+      L"Modificările aduse setărilor {0} nu au fost încă salvate.",
+      L"Suas alterações nas configurações do {0} ainda não foram salvas.",
+      L"Le modifiche alle impostazioni di {0} non sono ancora state salvate.",
+      L"Zmiany w ustawieniach {0} nie zostały jeszcze zapisane."}},
+    {L"Don't save",
+     {L"Не сохранять",
+      L"Ne pas enregistrer",
+      L"No guardar",
+      L"Nicht speichern",
+      L"Nu salvați",
+      L"Não salvar",
+      L"Non salvare",
+      L"Nie zapisuj"}},
+    {L"Cancel",
+     {L"Отмена",
+      L"Annuler",
+      L"Cancelar",
+      L"Abbrechen",
+      L"Anulare",
+      L"Cancelar",
+      L"Annulla",
+      L"Anuluj"}},
+    {L"Settings exported",
+     {L"Параметры экспортированы",
+      L"Paramètres exportés",
+      L"Configuración exportada",
+      L"Einstellungen exportiert",
+      L"Setări exportate",
+      L"Configurações exportadas",
+      L"Impostazioni esportate",
+      L"Wyeksportowano ustawienia"}},
+    {L"Couldn't export the settings",
+     {L"Не удалось экспортировать параметры",
+      L"Impossible d'exporter les paramètres",
+      L"No se pudo exportar la configuración",
+      L"Die Einstellungen konnten nicht exportiert werden",
+      L"Setările nu au putut fi exportate",
+      L"Não foi possível exportar as configurações",
+      L"Impossibile esportare le impostazioni",
+      L"Nie udało się wyeksportować ustawień"}},
+    {L"Writing {0} failed (error {1}).",
+     {L"Не удалось записать {0} (ошибка {1}).",
+      L"L'écriture de {0} a échoué (erreur {1}).",
+      L"No se pudo escribir {0} (error {1}).",
+      L"Fehler beim Schreiben von {0} (Fehler {1}).",
+      L"Scrierea fișierului {0} a eșuat (eroare {1}).",
+      L"Falha ao gravar {0} (erro {1}).",
+      L"Scrittura di {0} non riuscita (errore {1}).",
+      L"Zapisywanie {0} nie powiodło się (błąd {1})."}},
+    {L"The file couldn't be read, or it's empty or larger than 1 MB.",
+     {L"Не удалось прочитать файл, либо он пуст или больше 1 МБ.",
+      L"Le fichier est illisible, vide ou dépasse 1 Mo.",
+      L"No se pudo leer el archivo, o está vacío o supera 1 MB.",
+      L"Die Datei konnte nicht gelesen werden, oder sie ist leer oder größer als 1 MB.",
+      L"Fișierul nu a putut fi citit, este gol sau are peste 1 MB.",
+      L"Não foi possível ler o arquivo, ou ele está vazio ou tem mais de 1 MB.",
+      L"Impossibile leggere il file, oppure è vuoto o più grande di 1 MB.",
+      L"Nie można odczytać pliku albo jest on pusty lub większy niż 1 MB."}},
+    {L"Settings imported",
+     {L"Параметры импортированы",
+      L"Paramètres importés",
+      L"Configuración importada",
+      L"Einstellungen importiert",
+      L"Setări importate",
+      L"Configurações importadas",
+      L"Impostazioni importate",
+      L"Zaimportowano ustawienia"}},
+    {L"Review them, then click Save to apply them.",
+     {L"Проверьте их и нажмите «Сохранить», чтобы применить.",
+      L"Vérifiez-les, puis cliquez sur Enregistrer pour les appliquer.",
+      L"Revísala y haz clic en Guardar para aplicarla.",
+      L"Überprüfen Sie sie, und klicken Sie dann auf „Speichern“, um sie zu übernehmen.",
+      L"Verificați-le, apoi faceți clic pe Salvare pentru a le aplica.",
+      L"Revise-as e clique em Salvar para aplicá-las.",
+      L"Controllale, poi fai clic su Salva per applicarle.",
+      L"Przejrzyj je, a następnie kliknij Zapisz, aby je zastosować."}},
+    {L"Couldn't import the settings",
+     {L"Не удалось импортировать параметры",
+      L"Impossible d'importer les paramètres",
+      L"No se pudo importar la configuración",
+      L"Die Einstellungen konnten nicht importiert werden",
+      L"Setările nu au putut fi importate",
+      L"Não foi possível importar as configurações",
+      L"Impossibile importare le impostazioni",
+      L"Nie udało się zaimportować ustawień"}},
+    {L"in {0}",
+     {L"в {0}",
+      L"dans {0}",
+      L"en {0}",
+      L"in {0}",
+      L"în {0}",
+      L"em {0}",
+      L"in {0}",
+      L"w {0}"}},
+    {L"as administrator",
+     {L"от имени администратора",
+      L"en tant qu'administrateur",
+      L"como administrador",
+      L"als Administrator",
+      L"ca administrator",
+      L"como administrador",
+      L"come amministratore",
+      L"jako administrator"}},
+    {L"Add item",
+     {L"Добавить элемент",
+      L"Ajouter un élément",
+      L"Agregar elemento",
+      L"Element hinzufügen",
+      L"Adăugare element",
+      L"Adicionar item",
+      L"Aggiungi elemento",
+      L"Dodaj element"}},
+    {L"Add separator",
+     {L"Добавить разделитель",
+      L"Ajouter un séparateur",
+      L"Agregar separador",
+      L"Trennlinie hinzufügen",
+      L"Adăugare separator",
+      L"Adicionar separador",
+      L"Aggiungi separatore",
+      L"Dodaj separator"}},
+    {L"Move up",
+     {L"Вверх",
+      L"Monter",
+      L"Subir",
+      L"Nach oben",
+      L"Mutare în sus",
+      L"Mover para cima",
+      L"Sposta su",
+      L"Przenieś w górę"}},
+    {L"Move down",
+     {L"Вниз",
+      L"Descendre",
+      L"Bajar",
+      L"Nach unten",
+      L"Mutare în jos",
+      L"Mover para baixo",
+      L"Sposta giù",
+      L"Przenieś w dół"}},
+    {L"Duplicate",
+     {L"Дублировать",
+      L"Dupliquer",
+      L"Duplicar",
+      L"Duplizieren",
+      L"Dublare",
+      L"Duplicar",
+      L"Duplica",
+      L"Duplikuj"}},
+    {L"Delete",
+     {L"Удалить",
+      L"Supprimer",
+      L"Eliminar",
+      L"Löschen",
+      L"Ștergere",
+      L"Excluir",
+      L"Elimina",
+      L"Usuń"}},
+    {L"Restore defaults",
+     {L"Восстановить по умолчанию",
+      L"Rétablir les valeurs par défaut",
+      L"Restaurar valores predeterminados",
+      L"Standard wiederherstellen",
+      L"Restabilire valori implicite",
+      L"Restaurar padrões",
+      L"Ripristina predefiniti",
+      L"Przywróć domyślne"}},
+    {L"Replace the items with the default ones",
+     {L"Заменить элементы стандартными",
+      L"Remplacer les éléments par ceux par défaut",
+      L"Reemplazar los elementos por los predeterminados",
+      L"Elemente durch die Standardelemente ersetzen",
+      L"Înlocuiți elementele cu cele implicite",
+      L"Substituir os itens pelos itens padrão",
+      L"Sostituisci gli elementi con quelli predefiniti",
+      L"Zastąp elementy domyślnymi"}},
+    {L"Separator",
+     {L"Разделитель",
+      L"Séparateur",
+      L"Separador",
+      L"Trennlinie",
+      L"Separator",
+      L"Separador",
+      L"Separatore",
+      L"Separator"}},
+    {L"(unnamed)",
+     {L"(без имени)",
+      L"(sans nom)",
+      L"(sin nombre)",
+      L"(unbenannt)",
+      L"(fără nume)",
+      L"(sem nome)",
+      L"(senza nome)",
+      L"(bez nazwy)"}},
+    {L"Between items",
+     {L"Между элементами",
+      L"Entre les éléments",
+      L"Entre elementos",
+      L"Zwischen Elementen",
+      L"Între elemente",
+      L"Entre os itens",
+      L"Tra gli elementi",
+      L"Między elementami"}},
+    {L"In {0}",
+     {L"В {0}",
+      L"Dans {0}",
+      L"En {0}",
+      L"In {0}",
+      L"În {0}",
+      L"Em {0}",
+      L"In {0}",
+      L"W {0}"}},
+    {L"The menu has no items. Add one with Add item, or click Restore defaults.",
+     {L"В меню нет элементов. Добавьте их кнопкой «Добавить элемент» или нажмите «Восстановить по умолчанию».",
+      L"Le menu ne contient aucun élément. Ajoutez-en un avec Ajouter un élément, ou cliquez sur Rétablir les valeurs par défaut.",
+      L"El menú no tiene elementos. Agrega uno con Agregar elemento o haz clic en Restaurar valores predeterminados.",
+      L"Das Menü enthält keine Elemente. Fügen Sie mit „Element hinzufügen“ eines hinzu, oder klicken Sie auf „Standard wiederherstellen“.",
+      L"Meniul nu are elemente. Adăugați unul cu Adăugare element sau faceți clic pe Restabilire valori implicite.",
+      L"O menu não tem itens. Adicione um com Adicionar item ou clique em Restaurar padrões.",
+      L"Il menu non ha elementi. Aggiungine uno con Aggiungi elemento o fai clic su Ripristina predefiniti.",
+      L"Menu nie ma elementów. Dodaj element przyciskiem Dodaj element lub kliknij Przywróć domyślne."}},
+    {L"Select an item to edit it.",
+     {L"Выберите элемент, чтобы изменить его.",
+      L"Sélectionnez un élément pour le modifier.",
+      L"Selecciona un elemento para editarlo.",
+      L"Wählen Sie ein Element aus, um es zu bearbeiten.",
+      L"Selectați un element pentru a-l edita.",
+      L"Selecione um item para editá-lo.",
+      L"Seleziona un elemento per modificarlo.",
+      L"Wybierz element, aby go edytować."}},
+    {L"Item",
+     {L"Элемент",
+      L"Élément",
+      L"Elemento",
+      L"Element",
+      L"Element",
+      L"Item",
+      L"Elemento",
+      L"Element"}},
+    {L"Text of the item",
+     {L"Текст элемента",
+      L"Texte de l'élément",
+      L"Texto del elemento",
+      L"Text des Elements",
+      L"Textul elementului",
+      L"Texto do item",
+      L"Testo dell'elemento",
+      L"Tekst elementu"}},
+    {L"Name",
+     {L"Имя",
+      L"Nom",
+      L"Nombre",
+      L"Name",
+      L"Nume",
+      L"Nome",
+      L"Nome",
+      L"Nazwa"}},
+    {L"An & before a letter makes it the access key.",
+     {L"Символ & перед буквой делает ее клавишей доступа.",
+      L"Un & devant une lettre en fait la touche d'accès rapide.",
+      L"Un & delante de una letra la convierte en la tecla de acceso.",
+      L"Ein & vor einem Buchstaben macht ihn zur Zugriffstaste.",
+      L"Un & înaintea unei litere o face tastă de acces.",
+      L"Um & antes de uma letra a torna a tecla de acesso.",
+      L"Una & prima di una lettera la rende il tasto di scelta.",
+      L"Znak & przed literą ustawia ją jako klawisz dostępu."}},
+    {L"Action",
+     {L"Действие",
+      L"Action",
+      L"Acción",
+      L"Aktion",
+      L"Acțiune",
+      L"Ação",
+      L"Azione",
+      L"Akcja"}},
+    {L"For example wt.exe, or a folder or URL",
+     {L"Например, wt.exe, папка или URL-адрес",
+      L"Par exemple wt.exe, ou un dossier ou une URL",
+      L"Por ejemplo wt.exe, o una carpeta o URL",
+      L"Zum Beispiel wt.exe, ein Ordner oder eine URL",
+      L"De exemplu wt.exe, un folder sau un URL",
+      L"Por exemplo wt.exe, ou uma pasta ou URL",
+      L"Ad esempio wt.exe, oppure una cartella o un URL",
+      L"Na przykład wt.exe albo folder lub adres URL"}},
+    {L"Browse…",
+     {L"Обзор…",
+      L"Parcourir…",
+      L"Examinar…",
+      L"Durchsuchen…",
+      L"Răsfoire…",
+      L"Procurar…",
+      L"Sfoglia…",
+      L"Przeglądaj…"}},
+    {L"Program or path",
+     {L"Программа или путь",
+      L"Programme ou chemin",
+      L"Programa o ruta",
+      L"Programm oder Pfad",
+      L"Program sau cale",
+      L"Programa ou caminho",
+      L"Programma o percorso",
+      L"Program lub ścieżka"}},
+    {L"Placeholders and environment variables can be used.",
+     {L"Можно использовать заполнители и переменные среды.",
+      L"Les espaces réservés et les variables d'environnement sont acceptés.",
+      L"Se pueden usar marcadores de posición y variables de entorno.",
+      L"Platzhalter und Umgebungsvariablen können verwendet werden.",
+      L"Se pot folosi substituenți și variabile de mediu.",
+      L"É possível usar espaços reservados e variáveis de ambiente.",
+      L"Si possono usare segnaposto e variabili d'ambiente.",
+      L"Można używać symboli zastępczych i zmiennych środowiskowych."}},
+    {L"Insert",
+     {L"Вставить",
+      L"Insérer",
+      L"Insertar",
+      L"Einfügen",
+      L"Inserare",
+      L"Inserir",
+      L"Inserisci",
+      L"Wstaw"}},
+    {L"Insert a placeholder",
+     {L"Вставить заполнитель",
+      L"Insérer un espace réservé",
+      L"Insertar un marcador de posición",
+      L"Platzhalter einfügen",
+      L"Inserați un substituent",
+      L"Inserir um espaço reservado",
+      L"Inserisci un segnaposto",
+      L"Wstaw symbol zastępczy"}},
+    {L"The current folder",
+     {L"Текущая папка",
+      L"Le dossier actuel",
+      L"La carpeta actual",
+      L"Der aktuelle Ordner",
+      L"Folderul curent",
+      L"A pasta atual",
+      L"La cartella corrente",
+      L"Bieżący folder"}},
+    {L"All selected items, each in quotes",
+     {L"Все выбранные элементы, каждый в кавычках",
+      L"Tous les éléments sélectionnés, chacun entre guillemets",
+      L"Todos los elementos seleccionados, cada uno entre comillas",
+      L"Alle ausgewählten Elemente, jeweils in Anführungszeichen",
+      L"Toate elementele selectate, fiecare între ghilimele",
+      L"Todos os itens selecionados, cada um entre aspas",
+      L"Tutti gli elementi selezionati, ognuno tra virgolette",
+      L"Wszystkie zaznaczone elementy, każdy w cudzysłowie"}},
+    {L"The first selected item",
+     {L"Первый выбранный элемент",
+      L"Le premier élément sélectionné",
+      L"El primer elemento seleccionado",
+      L"Das erste ausgewählte Element",
+      L"Primul element selectat",
+      L"O primeiro item selecionado",
+      L"Il primo elemento selezionato",
+      L"Pierwszy zaznaczony element"}},
+    {L"The name of the first selected item",
+     {L"Имя первого выбранного элемента",
+      L"Le nom du premier élément sélectionné",
+      L"El nombre del primer elemento seleccionado",
+      L"Der Name des ersten ausgewählten Elements",
+      L"Numele primului element selectat",
+      L"O nome do primeiro item selecionado",
+      L"Il nome del primo elemento selezionato",
+      L"Nazwa pierwszego zaznaczonego elementu"}},
+    {L"The first selected item, or the current folder",
+     {L"Первый выбранный элемент или текущая папка",
+      L"Le premier élément sélectionné, ou le dossier actuel",
+      L"El primer elemento seleccionado o la carpeta actual",
+      L"Das erste ausgewählte Element oder der aktuelle Ordner",
+      L"Primul element selectat sau folderul curent",
+      L"O primeiro item selecionado ou a pasta atual",
+      L"Il primo elemento selezionato, o la cartella corrente",
+      L"Pierwszy zaznaczony element lub bieżący folder"}},
+    {L"The number of selected items",
+     {L"Число выбранных элементов",
+      L"Le nombre d'éléments sélectionnés",
+      L"El número de elementos seleccionados",
+      L"Die Anzahl der ausgewählten Elemente",
+      L"Numărul de elemente selectate",
+      L"O número de itens selecionados",
+      L"Il numero di elementi selezionati",
+      L"Liczba zaznaczonych elementów"}},
+    {L"Arguments",
+     {L"Аргументы",
+      L"Arguments",
+      L"Argumentos",
+      L"Argumente",
+      L"Argumente",
+      L"Argumentos",
+      L"Argomenti",
+      L"Argumenty"}},
+    {L"For Run a program.",
+     {L"Для действия «Запустить программу».",
+      L"Pour Exécuter un programme.",
+      L"Para Ejecutar un programa.",
+      L"Für „Programm ausführen“.",
+      L"Pentru Executare program.",
+      L"Para Executar um programa.",
+      L"Per Esegui un programma.",
+      L"Dla akcji Uruchom program."}},
+    {L"Show",
+     {L"Показывать",
+      L"Afficher",
+      L"Mostrar",
+      L"Anzeigen",
+      L"Afișare",
+      L"Mostrar",
+      L"Mostra",
+      L"Pokaż"}},
+    {L"The main menu",
+     {L"Главное меню",
+      L"Le menu principal",
+      L"El menú principal",
+      L"Das Hauptmenü",
+      L"Meniul principal",
+      L"O menu principal",
+      L"Il menu principale",
+      L"Menu główne"}},
+    {L"Choose",
+     {L"Выбрать",
+      L"Choisir",
+      L"Elegir",
+      L"Auswählen",
+      L"Alegere",
+      L"Escolher",
+      L"Scegli",
+      L"Wybierz"}},
+    {L"The main menu (no submenu)",
+     {L"Главное меню (без подменю)",
+      L"Le menu principal (pas de sous-menu)",
+      L"El menú principal (sin submenú)",
+      L"Das Hauptmenü (kein Untermenü)",
+      L"Meniul principal (fără submeniu)",
+      L"O menu principal (sem submenu)",
+      L"Il menu principale (nessun sottomenu)",
+      L"Menu główne (bez podmenu)"}},
+    {L"Submenu",
+     {L"Подменю",
+      L"Sous-menu",
+      L"Submenú",
+      L"Untermenü",
+      L"Submeniu",
+      L"Submenu",
+      L"Sottomenu",
+      L"Podmenu"}},
+    {L"Items with the same submenu name are grouped into a submenu.",
+     {L"Элементы с одинаковым именем подменю объединяются в подменю.",
+      L"Les éléments portant le même nom de sous-menu sont regroupés dans un sous-menu.",
+      L"Los elementos con el mismo nombre de submenú se agrupan en un submenú.",
+      L"Elemente mit demselben Untermenünamen werden in einem Untermenü gruppiert.",
+      L"Elementele cu același nume de submeniu sunt grupate într-un submeniu.",
+      L"Itens com o mesmo nome de submenu são agrupados em um submenu.",
+      L"Gli elementi con lo stesso nome di sottomenu vengono raggruppati in un sottomenu.",
+      L"Elementy o tej samej nazwie podmenu są grupowane w podmenu."}},
+    {L"Automatic",
+     {L"Автоматически",
+      L"Automatique",
+      L"Automático",
+      L"Automatisch",
+      L"Automat",
+      L"Automático",
+      L"Automatica",
+      L"Automatycznie"}},
+    {L"None",
+     {L"Нет",
+      L"Aucune",
+      L"Ninguno",
+      L"Keines",
+      L"Fără",
+      L"Nenhum",
+      L"Nessuna",
+      L"Brak"}},
+    {L"Show no icon",
+     {L"Не показывать значок",
+      L"N'afficher aucune icône",
+      L"No mostrar icono",
+      L"Kein Symbol anzeigen",
+      L"Fără pictogramă",
+      L"Não mostrar ícone",
+      L"Non mostrare icone",
+      L"Nie pokazuj ikony"}},
+    {L"Icon",
+     {L"Значок",
+      L"Icône",
+      L"Icono",
+      L"Symbol",
+      L"Pictogramă",
+      L"Ícone",
+      L"Icona",
+      L"Ikona"}},
+    {L"Run as administrator",
+     {L"Запуск от имени администратора",
+      L"Exécuter en tant qu'administrateur",
+      L"Ejecutar como administrador",
+      L"Als Administrator ausführen",
+      L"Executare ca administrator",
+      L"Executar como administrador",
+      L"Esegui come amministratore",
+      L"Uruchom jako administrator"}},
+    {L"New item",
+     {L"Новый элемент",
+      L"Nouvel élément",
+      L"Nuevo elemento",
+      L"Neues Element",
+      L"Element nou",
+      L"Novo item",
+      L"Nuovo elemento",
+      L"Nowy element"}},
+    {L"Icons and images",
+     {L"Значки и изображения",
+      L"Icônes et images",
+      L"Iconos e imágenes",
+      L"Symbole und Bilder",
+      L"Pictograme și imagini",
+      L"Ícones e imagens",
+      L"Icone e immagini",
+      L"Ikony i obrazy"}},
+    {L"Choose a file",
+     {L"Выберите файл",
+      L"Choisir un fichier",
+      L"Elige un archivo",
+      L"Datei auswählen",
+      L"Alegeți un fișier",
+      L"Escolha um arquivo",
+      L"Scegli un file",
+      L"Wybierz plik"}},
+    {L"Choose an app",
+     {L"Выберите приложение",
+      L"Choisir une application",
+      L"Elige una aplicación",
+      L"App auswählen",
+      L"Alegeți o aplicație",
+      L"Escolha um aplicativo",
+      L"Scegli un'app",
+      L"Wybierz aplikację"}},
+    {L"Image, app or icon file…",
+     {L"Изображение, приложение или файл значка…",
+      L"Image, application ou fichier d'icône…",
+      L"Archivo de imagen, aplicación o icono…",
+      L"Bild-, App- oder Symboldatei…",
+      L"Imagine, aplicație sau fișier pictogramă…",
+      L"Imagem, aplicativo ou arquivo de ícone…",
+      L"File di immagine, app o icona…",
+      L"Obraz, aplikacja lub plik ikony…"}},
+    {L"Website favicon",
+     {L"Значок веб-сайта",
+      L"Favicon du site web",
+      L"Favicon del sitio web",
+      L"Favicon der Website",
+      L"Favicon-ul site-ului web",
+      L"Favicon do site",
+      L"Favicon del sito",
+      L"Ikona witryny (favicon)"}},
+    {L"Glyph (Segoe Fluent Icons)",
+     {L"Символ (Segoe Fluent Icons)",
+      L"Glyphe (Segoe Fluent Icons)",
+      L"Glifo (Segoe Fluent Icons)",
+      L"Glyphe (Segoe Fluent Icons)",
+      L"Glifă (Segoe Fluent Icons)",
+      L"Glifo (Segoe Fluent Icons)",
+      L"Glifo (Segoe Fluent Icons)",
+      L"Glif (Segoe Fluent Icons)"}},
+    {L"Default icon",
+     {L"Значок по умолчанию",
+      L"Icône par défaut",
+      L"Icono predeterminado",
+      L"Standardsymbol",
+      L"Pictogramă implicită",
+      L"Ícone padrão",
+      L"Icona predefinita",
+      L"Ikona domyślna"}},
+    {L"Choose an icon",
+     {L"Выберите значок",
+      L"Choisir une icône",
+      L"Elige un icono",
+      L"Symbol auswählen",
+      L"Alegeți o pictogramă",
+      L"Escolha um ícone",
+      L"Scegli un'icona",
+      L"Wybierz ikonę"}},
+    {L"Folder",
+     {L"Папка",
+      L"Dossier",
+      L"Carpeta",
+      L"Ordner",
+      L"Folder",
+      L"Pasta",
+      L"Cartella",
+      L"Folder"}},
+    {L"App",
+     {L"Приложение",
+      L"Application",
+      L"Aplicación",
+      L"App",
+      L"Aplicație",
+      L"Aplicativo",
+      L"App",
+      L"Aplikacja"}},
+    {L"File",
+     {L"Файл",
+      L"Fichier",
+      L"Archivo",
+      L"Datei",
+      L"Fișier",
+      L"Arquivo",
+      L"File",
+      L"Plik"}},
+    {L"Website",
+     {L"Веб-сайт",
+      L"Site web",
+      L"Sitio web",
+      L"Website",
+      L"Site web",
+      L"Site",
+      L"Sito web",
+      L"Witryna"}},
+    {L"Normal window",
+     {L"Обычное окно",
+      L"Fenêtre normale",
+      L"Ventana normal",
+      L"Normales Fenster",
+      L"Fereastră normală",
+      L"Janela normal",
+      L"Finestra normale",
+      L"Normalne okno"}},
+    {L"Minimized",
+     {L"Свернутое",
+      L"Réduite",
+      L"Minimizada",
+      L"Minimiert",
+      L"Minimizată",
+      L"Minimizada",
+      L"Ridotta a icona",
+      L"Zminimalizowane"}},
+    {L"Maximized",
+     {L"Развернутое",
+      L"Agrandie",
+      L"Maximizada",
+      L"Maximiert",
+      L"Maximizată",
+      L"Maximizada",
+      L"Ingrandita",
+      L"Zmaksymalizowane"}},
+    {L"Hidden",
+     {L"Скрытое",
+      L"Masquée",
+      L"Oculta",
+      L"Ausgeblendet",
+      L"Ascunsă",
+      L"Oculta",
+      L"Nascosta",
+      L"Ukryte"}},
+    {L"Default name",
+     {L"Имя по умолчанию",
+      L"Nom par défaut",
+      L"Nombre predeterminado",
+      L"Standardname",
+      L"Nume implicit",
+      L"Nome padrão",
+      L"Nome predefinito",
+      L"Nazwa domyślna"}},
+    {L"The program's folder",
+     {L"Папка программы",
+      L"Le dossier du programme",
+      L"La carpeta del programa",
+      L"Der Ordner des Programms",
+      L"Folderul programului",
+      L"A pasta do programa",
+      L"La cartella del programma",
+      L"Folder programu"}},
+    {L"Choose the start folder",
+     {L"Выберите рабочую папку",
+      L"Choisir le dossier de démarrage",
+      L"Elige la carpeta de inicio",
+      L"Startordner auswählen",
+      L"Alegeți folderul de pornire",
+      L"Escolha a pasta inicial",
+      L"Scegli la cartella di avvio",
+      L"Wybierz folder startowy"}},
+    {L"Type:",
+     {L"Тип:",
+      L"Type :",
+      L"Tipo:",
+      L"Typ:",
+      L"Tip:",
+      L"Tipo:",
+      L"Tipo:",
+      L"Typ:"}},
+    {L"Target:",
+     {L"Объект:",
+      L"Cible :",
+      L"Destino:",
+      L"Ziel:",
+      L"Țintă:",
+      L"Destino:",
+      L"Destinazione:",
+      L"Element docelowy:"}},
+    {L"Arguments:",
+     {L"Аргументы:",
+      L"Arguments :",
+      L"Argumentos:",
+      L"Argumente:",
+      L"Argumente:",
+      L"Argumentos:",
+      L"Argomenti:",
+      L"Argumenty:"}},
+    {L"Start in:",
+     {L"Рабочая папка:",
+      L"Démarrer dans :",
+      L"Iniciar en:",
+      L"Ausführen in:",
+      L"Pornire în:",
+      L"Iniciar em:",
+      L"Da:",
+      L"Rozpocznij w:"}},
+    {L"Name:",
+     {L"Имя:",
+      L"Nom :",
+      L"Nombre:",
+      L"Name:",
+      L"Nume:",
+      L"Nome:",
+      L"Nome:",
+      L"Nazwa:"}},
+    {L"Icon:",
+     {L"Значок:",
+      L"Icône :",
+      L"Icono:",
+      L"Symbol:",
+      L"Pictogramă:",
+      L"Ícone:",
+      L"Icona:",
+      L"Ikona:"}},
+    {L"Choose…",
+     {L"Выбрать…",
+      L"Choisir…",
+      L"Elegir…",
+      L"Auswählen…",
+      L"Alegere…",
+      L"Escolher…",
+      L"Scegli…",
+      L"Wybierz…"}},
+    {L"Run:",
+     {L"Окно:",
+      L"Exécuter :",
+      L"Ejecutar:",
+      L"Ausführen:",
+      L"Executare:",
+      L"Executar:",
+      L"Esegui:",
+      L"Uruchom:"}},
+    {L"cmd.exe, or a whole command line",
+     {L"cmd.exe или вся командная строка",
+      L"cmd.exe, ou une ligne de commande complète",
+      L"cmd.exe o una línea de comandos completa",
+      L"cmd.exe oder eine vollständige Befehlszeile",
+      L"cmd.exe sau o linie de comandă completă",
+      L"cmd.exe ou uma linha de comando completa",
+      L"cmd.exe, o un'intera riga di comando",
+      L"cmd.exe lub cały wiersz polecenia"}},
+    {L"Switching to {0}…",
+     {L"Переключение на {0}…",
+      L"Basculement vers {0}…",
+      L"Cambiando a {0}…",
+      L"Wechsel zu {0}…",
+      L"Se comută la {0}…",
+      L"Alternando para {0}…",
+      L"Passaggio a {0}…",
+      L"Przełączanie na {0}…"}},
+    {L"Type a name for the new branch.",
+     {L"Введите имя новой ветки.",
+      L"Tapez un nom pour la nouvelle branche.",
+      L"Escribe un nombre para la nueva rama.",
+      L"Geben Sie einen Namen für den neuen Branch ein.",
+      L"Tastați un nume pentru ramura nouă.",
+      L"Digite um nome para o novo branch.",
+      L"Digita un nome per il nuovo ramo.",
+      L"Wpisz nazwę nowej gałęzi."}},
+    {L"A branch name can't contain spaces or any of \" \\ ^ ~ : ? * [",
+     {L"Имя ветки не может содержать пробелы и символы \" \\ ^ ~ : ? * [",
+      L"Un nom de branche ne peut pas contenir d'espaces ni aucun de ces caractères : \" \\ ^ ~ : ? * [",
+      L"Un nombre de rama no puede contener espacios ni ninguno de estos caracteres: \" \\ ^ ~ : ? * [",
+      L"Ein Branchname darf keine Leerzeichen und keines dieser Zeichen enthalten: \" \\ ^ ~ : ? * [",
+      L"Numele unei ramuri nu poate conține spații sau vreunul dintre caracterele \" \\ ^ ~ : ? * [",
+      L"Um nome de branch não pode conter espaços nem nenhum destes: \" \\ ^ ~ : ? * [",
+      L"Il nome di un ramo non può contenere spazi né alcuno di \" \\ ^ ~ : ? * [",
+      L"Nazwa gałęzi nie może zawierać spacji ani żadnego ze znaków \" \\ ^ ~ : ? * ["}},
+    {L"Creating {0}…",
+     {L"Создание {0}…",
+      L"Création de {0}…",
+      L"Creando {0}…",
+      L"{0} wird erstellt…",
+      L"Se creează {0}…",
+      L"Criando {0}…",
+      L"Creazione di {0}…",
+      L"Tworzenie {0}…"}},
+    {L"Name of the new branch",
+     {L"Имя новой ветки",
+      L"Nom de la nouvelle branche",
+      L"Nombre de la nueva rama",
+      L"Name des neuen Branchs",
+      L"Numele ramurii noi",
+      L"Nome do novo branch",
+      L"Nome del nuovo ramo",
+      L"Nazwa nowej gałęzi"}},
+    {L"Search for branches",
+     {L"Поиск веток",
+      L"Rechercher des branches",
+      L"Buscar ramas",
+      L"Branches suchen",
+      L"Căutați ramuri",
+      L"Pesquisar branches",
+      L"Cerca rami",
+      L"Wyszukaj gałęzie"}},
+    {L"Enter creates the branch from the current one and switches to it. Esc goes back.",
+     {L"Enter создает ветку от текущей и переключается на нее. Esc — назад.",
+      L"Entrée crée la branche à partir de la branche actuelle et bascule dessus. Échap revient en arrière.",
+      L"Entrar crea la rama a partir de la actual y cambia a ella. Esc vuelve atrás.",
+      L"Eingabetaste erstellt den Branch aus dem aktuellen und wechselt zu ihm. Esc geht zurück.",
+      L"Enter creează ramura din cea curentă și comută la ea. Esc revine.",
+      L"Enter cria o branch a partir do atual e alterna para ele. Esc volta.",
+      L"Invio crea il ramo da quello corrente e passa a esso. Esc torna indietro.",
+      L"Enter tworzy gałąź z bieżącej i przełącza na nią. Esc wraca."}},
+    {L"{0} commit|{0} commits",
+     {L"{0} коммит|{0} коммита|{0} коммитов",
+      L"{0} commit|{0} commits",
+      L"{0} confirmación|{0} confirmaciones",
+      L"{0} Commit|{0} Commits",
+      L"{0} commit|{0} commituri|{0} de commituri",
+      L"{0} commit|{0} commits",
+      L"{0} commit|{0} commit",
+      L"{0} commit|{0} commity|{0} commitów"}},
+    {L"its upstream",
+     {L"ее вышестоящая ветка",
+      L"sa branche amont",
+      L"su rama ascendente",
+      L"seinem Upstream",
+      L"ramura sa upstream",
+      L"seu upstream",
+      L"il suo ramo upstream",
+      L"gałęzi nadrzędnej"}},
+    {L"The branch this one tracks, {0}, no longer exists on the remote.",
+     {L"Отслеживаемая ветка {0} больше не существует в удаленном репозитории.",
+      L"La branche suivie par celle-ci, {0}, n'existe plus sur le dépôt distant.",
+      L"La rama a la que sigue esta, {0}, ya no existe en el remoto.",
+      L"Der Branch, den dieser verfolgt ({0}), existiert auf dem Remote nicht mehr.",
+      L"Ramura urmărită de aceasta, {0}, nu mai există pe remote.",
+      L"O branch que este rastreia, {0}, não existe mais no remoto.",
+      L"Il ramo tracciato da questo, {0}, non esiste più nel remoto.",
+      L"Śledzona gałąź {0} nie istnieje już w repozytorium zdalnym."}},
+    {L"{0} commit on {1} that isn't here yet.|{0} commits on {1} that aren't here yet.",
+     {L"{0} коммит в {1}, которого еще нет здесь.|{0} коммита в {1}, которых еще нет здесь.|{0} коммитов в {1}, которых еще нет здесь.",
+      L"{0} commit sur {1} n'est pas encore ici.|{0} commits sur {1} ne sont pas encore ici.",
+      L"{0} confirmación en {1} que aún no está aquí.|{0} confirmaciones en {1} que aún no están aquí.",
+      L"{0} Commit auf {1}, der hier noch fehlt.|{0} Commits auf {1}, die hier noch fehlen.",
+      L"{0} commit pe {1} care nu este încă aici.|{0} commituri pe {1} care nu sunt încă aici.|{0} de commituri pe {1} care nu sunt încă aici.",
+      L"{0} commit em {1} que ainda não está aqui.|{0} commits em {1} que ainda não estão aqui.",
+      L"{0} commit su {1} non ancora presente qui.|{0} commit su {1} non ancora presenti qui.",
+      L"{0} commit na {1}, którego tu jeszcze nie ma.|{0} commity na {1}, których tu jeszcze nie ma.|{0} commitów na {1}, których tu jeszcze nie ma."}},
+    {L"Pull to get them.",
+     {L"Извлеките их, чтобы получить.",
+      L"Tirez pour les récupérer.",
+      L"Extrae para obtenerlas.",
+      L"Führen Sie einen Pull aus, um sie abzurufen.",
+      L"Faceți pull pentru a le obține.",
+      L"Efetue pull para obtê-los.",
+      L"Esegui il pull per ottenerli.",
+      L"Ściągnij, aby je otrzymać."}},
+    {L"Switch and pull to get them.",
+     {L"Переключитесь и извлеките их.",
+      L"Basculez et tirez pour les récupérer.",
+      L"Cambia y extrae para obtenerlas.",
+      L"Wechseln Sie und führen Sie einen Pull aus, um sie abzurufen.",
+      L"Comutați și faceți pull pentru a le obține.",
+      L"Alterne e efetue pull para obtê-los.",
+      L"Passa al ramo ed esegui il pull per ottenerli.",
+      L"Przełącz i ściągnij, aby je otrzymać."}},
+    {L"{0} commit here that isn't on {1} yet.|{0} commits here that aren't on {1} yet.",
+     {L"{0} коммит здесь, которого еще нет в {1}.|{0} коммита здесь, которых еще нет в {1}.|{0} коммитов здесь, которых еще нет в {1}.",
+      L"{0} commit ici n'est pas encore sur {1}.|{0} commits ici ne sont pas encore sur {1}.",
+      L"{0} confirmación aquí que aún no está en {1}.|{0} confirmaciones aquí que aún no están en {1}.",
+      L"{0} Commit hier, der noch nicht auf {1} ist.|{0} Commits hier, die noch nicht auf {1} sind.",
+      L"{0} commit aici care nu este încă pe {1}.|{0} commituri aici care nu sunt încă pe {1}.|{0} de commituri aici care nu sunt încă pe {1}.",
+      L"{0} commit aqui que ainda não está em {1}.|{0} commits aqui que ainda não estão em {1}.",
+      L"{0} commit qui non ancora presente su {1}.|{0} commit qui non ancora presenti su {1}.",
+      L"{0} commit tutaj, którego nie ma jeszcze na {1}.|{0} commity tutaj, których nie ma jeszcze na {1}.|{0} commitów tutaj, których nie ma jeszcze na {1}."}},
+    {L"Push to publish them.",
+     {L"Отправьте их, чтобы опубликовать.",
+      L"Envoyez pour les publier.",
+      L"Inserta para publicarlas.",
+      L"Führen Sie einen Push aus, um sie zu veröffentlichen.",
+      L"Faceți push pentru a le publica.",
+      L"Efetue push para publicá-los.",
+      L"Esegui il push per pubblicarli.",
+      L"Wypchnij, aby je opublikować."}},
+    {L"The branches have diverged: a pull merges or rebases them.",
+     {L"Ветки разошлись: извлечение выполнит слияние или перемещение.",
+      L"Les branches ont divergé : un tirage les fusionnera ou les rebasera.",
+      L"Las ramas han divergido: al extraer se combinan o se reorganizan (rebase).",
+      L"Die Branches sind auseinandergelaufen: Ein Pull führt sie per Merge oder Rebase zusammen.",
+      L"Ramurile s-au despărțit: un pull le combină prin merge sau rebase.",
+      L"Os branches divergiram: um pull os mescla ou faz rebase.",
+      L"I rami sono divergenti: un pull li unisce o ne esegue il rebase.",
+      L"Gałęzie się rozeszły: ściągnięcie scali je lub zmieni ich bazę."}},
+    {L"New Branch…",
+     {L"Новая ветка…",
+      L"Nouvelle branche…",
+      L"Nueva rama…",
+      L"Neuer Branch…",
+      L"Ramură nouă…",
+      L"Novo Branch…",
+      L"Nuovo ramo…",
+      L"Nowa gałąź…"}},
+    {L"Fetch",
+     {L"Получить",
+      L"Récupérer",
+      L"Recuperar",
+      L"Fetch",
+      L"Fetch",
+      L"Buscar",
+      L"Recupera",
+      L"Pobierz"}},
+    {L"Downloads new commits and branches from every remote without changing your files, and removes remote branches that were deleted.",
+     {L"Загружает новые коммиты и ветки из всех удаленных репозиториев, не меняя ваши файлы, и удаляет ветки, удаленные на сервере.",
+      L"Télécharge les nouveaux commits et branches de tous les dépôts distants sans modifier vos fichiers, et supprime les branches distantes qui ont été supprimées.",
+      L"Descarga las nuevas confirmaciones y ramas de todos los remotos sin cambiar tus archivos, y quita las ramas remotas que se eliminaron.",
+      L"Lädt neue Commits und Branches von allen Remotes herunter, ohne Ihre Dateien zu ändern, und entfernt gelöschte Remotebranches.",
+      L"Descarcă commiturile și ramurile noi de pe toate remote-urile fără a vă modifica fișierele și elimină ramurile remote care au fost șterse.",
+      L"Baixa novos commits e branches de todos os remotos sem alterar seus arquivos e remove os branches remotos que foram excluídos.",
+      L"Scarica i nuovi commit e rami da tutti i remoti senza modificare i file e rimuove i rami remoti eliminati.",
+      L"Pobiera nowe commity i gałęzie ze wszystkich repozytoriów zdalnych bez zmieniania plików i usuwa gałęzie zdalne, które zostały usunięte."}},
+    {L"Fetching…",
+     {L"Получение…",
+      L"Récupération…",
+      L"Recuperando…",
+      L"Fetch wird ausgeführt…",
+      L"Se face fetch…",
+      L"Buscando…",
+      L"Recupero…",
+      L"Pobieranie…"}},
+    {L"Pull",
+     {L"Извлечь",
+      L"Tirer",
+      L"Extraer",
+      L"Pull",
+      L"Pull",
+      L"Efetuar Pull",
+      L"Esegui pull",
+      L"Ściągnij"}},
+    {L"Fetches {0} and merges its new commits into {1} (or rebases, if Git is set up to).",
+     {L"Получает {0} и сливает новые коммиты в {1} (или выполняет перемещение, если Git так настроен).",
+      L"Récupère {0} et fusionne ses nouveaux commits dans {1} (ou rebase, si Git est configuré ainsi).",
+      L"Recupera {0} y combina sus nuevas confirmaciones en {1} (o hace rebase, si Git está configurado así).",
+      L"Ruft {0} ab und führt die neuen Commits per Merge in {1} zusammen (oder per Rebase, wenn Git so eingerichtet ist).",
+      L"Face fetch pentru {0} și îi combină commiturile noi în {1} (sau face rebase, dacă Git este configurat așa).",
+      L"Busca {0} e mescla seus novos commits em {1} (ou faz rebase, se o Git estiver configurado assim).",
+      L"Recupera {0} e unisce i suoi nuovi commit in {1} (o esegue il rebase, se Git è configurato così).",
+      L"Pobiera {0} i scala jej nowe commity do {1} (lub zmienia bazę, jeśli Git jest tak skonfigurowany)."}},
+    {L"Fetches the branch the current one tracks and merges its new commits into it.",
+     {L"Получает отслеживаемую ветку и сливает ее новые коммиты в текущую.",
+      L"Récupère la branche suivie par la branche actuelle et y fusionne ses nouveaux commits.",
+      L"Recupera la rama a la que sigue la actual y combina en ella sus nuevas confirmaciones.",
+      L"Ruft den vom aktuellen Branch verfolgten Branch ab und führt dessen neue Commits per Merge zusammen.",
+      L"Face fetch pentru ramura urmărită de cea curentă și îi combină commiturile noi în aceasta.",
+      L"Busca o branch que o atual rastreia e mescla os novos commits nele.",
+      L"Recupera il ramo tracciato da quello corrente e unisce in esso i suoi nuovi commit.",
+      L"Pobiera gałąź śledzoną przez bieżącą i scala do niej jej nowe commity."}},
+    {L"Pulling…",
+     {L"Извлечение…",
+      L"Tirage…",
+      L"Extrayendo…",
+      L"Pull wird ausgeführt…",
+      L"Se face pull…",
+      L"Efetuando pull…",
+      L"Pull in corso…",
+      L"Ściąganie…"}},
+    {L"Push",
+     {L"Отправить",
+      L"Envoyer",
+      L"Insertar",
+      L"Push",
+      L"Push",
+      L"Efetuar Push",
+      L"Esegui push",
+      L"Wypchnij"}},
+    {L"Uploads {0} of {1} to {2}.",
+     {L"Отправляет {0} из {1} в {2}.",
+      L"Envoie {0} de {1} vers {2}.",
+      L"Sube {0} de {1} a {2}.",
+      L"Lädt {0} von {1} nach {2} hoch.",
+      L"Încarcă {0} din {1} în {2}.",
+      L"Envia {0} de {1} para {2}.",
+      L"Carica {0} di {1} su {2}.",
+      L"Wysyła {0} z {1} do {2}."}},
+    {L"Pushing…",
+     {L"Отправка…",
+      L"Envoi…",
+      L"Insertando…",
+      L"Push wird ausgeführt…",
+      L"Se face push…",
+      L"Efetuando push…",
+      L"Push in corso…",
+      L"Wypychanie…"}},
+    {L"Nothing to push.",
+     {L"Нечего отправлять.",
+      L"Rien à envoyer.",
+      L"No hay nada que insertar.",
+      L"Nichts zu pushen.",
+      L"Nimic pentru push.",
+      L"Nada para enviar.",
+      L"Niente di cui eseguire il push.",
+      L"Nic do wypchnięcia."}},
+    {L"Nothing to push: {0} has no upstream branch.",
+     {L"Нечего отправлять: у {0} нет вышестоящей ветки.",
+      L"Rien à envoyer : {0} n'a pas de branche amont.",
+      L"No hay nada que insertar: {0} no tiene rama ascendente.",
+      L"Nichts zu pushen: {0} hat keinen Upstream-Branch.",
+      L"Nimic pentru push: {0} nu are ramură upstream.",
+      L"Nada para enviar: {0} não tem branch upstream.",
+      L"Niente di cui eseguire il push: {0} non ha un ramo upstream.",
+      L"Nic do wypchnięcia: {0} nie ma gałęzi nadrzędnej."}},
+    {L"Nothing to push: the upstream branch of {0} was deleted.",
+     {L"Нечего отправлять: вышестоящая ветка {0} удалена.",
+      L"Rien à envoyer : la branche amont de {0} a été supprimée.",
+      L"No hay nada que insertar: se eliminó la rama ascendente de {0}.",
+      L"Nichts zu pushen: Der Upstream-Branch von {0} wurde gelöscht.",
+      L"Nimic pentru push: ramura upstream a lui {0} a fost ștearsă.",
+      L"Nada para enviar: o branch upstream de {0} foi excluído.",
+      L"Niente di cui eseguire il push: il ramo upstream di {0} è stato eliminato.",
+      L"Nic do wypchnięcia: gałąź nadrzędna {0} została usunięta."}},
+    {L"Nothing to push: {0} is up to date with {1}.",
+     {L"Нечего отправлять: {0} совпадает с {1}.",
+      L"Rien à envoyer : {0} est à jour avec {1}.",
+      L"No hay nada que insertar: {0} está al día con {1}.",
+      L"Nichts zu pushen: {0} ist auf dem Stand von {1}.",
+      L"Nimic pentru push: {0} este la zi cu {1}.",
+      L"Nada para enviar: {0} está atualizado com {1}.",
+      L"Niente di cui eseguire il push: {0} è aggiornato rispetto a {1}.",
+      L"Nic do wypchnięcia: {0} jest aktualna względem {1}."}},
+    {L"New branch “{0}”",
+     {L"Новая ветка «{0}»",
+      L"Nouvelle branche « {0} »",
+      L"Nueva rama “{0}”",
+      L"Neuer Branch „{0}“",
+      L"Ramură nouă „{0}”",
+      L"Novo branch “{0}”",
+      L"Nuovo ramo “{0}”",
+      L"Nowa gałąź „{0}”"}},
+    {L"Fetched: everything is up to date.",
+     {L"Получено: все актуально.",
+      L"Récupéré : tout est à jour.",
+      L"Recuperado: todo está al día.",
+      L"Fetch abgeschlossen: Alles ist auf dem neuesten Stand.",
+      L"Fetch efectuat: totul este la zi.",
+      L"Busca concluída: tudo está atualizado.",
+      L"Recupero completato: è tutto aggiornato.",
+      L"Pobrano: wszystko jest aktualne."}},
+    {L"Fetched:",
+     {L"Получено:",
+      L"Récupéré :",
+      L"Recuperado:",
+      L"Fetch abgeschlossen:",
+      L"Fetch efectuat:",
+      L"Busca concluída:",
+      L"Recupero completato:",
+      L"Pobrano:"}},
+    {L"{0} branch or tag updated|{0} branches or tags updated",
+     {L"обновлена {0} ветка или тег|обновлено {0} ветки или тега|обновлено {0} веток или тегов",
+      L"{0} branche ou balise mise à jour|{0} branches ou balises mises à jour",
+      L"{0} rama o etiqueta actualizada|{0} ramas o etiquetas actualizadas",
+      L"{0} Branch oder Tag aktualisiert|{0} Branches oder Tags aktualisiert",
+      L"{0} ramură sau etichetă actualizată|{0} ramuri sau etichete actualizate|{0} de ramuri sau etichete actualizate",
+      L"{0} branch ou tag atualizado|{0} branches ou tags atualizados",
+      L"{0} ramo o tag aggiornato|{0} rami o tag aggiornati",
+      L"Zaktualizowano {0} gałąź lub tag|Zaktualizowano {0} gałęzie lub tagi|Zaktualizowano {0} gałęzi lub tagów"}},
+    {L"{0} deleted branch removed|{0} deleted branches removed",
+     {L"убрана {0} ветка, удаленная на сервере|убрано {0} ветки, удаленные на сервере|убрано {0} веток, удаленных на сервере",
+      L"{0} branche supprimée retirée|{0} branches supprimées retirées",
+      L"Se quitó {0} rama eliminada|Se quitaron {0} ramas eliminadas",
+      L"{0} gelöschter Branch entfernt|{0} gelöschte Branches entfernt",
+      L"{0} ramură ștearsă eliminată|{0} ramuri șterse eliminate|{0} de ramuri șterse eliminate",
+      L"{0} branch excluído removido|{0} branches excluídos removidos",
+      L"{0} ramo eliminato rimosso|{0} rami eliminati rimossi",
+      L"Usunięto {0} nieistniejącą gałąź|Usunięto {0} nieistniejące gałęzie|Usunięto {0} nieistniejących gałęzi"}},
+    {L"Pulled and rebased.",
+     {L"Извлечено с перемещением.",
+      L"Tiré et rebasé.",
+      L"Extraído y reorganizado (rebase).",
+      L"Pull und Rebase abgeschlossen.",
+      L"Pull și rebase efectuate.",
+      L"Pull e rebase concluídos.",
+      L"Pull e rebase completati.",
+      L"Ściągnięto i zmieniono bazę."}},
+    {L"Pulled.",
+     {L"Извлечено.",
+      L"Tiré.",
+      L"Extraído.",
+      L"Pull abgeschlossen.",
+      L"Pull efectuat.",
+      L"Pull concluído.",
+      L"Pull completato.",
+      L"Ściągnięto."}},
+    {L"Pushed: everything is up to date.",
+     {L"Отправлено: все актуально.",
+      L"Envoyé : tout est à jour.",
+      L"Insertado: todo está al día.",
+      L"Push abgeschlossen: Alles ist auf dem neuesten Stand.",
+      L"Push efectuat: totul este la zi.",
+      L"Push concluído: tudo está atualizado.",
+      L"Push completato: è tutto aggiornato.",
+      L"Wypchnięto: wszystko jest aktualne."}},
+    {L"Pushed.",
+     {L"Отправлено.",
+      L"Envoyé.",
+      L"Insertado.",
+      L"Push abgeschlossen.",
+      L"Push efectuat.",
+      L"Push concluído.",
+      L"Push completato.",
+      L"Wypchnięto."}},
+    {L"Pushed to {0}.",
+     {L"Отправлено в {0}.",
+      L"Envoyé vers {0}.",
+      L"Insertado en {0}.",
+      L"Push nach {0} abgeschlossen.",
+      L"Push efectuat în {0}.",
+      L"Push concluído para {0}.",
+      L"Push su {0} completato.",
+      L"Wypchnięto do {0}."}},
+    {L"Pull failed: {0}",
+     {L"Ошибка извлечения: {0}",
+      L"Échec du tirage : {0}",
+      L"Error al extraer: {0}",
+      L"Pull fehlgeschlagen: {0}",
+      L"Pull eșuat: {0}",
+      L"Falha no pull: {0}",
+      L"Pull non riuscito: {0}",
+      L"Ściąganie nie powiodło się: {0}"}},
+    {L"Pull stopped with conflicts in {0} file:|Pull stopped with conflicts in {0} files:",
+     {L"Извлечение остановлено из-за конфликтов в {0} файле:|Извлечение остановлено из-за конфликтов в {0} файлах:|Извлечение остановлено из-за конфликтов в {0} файлах:",
+      L"Le tirage s'est arrêté sur des conflits dans {0} fichier :|Le tirage s'est arrêté sur des conflits dans {0} fichiers :",
+      L"La extracción se detuvo con conflictos en {0} archivo:|La extracción se detuvo con conflictos en {0} archivos:",
+      L"Pull wegen Konflikten in {0} Datei angehalten:|Pull wegen Konflikten in {0} Dateien angehalten:",
+      L"Pull oprit din cauza conflictelor în {0} fișier:|Pull oprit din cauza conflictelor în {0} fișiere:|Pull oprit din cauza conflictelor în {0} de fișiere:",
+      L"O pull parou com conflitos em {0} arquivo:|O pull parou com conflitos em {0} arquivos:",
+      L"Pull interrotto per conflitti in {0} file:|Pull interrotto per conflitti in {0} file:",
+      L"Ściąganie zatrzymane przez konflikty w {0} pliku:|Ściąganie zatrzymane przez konflikty w {0} plikach:|Ściąganie zatrzymane przez konflikty w {0} plikach:"}},
+    {L"and {0} more",
+     {L"и еще {0}",
+      L"et {0} de plus",
+      L"y {0} más",
+      L"und {0} weitere",
+      L"și încă {0}",
+      L"e mais {0}",
+      L"e altri {0}",
+      L"i {0} więcej"}},
+    {L"Resolve them and run git rebase --continue, or git rebase --abort to undo the pull.",
+     {L"Устраните их и выполните git rebase --continue или git rebase --abort, чтобы отменить извлечение.",
+      L"Résolvez-les et exécutez git rebase --continue, ou git rebase --abort pour annuler le tirage.",
+      L"Resuélvelos y ejecuta git rebase --continue, o git rebase --abort para deshacer la extracción.",
+      L"Lösen Sie sie, und führen Sie git rebase --continue aus, oder git rebase --abort, um den Pull rückgängig zu machen.",
+      L"Rezolvați-le și rulați git rebase --continue sau git rebase --abort pentru a anula pull-ul.",
+      L"Resolva-os e execute git rebase --continue, ou git rebase --abort para desfazer o pull.",
+      L"Risolvili ed esegui git rebase --continue, oppure git rebase --abort per annullare il pull.",
+      L"Rozwiąż je i uruchom git rebase --continue lub git rebase --abort, aby cofnąć ściągnięcie."}},
+    {L"Resolve them and commit, or run git merge --abort to undo the pull.",
+     {L"Устраните их и сделайте коммит или выполните git merge --abort, чтобы отменить извлечение.",
+      L"Résolvez-les et faites un commit, ou exécutez git merge --abort pour annuler le tirage.",
+      L"Resuélvelos y confirma, o ejecuta git merge --abort para deshacer la extracción.",
+      L"Lösen Sie sie, und committen Sie, oder führen Sie git merge --abort aus, um den Pull rückgängig zu machen.",
+      L"Rezolvați-le și faceți commit sau rulați git merge --abort pentru a anula pull-ul.",
+      L"Resolva-os e faça commit, ou execute git merge --abort para desfazer o pull.",
+      L"Risolvili ed esegui il commit, oppure esegui git merge --abort per annullare il pull.",
+      L"Rozwiąż je i utwórz commit lub uruchom git merge --abort, aby cofnąć ściągnięcie."}},
+    {L"git failed.",
+     {L"Ошибка git.",
+      L"Échec de git.",
+      L"Error de git.",
+      L"git ist fehlgeschlagen.",
+      L"git a eșuat.",
+      L"O git falhou.",
+      L"git non riuscito.",
+      L"Polecenie git nie powiodło się."}},
+    {L"git couldn't be started.",
+     {L"Не удалось запустить git.",
+      L"Impossible de démarrer git.",
+      L"No se pudo iniciar git.",
+      L"git konnte nicht gestartet werden.",
+      L"git nu a putut fi pornit.",
+      L"Não foi possível iniciar o git.",
+      L"Impossibile avviare git.",
+      L"Nie można uruchomić git."}},
+    {L"Push rejected: the remote has commits that aren't here. Pull first, then push again.",
+     {L"Отправка отклонена: в удаленном репозитории есть коммиты, которых нет здесь. Сначала извлеките их, затем отправьте снова.",
+      L"Envoi rejeté : le dépôt distant contient des commits absents ici. Tirez d'abord, puis envoyez à nouveau.",
+      L"Inserción rechazada: el remoto tiene confirmaciones que no están aquí. Extrae primero y vuelve a insertar.",
+      L"Push abgelehnt: Der Remote hat Commits, die hier fehlen. Führen Sie zuerst einen Pull und dann erneut einen Push aus.",
+      L"Push respins: remote-ul are commituri care nu sunt aici. Faceți întâi pull, apoi push din nou.",
+      L"Push rejeitado: o remoto tem commits que não estão aqui. Efetue pull primeiro e depois push novamente.",
+      L"Push rifiutato: il remoto ha commit che non sono qui. Esegui prima il pull, poi di nuovo il push.",
+      L"Wypchnięcie odrzucone: repozytorium zdalne zawiera commity, których tu nie ma. Najpierw ściągnij, a potem wypchnij ponownie."}},
+    {L"Push failed: {0}",
+     {L"Ошибка отправки: {0}",
+      L"Échec de l'envoi : {0}",
+      L"Error al insertar: {0}",
+      L"Push fehlgeschlagen: {0}",
+      L"Push eșuat: {0}",
+      L"Falha no push: {0}",
+      L"Push non riuscito: {0}",
+      L"Wypychanie nie powiodło się: {0}"}},
+    {L"Fetch failed: {0}",
+     {L"Ошибка получения: {0}",
+      L"Échec de la récupération : {0}",
+      L"Error al recuperar: {0}",
+      L"Fetch fehlgeschlagen: {0}",
+      L"Fetch eșuat: {0}",
+      L"Falha na busca: {0}",
+      L"Recupero non riuscito: {0}",
+      L"Pobieranie nie powiodło się: {0}"}},
+    {L"Add a command",
+     {L"Добавить команду",
+      L"Ajouter une commande",
+      L"Agregar un comando",
+      L"Befehl hinzufügen",
+      L"Adăugați o comandă",
+      L"Adicionar um comando",
+      L"Aggiungi un comando",
+      L"Dodaj polecenie"}},
+    {L"Add a website",
+     {L"Добавить веб-сайт",
+      L"Ajouter un site web",
+      L"Agregar un sitio web",
+      L"Website hinzufügen",
+      L"Adăugați un site web",
+      L"Adicionar um site",
+      L"Aggiungi un sito web",
+      L"Dodaj witrynę"}},
+    {L"Add folders to Home",
+     {L"Добавить папки на главную",
+      L"Ajouter des dossiers à l'Accueil",
+      L"Agregar carpetas a Inicio",
+      L"Ordner zu Start hinzufügen",
+      L"Adăugați foldere în Acasă",
+      L"Adicionar pastas ao Início",
+      L"Aggiungi cartelle a Home",
+      L"Dodaj foldery do strony głównej"}},
+    {L"Add apps to Home",
+     {L"Добавить приложения на главную",
+      L"Ajouter des applications à l'Accueil",
+      L"Agregar aplicaciones a Inicio",
+      L"Apps zu Start hinzufügen",
+      L"Adăugați aplicații în Acasă",
+      L"Adicionar aplicativos ao Início",
+      L"Aggiungi app a Home",
+      L"Dodaj aplikacje do strony głównej"}},
+    {L"Add files to Home",
+     {L"Добавить файлы на главную",
+      L"Ajouter des fichiers à l'Accueil",
+      L"Agregar archivos a Inicio",
+      L"Dateien zu Start hinzufügen",
+      L"Adăugați fișiere în Acasă",
+      L"Adicionar arquivos ao Início",
+      L"Aggiungi file a Home",
+      L"Dodaj pliki do strony głównej"}},
+    {L"Add folders…",
+     {L"Добавить папки…",
+      L"Ajouter des dossiers…",
+      L"Agregar carpetas…",
+      L"Ordner hinzufügen…",
+      L"Adăugare foldere…",
+      L"Adicionar pastas…",
+      L"Aggiungi cartelle…",
+      L"Dodaj foldery…"}},
+    {L"Add files…",
+     {L"Добавить файлы…",
+      L"Ajouter des fichiers…",
+      L"Agregar archivos…",
+      L"Dateien hinzufügen…",
+      L"Adăugare fișiere…",
+      L"Adicionar arquivos…",
+      L"Aggiungi file…",
+      L"Dodaj pliki…"}},
+    {L"Add apps…",
+     {L"Добавить приложения…",
+      L"Ajouter des applications…",
+      L"Agregar aplicaciones…",
+      L"Apps hinzufügen…",
+      L"Adăugare aplicații…",
+      L"Adicionar aplicativos…",
+      L"Aggiungi app…",
+      L"Dodaj aplikacje…"}},
+    {L"Add a command…",
+     {L"Добавить команду…",
+      L"Ajouter une commande…",
+      L"Agregar un comando…",
+      L"Befehl hinzufügen…",
+      L"Adăugare comandă…",
+      L"Adicionar um comando…",
+      L"Aggiungi un comando…",
+      L"Dodaj polecenie…"}},
+    {L"Add a website…",
+     {L"Добавить веб-сайт…",
+      L"Ajouter un site web…",
+      L"Agregar un sitio web…",
+      L"Website hinzufügen…",
+      L"Adăugare site web…",
+      L"Adicionar um site…",
+      L"Aggiungi un sito web…",
+      L"Dodaj witrynę…"}},
+    {L"Group by type",
+     {L"Группировать по типу",
+      L"Regrouper par type",
+      L"Agrupar por tipo",
+      L"Nach Typ gruppieren",
+      L"Grupare după tip",
+      L"Agrupar por tipo",
+      L"Raggruppa per tipo",
+      L"Grupuj według typu"}},
+    {L"Show all together",
+     {L"Показывать все вместе",
+      L"Tout afficher ensemble",
+      L"Mostrar todo junto",
+      L"Alle zusammen anzeigen",
+      L"Afișare toate împreună",
+      L"Mostrar todos juntos",
+      L"Mostra tutto insieme",
+      L"Pokaż wszystko razem"}},
+    {L"Show drives",
+     {L"Показывать диски",
+      L"Afficher les lecteurs",
+      L"Mostrar unidades",
+      L"Laufwerke anzeigen",
+      L"Afișare unități",
+      L"Mostrar unidades",
+      L"Mostra unità",
+      L"Pokaż dyski"}},
+    {L"Select all items",
+     {L"Выбрать все элементы",
+      L"Sélectionner tous les éléments",
+      L"Seleccionar todos los elementos",
+      L"Alle Elemente auswählen",
+      L"Selectare toate elementele",
+      L"Selecionar todos os itens",
+      L"Seleziona tutti gli elementi",
+      L"Zaznacz wszystkie elementy"}},
+    {L"Item properties",
+     {L"Свойства элемента",
+      L"Propriétés de l'élément",
+      L"Propiedades del elemento",
+      L"Elementeigenschaften",
+      L"Proprietăți element",
+      L"Propriedades do item",
+      L"Proprietà dell'elemento",
+      L"Właściwości elementu"}},
+    {L"Unpin from &Quick access",
+     {L"&Открепить от панели быстрого доступа",
+      L"Détacher de l'&Accès rapide",
+      L"Desanclar de &Acceso rápido",
+      L"Von &Schnellzugriff lösen",
+      L"Anulare fixare din &Acces rapid",
+      L"Desafixar do &Acesso rápido",
+      L"Rimuovi da &Accesso rapido",
+      L"Odepnij od &Szybkiego dostępu"}},
+    {L"Open",
+     {L"Открыть",
+      L"Ouvrir",
+      L"Abrir",
+      L"Öffnen",
+      L"Deschidere",
+      L"Abrir",
+      L"Apri",
+      L"Otwórz"}},
+    {L"Show in folder",
+     {L"Показать в папке",
+      L"Afficher dans le dossier",
+      L"Mostrar en la carpeta",
+      L"Im Ordner anzeigen",
+      L"Afișare în folder",
+      L"Mostrar na pasta",
+      L"Mostra nella cartella",
+      L"Pokaż w folderze"}},
+    {L"Remove the selected items from shelf",
+     {L"Убрать выбранные элементы с полки",
+      L"Retirer les éléments sélectionnés de l'étagère",
+      L"Quitar los elementos seleccionados del estante",
+      L"Ausgewählte Elemente aus der Ablage entfernen",
+      L"Eliminați elementele selectate de pe raft",
+      L"Remover os itens selecionados da prateleira",
+      L"Rimuovi gli elementi selezionati dalla mensola",
+      L"Usuń zaznaczone elementy z półki"}},
+    {L"Remove from shelf",
+     {L"Убрать с полки",
+      L"Retirer de l'étagère",
+      L"Quitar del estante",
+      L"Aus der Ablage entfernen",
+      L"Eliminare de pe raft",
+      L"Remover da prateleira",
+      L"Rimuovi dalla mensola",
+      L"Usuń z półki"}},
+    {L"Clear shelf",
+     {L"Очистить полку",
+      L"Vider l'étagère",
+      L"Vaciar el estante",
+      L"Ablage leeren",
+      L"Golire raft",
+      L"Limpar prateleira",
+      L"Svuota la mensola",
+      L"Wyczyść półkę"}},
+    {L"Show Home",
+     {L"Показывать Главную",
+      L"Afficher Accueil",
+      L"Mostrar Inicio",
+      L"Start anzeigen",
+      L"Afișare Acasă",
+      L"Mostrar Início",
+      L"Mostra Home",
+      L"Pokaż stronę główną"}},
+    {L"Show favorites",
+     {L"Показывать избранное",
+      L"Afficher les favoris",
+      L"Mostrar favoritos",
+      L"Favoriten anzeigen",
+      L"Afișare favorite",
+      L"Mostrar favoritos",
+      L"Mostra preferiti",
+      L"Pokaż ulubione"}},
+    {L"Show This PC",
+     {L"Показывать Этот компьютер",
+      L"Afficher Ce PC",
+      L"Mostrar Este equipo",
+      L"Dieser PC anzeigen",
+      L"Afișare Acest PC",
+      L"Mostrar Este Computador",
+      L"Mostra Questo PC",
+      L"Pokaż Ten komputer"}},
+    {L"Show OneDrive",
+     {L"Показывать OneDrive",
+      L"Afficher OneDrive",
+      L"Mostrar OneDrive",
+      L"OneDrive anzeigen",
+      L"Afișare OneDrive",
+      L"Mostrar OneDrive",
+      L"Mostra OneDrive",
+      L"Pokaż OneDrive"}},
+    {L"Show Network",
+     {L"Показывать Сеть",
+      L"Afficher Réseau",
+      L"Mostrar Red",
+      L"Netzwerk anzeigen",
+      L"Afișare Rețea",
+      L"Mostrar Rede",
+      L"Mostra Rete",
+      L"Pokaż Sieć"}},
+    {L"Show other devices",
+     {L"Показывать другие устройства",
+      L"Afficher les autres appareils",
+      L"Mostrar otros dispositivos",
+      L"Andere Geräte anzeigen",
+      L"Afișare alte dispozitive",
+      L"Mostrar outros dispositivos",
+      L"Mostra altri dispositivi",
+      L"Pokaż inne urządzenia"}},
+    {L"Show the shelf",
+     {L"Показывать полку",
+      L"Afficher l'étagère",
+      L"Mostrar el estante",
+      L"Ablage anzeigen",
+      L"Afișare raft",
+      L"Mostrar a prateleira",
+      L"Mostra la mensola",
+      L"Pokaż półkę"}},
+    {L"Show the settings",
+     {L"Показывать параметры",
+      L"Afficher les paramètres",
+      L"Mostrar la configuración",
+      L"Einstellungen anzeigen",
+      L"Afișare setări",
+      L"Mostrar as configurações",
+      L"Mostra le impostazioni",
+      L"Pokaż ustawienia"}},
+    {L"Open in new window",
+     {L"Открыть в новом окне",
+      L"Ouvrir dans une nouvelle fenêtre",
+      L"Abrir en una ventana nueva",
+      L"In neuem Fenster öffnen",
+      L"Deschidere în fereastră nouă",
+      L"Abrir em nova janela",
+      L"Apri in una nuova finestra",
+      L"Otwórz w nowym oknie"}},
+    {L"Properties…",
+     {L"Свойства…",
+      L"Propriétés…",
+      L"Propiedades…",
+      L"Eigenschaften…",
+      L"Proprietăți…",
+      L"Propriedades…",
+      L"Proprietà…",
+      L"Właściwości…"}},
+    {L"Remove selected from Home",
+     {L"Убрать выбранные с главной",
+      L"Retirer la sélection de l'Accueil",
+      L"Quitar lo seleccionado de Inicio",
+      L"Auswahl aus Start entfernen",
+      L"Eliminare selecție din Acasă",
+      L"Remover selecionados do Início",
+      L"Rimuovi selezionati da Home",
+      L"Usuń zaznaczone ze strony głównej"}},
+    {L"Remove from Home",
+     {L"Убрать с главной",
+      L"Retirer de l'Accueil",
+      L"Quitar de Inicio",
+      L"Aus Start entfernen",
+      L"Eliminare din Acasă",
+      L"Remover do Início",
+      L"Rimuovi da Home",
+      L"Usuń ze strony głównej"}},
+    {L"Expand sidebar (Ctrl+B)",
+     {L"Развернуть боковую панель (Ctrl+B)",
+      L"Développer la barre latérale (Ctrl+B)",
+      L"Expandir la barra lateral (Ctrl+B)",
+      L"Seitenleiste erweitern (Strg+B)",
+      L"Extindere bară laterală (Ctrl+B)",
+      L"Expandir barra lateral (Ctrl+B)",
+      L"Espandi barra laterale (Ctrl+B)",
+      L"Rozwiń pasek boczny (Ctrl+B)"}},
+    {L"Collapse sidebar (Ctrl+B)",
+     {L"Свернуть боковую панель (Ctrl+B)",
+      L"Réduire la barre latérale (Ctrl+B)",
+      L"Contraer la barra lateral (Ctrl+B)",
+      L"Seitenleiste reduzieren (Strg+B)",
+      L"Restrângere bară laterală (Ctrl+B)",
+      L"Recolher barra lateral (Ctrl+B)",
+      L"Comprimi barra laterale (Ctrl+B)",
+      L"Zwiń pasek boczny (Ctrl+B)"}},
+    {L"Back (to previous folder)",
+     {L"Назад (к предыдущей папке)",
+      L"Précédent (dossier précédent)",
+      L"Atrás (a la carpeta anterior)",
+      L"Zurück (zum vorherigen Ordner)",
+      L"Înapoi (la folderul anterior)",
+      L"Voltar (para a pasta anterior)",
+      L"Indietro (alla cartella precedente)",
+      L"Wstecz (do poprzedniego folderu)"}},
+    {L"Up (to previous folder)",
+     {L"Вверх (к родительской папке)",
+      L"Monter (dossier parent)",
+      L"Subir (a la carpeta anterior)",
+      L"Nach oben (zum vorherigen Ordner)",
+      L"În sus (la folderul anterior)",
+      L"Acima (para a pasta anterior)",
+      L"Su (alla cartella precedente)",
+      L"W górę (do poprzedniego folderu)"}},
+    {L"Branch {0} · click to switch branches",
+     {L"Ветка {0} · щелкните, чтобы переключить ветку",
+      L"Branche {0} · cliquez pour changer de branche",
+      L"Rama {0} · haz clic para cambiar de rama",
+      L"Branch {0} · Klicken, um den Branch zu wechseln",
+      L"Ramura {0} · faceți clic pentru a comuta ramura",
+      L"Branch {0} · clique para alternar branches",
+      L"Ramo {0} · fai clic per cambiare ramo",
+      L"Gałąź {0} · kliknij, aby przełączyć gałąź"}},
+    {L"Details (Ctrl+Shift+6)",
+     {L"Таблица (Ctrl+Shift+6)",
+      L"Détails (Ctrl+Shift+6)",
+      L"Detalles (Ctrl+Shift+6)",
+      L"Details (Strg+Umschalt+6)",
+      L"Detalii (Ctrl+Shift+6)",
+      L"Detalhes (Ctrl+Shift+6)",
+      L"Dettagli (Ctrl+Shift+6)",
+      L"Szczegóły (Ctrl+Shift+6)"}},
+    {L"Large icons (Ctrl+Shift+2)",
+     {L"Крупные значки (Ctrl+Shift+2)",
+      L"Grandes icônes (Ctrl+Shift+2)",
+      L"Iconos grandes (Ctrl+Shift+2)",
+      L"Große Symbole (Strg+Umschalt+2)",
+      L"Pictograme mari (Ctrl+Shift+2)",
+      L"Ícones grandes (Ctrl+Shift+2)",
+      L"Icone grandi (Ctrl+Shift+2)",
+      L"Duże ikony (Ctrl+Shift+2)"}},
+    {L"Grouping",
+     {L"Группировка",
+      L"Regroupement",
+      L"Agrupación",
+      L"Gruppierung",
+      L"Grupare",
+      L"Agrupamento",
+      L"Raggruppamento",
+      L"Grupowanie"}},
+    {L"Open This PC",
+     {L"Открыть Этот компьютер",
+      L"Ouvrir Ce PC",
+      L"Abrir Este equipo",
+      L"Dieser PC öffnen",
+      L"Deschidere Acest PC",
+      L"Abrir Este Computador",
+      L"Apri Questo PC",
+      L"Otwórz Ten komputer"}},
+    {L"Close split view",
+     {L"Закрыть разделенный вид",
+      L"Fermer la vue fractionnée",
+      L"Cerrar la vista dividida",
+      L"Geteilte Ansicht schließen",
+      L"Închidere vizualizare divizată",
+      L"Fechar modo dividido",
+      L"Chiudi visualizzazione divisa",
+      L"Zamknij widok podzielony"}},
+    {L"Split into two panes",
+     {L"Разделить на две панели",
+      L"Fractionner en deux volets",
+      L"Dividir en dos paneles",
+      L"In zwei Bereiche teilen",
+      L"Împărțire în două panouri",
+      L"Dividir em dois painéis",
+      L"Dividi in due riquadri",
+      L"Podziel na dwa okienka"}},
+    {L"Back",
+     {L"Назад",
+      L"Précédent",
+      L"Atrás",
+      L"Zurück",
+      L"Înapoi",
+      L"Voltar",
+      L"Indietro",
+      L"Wstecz"}},
+    {L"Forward",
+     {L"Вперед",
+      L"Suivant",
+      L"Adelante",
+      L"Vorwärts",
+      L"Înainte",
+      L"Avançar",
+      L"Avanti",
+      L"Dalej"}},
+    {L"Up",
+     {L"Вверх",
+      L"Monter",
+      L"Subir",
+      L"Nach oben",
+      L"În sus",
+      L"Acima",
+      L"Su",
+      L"W górę"}},
+    {L"Refresh",
+     {L"Обновить",
+      L"Actualiser",
+      L"Actualizar",
+      L"Aktualisieren",
+      L"Reîmprospătare",
+      L"Atualizar",
+      L"Aggiorna",
+      L"Odśwież"}},
+    {L"New folder",
+     {L"Новая папка",
+      L"Nouveau dossier",
+      L"Nueva carpeta",
+      L"Neuer Ordner",
+      L"Folder nou",
+      L"Nova pasta",
+      L"Nuova cartella",
+      L"Nowy folder"}},
+    {L"New Text Document",
+     {L"Новый текстовый документ",
+      L"Nouveau document texte",
+      L"Nuevo Documento de texto",
+      L"Neues Textdokument",
+      L"Document text nou",
+      L"Novo Documento de Texto",
+      L"Nuovo documento di testo",
+      L"Nowy dokument tekstowy"}},
+    {L"No items (add them in the mod's settings)",
+     {L"Нет элементов (добавьте их в параметрах мода)",
+      L"Aucun élément (ajoutez-en dans les paramètres du mod)",
+      L"No hay elementos (agrégalos en la configuración del mod)",
+      L"Keine Elemente (in den Mod-Einstellungen hinzufügen)",
+      L"Niciun element (adăugați-le în setările modului)",
+      L"Nenhum item (adicione-os nas configurações do mod)",
+      L"Nessun elemento (aggiungili nelle impostazioni della mod)",
+      L"Brak elementów (dodaj je w ustawieniach moda)"}},
+    {L"General",
+     {L"Общие",
+      L"Général",
+      L"General",
+      L"Allgemein",
+      L"General",
+      L"Geral",
+      L"Generale",
+      L"Ogólne"}},
+    {L"New windows and tabs, the address bar and the command bar, the drive bars of This PC, what is shown at the bottom of the panel and the mouse.",
+     {L"Новые окна и вкладки, адресная строка и панель команд, полосы дисков в Этом компьютере, нижняя часть панели и мышь.",
+      L"Nouvelles fenêtres et nouveaux onglets, barre d'adresse et barre de commandes, barres des lecteurs de Ce PC, ce qui s'affiche en bas du panneau, et souris.",
+      L"Ventanas y pestañas nuevas, la barra de direcciones y la barra de comandos, las barras de las unidades de Este equipo, lo que se muestra en la parte inferior del panel y el ratón.",
+      L"Neue Fenster und Registerkarten, Adressleiste und Befehlsleiste, die Laufwerksbalken von „Dieser PC“, die Anzeige unten im Bereich und die Maus.",
+      L"Ferestrele și filele noi, bara de adrese și bara de comenzi, barele unităților din Acest PC, ce se afișează în partea de jos a panoului și mouse-ul.",
+      L"Novas janelas e guias, a barra de endereços e a barra de comandos, as barras das unidades em Este Computador, o que aparece na parte inferior do painel e o mouse.",
+      L"Nuove finestre e schede, barra degli indirizzi e barra dei comandi, barre delle unità di Questo PC, cosa appare in fondo al pannello e il mouse.",
+      L"Nowe okna i karty, pasek adresu i pasek poleceń, paski dysków w Ten komputer, zawartość dołu panelu oraz mysz."}},
+    {L"New windows and tabs",
+     {L"Новые окна и вкладки",
+      L"Nouvelles fenêtres et nouveaux onglets",
+      L"Ventanas y pestañas nuevas",
+      L"Neue Fenster und Registerkarten",
+      L"Ferestre și file noi",
+      L"Novas janelas e guias",
+      L"Nuove finestre e schede",
+      L"Nowe okna i karty"}},
+    {L"Default folder",
+     {L"Папка по умолчанию",
+      L"Dossier par défaut",
+      L"Carpeta predeterminada",
+      L"Standardordner",
+      L"Folder implicit",
+      L"Pasta padrão",
+      L"Cartella predefinita",
+      L"Folder domyślny"}},
+    {L"What new File Explorer windows and tabs open to, instead of the folder set in File Explorer's \"Open File Explorer to\" option.",
+     {L"Что открывается в новых окнах и вкладках Проводника вместо папки, заданной в параметре Проводника \"Открыть проводник для\".",
+      L"Ce qu'ouvrent les nouvelles fenêtres et les nouveaux onglets de l'Explorateur de fichiers, à la place du dossier défini dans l'option \"Ouvrir l'Explorateur de fichiers dans\" de l'Explorateur de fichiers.",
+      L"Lo que abren las ventanas y pestañas nuevas del Explorador de archivos, en lugar de la carpeta definida en la opción \"Abrir el Explorador de archivos en\" del Explorador de archivos.",
+      L"Was neue Datei-Explorer-Fenster und -Registerkarten öffnen, anstelle des Ordners aus der Datei-Explorer-Option „Datei-Explorer öffnen für“.",
+      L"Unde se deschid ferestrele și filele noi ale Explorerului de fișiere, în locul folderului setat în opțiunea \"Deschidere Explorer de fișiere la\".",
+      L"Onde novas janelas e guias do Explorador de Arquivos são abertas, em vez da pasta definida na opção \"Abrir Explorador de Arquivos em\" do Explorador de Arquivos.",
+      L"Dove si aprono le nuove finestre e schede di Esplora file, al posto della cartella impostata nell'opzione \"Apri Esplora file in\" di Esplora file.",
+      L"Folder, w którym otwierają się nowe okna i karty Eksploratora plików, zamiast folderu ustawionego w opcji „Otwórz Eksplorator plików w” Eksploratora plików."}},
+    {L"Specific folder",
+     {L"Определенная папка",
+      L"Dossier spécifique",
+      L"Carpeta específica",
+      L"Bestimmter Ordner",
+      L"Folder anume",
+      L"Pasta específica",
+      L"Cartella specifica",
+      L"Określony folder"}},
+    {L"A path or a shell: location; environment variables such as %USERPROFILE% can be used.",
+     {L"Путь или расположение shell:; можно использовать переменные среды, например %USERPROFILE%.",
+      L"Un chemin ou un emplacement shell: ; les variables d'environnement comme %USERPROFILE% sont acceptées.",
+      L"Una ruta o una ubicación shell:; se pueden usar variables de entorno como %USERPROFILE%.",
+      L"Ein Pfad oder ein shell:-Speicherort; Umgebungsvariablen wie %USERPROFILE% können verwendet werden.",
+      L"O cale sau o locație shell:; se pot folosi variabile de mediu precum %USERPROFILE%.",
+      L"Um caminho ou um local shell:; é possível usar variáveis de ambiente como %USERPROFILE%.",
+      L"Un percorso o un indirizzo shell:; si possono usare variabili d'ambiente come %USERPROFILE%.",
+      L"Ścieżka lub lokalizacja shell:; można używać zmiennych środowiskowych, takich jak %USERPROFILE%."}},
+    {L"Use a single File Explorer window",
+     {L"Использовать одно окно Проводника",
+      L"Utiliser une seule fenêtre de l'Explorateur de fichiers",
+      L"Usar una sola ventana del Explorador de archivos",
+      L"Ein einziges Datei-Explorer-Fenster verwenden",
+      L"O singură fereastră Explorer de fișiere",
+      L"Usar uma única janela do Explorador de Arquivos",
+      L"Usa una sola finestra di Esplora file",
+      L"Używaj jednego okna Eksploratora plików"}},
+    {L"Folders opened from outside File Explorer open as tabs of the open window.",
+     {L"Папки, открытые не из Проводника, открываются как вкладки открытого окна.",
+      L"Les dossiers ouverts depuis l'extérieur de l'Explorateur de fichiers s'ouvrent dans des onglets de la fenêtre ouverte.",
+      L"Las carpetas abiertas desde fuera del Explorador de archivos se abren como pestañas de la ventana abierta.",
+      L"Von außerhalb des Datei-Explorers geöffnete Ordner werden als Registerkarten des geöffneten Fensters geöffnet.",
+      L"Folderele deschise din afara Explorerului de fișiere se deschid ca file în fereastra deja deschisă.",
+      L"Pastas abertas fora do Explorador de Arquivos são abertas como guias da janela aberta.",
+      L"Le cartelle aperte dall'esterno di Esplora file si aprono come schede della finestra aperta.",
+      L"Foldery otwierane spoza Eksploratora plików otwierają się jako karty otwartego okna."}},
+    {L"Navigation",
+     {L"Навигация",
+      L"Navigation",
+      L"Navegación",
+      L"Navigation",
+      L"Navigare",
+      L"Navegação",
+      L"Navigazione",
+      L"Nawigacja"}},
+    {L"Tabs alignment",
+     {L"Выравнивание вкладок",
+      L"Alignement des onglets",
+      L"Alineación de las pestañas",
+      L"Ausrichtung der Registerkarten",
+      L"Alinierea filelor",
+      L"Alinhamento das guias",
+      L"Allineamento delle schede",
+      L"Wyrównanie kart"}},
+    {L"Where the tabs start: at the left of the window (next to the sidebar button), or lined up with the content panel.",
+     {L"Где начинаются вкладки: у левого края окна (рядом с кнопкой боковой панели) или на одной линии с панелью содержимого.",
+      L"Où commencent les onglets : à gauche de la fenêtre (à côté du bouton de la barre latérale), ou alignés sur le panneau de contenu.",
+      L"Dónde empiezan las pestañas: a la izquierda de la ventana (junto al botón de la barra lateral) o alineadas con el panel de contenido.",
+      L"Wo die Registerkarten beginnen: am linken Fensterrand (neben der Seitenleistenschaltfläche) oder bündig mit dem Inhaltsbereich.",
+      L"Unde încep filele: în stânga ferestrei (lângă butonul barei laterale) sau aliniate cu panoul de conținut.",
+      L"Onde as guias começam: à esquerda da janela (ao lado do botão da barra lateral) ou alinhadas com o painel de conteúdo.",
+      L"Dove iniziano le schede: a sinistra della finestra (accanto al pulsante della barra laterale) o allineate al pannello del contenuto.",
+      L"Miejsce, w którym zaczynają się karty: przy lewej krawędzi okna (obok przycisku paska bocznego) lub na równi z panelem zawartości."}},
+    {L"Navigation buttons position",
+     {L"Расположение кнопок навигации",
+      L"Position des boutons de navigation",
+      L"Posición de los botones de navegación",
+      L"Position der Navigationsschaltflächen",
+      L"Poziția butoanelor de navigare",
+      L"Posição dos botões de navegação",
+      L"Posizione dei pulsanti di navigazione",
+      L"Położenie przycisków nawigacji"}},
+    {L"Where the back, forward, up and refresh buttons are: in the address bar, next to Home in the sidebar (making the address bar longer), or in the tab row next to the sidebar button.",
+     {L"Где находятся кнопки \"Назад\", \"Вперед\", \"Вверх\" и \"Обновить\": в адресной строке, рядом с Главной на боковой панели (адресная строка становится длиннее) или в строке вкладок рядом с кнопкой боковой панели.",
+      L"Où se trouvent les boutons Précédent, Suivant, Monter et Actualiser : dans la barre d'adresse, à côté d'Accueil dans la barre latérale (la barre d'adresse est alors plus longue), ou dans la rangée d'onglets à côté du bouton de la barre latérale.",
+      L"Dónde están los botones Atrás, Adelante, Subir y Actualizar: en la barra de direcciones, junto a Inicio en la barra lateral (lo que alarga la barra de direcciones) o en la fila de pestañas junto al botón de la barra lateral.",
+      L"Wo sich die Schaltflächen „Zurück“, „Vorwärts“, „Nach oben“ und „Aktualisieren“ befinden: in der Adressleiste, neben „Start“ in der Seitenleiste (die Adressleiste wird länger) oder in der Registerkartenzeile neben der Seitenleistenschaltfläche.",
+      L"Unde se află butoanele Înapoi, Înainte, În sus și Reîmprospătare: în bara de adrese, lângă Acasă în bara laterală (bara de adrese devine mai lungă) sau în rândul filelor, lângă butonul barei laterale.",
+      L"Onde ficam os botões voltar, avançar, acima e atualizar: na barra de endereços, ao lado de Início na barra lateral (deixando a barra de endereços mais longa) ou na linha das guias, ao lado do botão da barra lateral.",
+      L"Dove si trovano i pulsanti Indietro, Avanti, Su e Aggiorna: nella barra degli indirizzi, accanto a Home nella barra laterale (allungando la barra degli indirizzi) o nella riga delle schede accanto al pulsante della barra laterale.",
+      L"Gdzie znajdują się przyciski Wstecz, Dalej, W górę i Odśwież: na pasku adresu, obok strony głównej na pasku bocznym (pasek adresu jest wtedy dłuższy) lub w wierszu kart obok przycisku paska bocznego."}},
+    {L"Gap between the navigation buttons",
+     {L"Промежуток между кнопками навигации",
+      L"Espacement entre les boutons de navigation",
+      L"Espacio entre los botones de navegación",
+      L"Abstand zwischen den Navigationsschaltflächen",
+      L"Spațiu între butoanele de navigare",
+      L"Espaço entre os botões de navegação",
+      L"Spazio tra i pulsanti di navigazione",
+      L"Odstęp między przyciskami nawigacji"}},
+    {L"Extra space between the back, forward, up and refresh buttons, in pixels. Negative values bring them closer together.",
+     {L"Дополнительное расстояние между кнопками \"Назад\", \"Вперед\", \"Вверх\" и \"Обновить\" в пикселях. Отрицательные значения сближают их.",
+      L"Espace supplémentaire entre les boutons Précédent, Suivant, Monter et Actualiser, en pixels. Les valeurs négatives les rapprochent.",
+      L"Espacio adicional entre los botones Atrás, Adelante, Subir y Actualizar, en píxeles. Los valores negativos los acercan.",
+      L"Zusätzlicher Abstand zwischen den Schaltflächen „Zurück“, „Vorwärts“, „Nach oben“ und „Aktualisieren“ in Pixel. Negative Werte rücken sie näher zusammen.",
+      L"Spațiu suplimentar între butoanele Înapoi, Înainte, În sus și Reîmprospătare, în pixeli. Valorile negative le apropie.",
+      L"Espaço extra entre os botões voltar, avançar, acima e atualizar, em pixels. Valores negativos os aproximam.",
+      L"Spazio aggiuntivo tra i pulsanti Indietro, Avanti, Su e Aggiorna, in pixel. I valori negativi li avvicinano.",
+      L"Dodatkowy odstęp między przyciskami Wstecz, Dalej, W górę i Odśwież w pikselach. Wartości ujemne zbliżają je do siebie."}},
+    {L"Move the address bar and command bar into the panel",
+     {L"Переместить адресную строку и панель команд в панель",
+      L"Déplacer la barre d'adresse et la barre de commandes dans le panneau",
+      L"Mover la barra de direcciones y la barra de comandos al panel",
+      L"Adressleiste und Befehlsleiste in den Bereich verschieben",
+      L"Mutare bară de adrese și bară de comenzi în panou",
+      L"Mover a barra de endereços e a barra de comandos para o painel",
+      L"Sposta la barra degli indirizzi e la barra dei comandi nel pannello",
+      L"Przenieś pasek adresu i pasek poleceń do panelu"}},
+    {L"Uses File Explorer's own address bar and command bar, and draws the tabs as rounded pills.",
+     {L"Использует собственные адресную строку и панель команд Проводника, а вкладки рисует как скругленные плашки.",
+      L"Utilise la barre d'adresse et la barre de commandes de l'Explorateur de fichiers, et dessine les onglets sous forme de pastilles arrondies.",
+      L"Usa la barra de direcciones y la barra de comandos propias del Explorador de archivos y dibuja las pestañas como píldoras redondeadas.",
+      L"Verwendet die eigene Adress- und Befehlsleiste des Datei-Explorers und zeichnet die Registerkarten als abgerundete Pillen.",
+      L"Folosește bara de adrese și bara de comenzi proprii ale Explorerului de fișiere și desenează filele ca pastile rotunjite.",
+      L"Usa a própria barra de endereços e a barra de comandos do Explorador de Arquivos e desenha as guias como pílulas arredondadas.",
+      L"Usa la barra degli indirizzi e la barra dei comandi di Esplora file e disegna le schede come pillole arrotondate.",
+      L"Używa własnego paska adresu i paska poleceń Eksploratora plików i rysuje karty jako zaokrąglone pigułki."}},
+    {L"Show the address bar",
+     {L"Показывать адресную строку",
+      L"Afficher la barre d'adresse",
+      L"Mostrar la barra de direcciones",
+      L"Adressleiste anzeigen",
+      L"Afișare bară de adrese",
+      L"Mostrar a barra de endereços",
+      L"Mostra la barra degli indirizzi",
+      L"Pokaż pasek adresu"}},
+    {L"The row with the navigation buttons, the address bar and the search box. The navigation buttons can be moved to the sidebar or the tab row.",
+     {L"Строка с кнопками навигации, адресной строкой и полем поиска. Кнопки навигации можно перенести на боковую панель или в строку вкладок.",
+      L"La rangée contenant les boutons de navigation, la barre d'adresse et la zone de recherche. Les boutons de navigation peuvent être déplacés dans la barre latérale ou dans la rangée d'onglets.",
+      L"La fila con los botones de navegación, la barra de direcciones y el cuadro de búsqueda. Los botones de navegación se pueden mover a la barra lateral o a la fila de pestañas.",
+      L"Die Zeile mit den Navigationsschaltflächen, der Adressleiste und dem Suchfeld. Die Navigationsschaltflächen können in die Seitenleiste oder die Registerkartenzeile verschoben werden.",
+      L"Rândul cu butoanele de navigare, bara de adrese și caseta de căutare. Butoanele de navigare pot fi mutate în bara laterală sau în rândul filelor.",
+      L"A linha com os botões de navegação, a barra de endereços e a caixa de pesquisa. Os botões de navegação podem ser movidos para a barra lateral ou para a linha das guias.",
+      L"La riga con i pulsanti di navigazione, la barra degli indirizzi e la casella di ricerca. I pulsanti di navigazione si possono spostare nella barra laterale o nella riga delle schede.",
+      L"Wiersz z przyciskami nawigacji, paskiem adresu i polem wyszukiwania. Przyciski nawigacji można przenieść na pasek boczny lub do wiersza kart."}},
+    {L"Show the search box",
+     {L"Показывать поле поиска",
+      L"Afficher la zone de recherche",
+      L"Mostrar el cuadro de búsqueda",
+      L"Suchfeld anzeigen",
+      L"Afișare casetă de căutare",
+      L"Mostrar a caixa de pesquisa",
+      L"Mostra la casella di ricerca",
+      L"Pokaż pole wyszukiwania"}},
+    {L"Hidden, the address bar takes its room.",
+     {L"Если скрыто, его место занимает адресная строка.",
+      L"Si elle est masquée, la barre d'adresse prend sa place.",
+      L"Si está oculto, la barra de direcciones ocupa su espacio.",
+      L"Wenn ausgeblendet, nimmt die Adressleiste seinen Platz ein.",
+      L"Când e ascunsă, bara de adrese îi ia locul.",
+      L"Quando oculta, a barra de endereços ocupa o espaço dela.",
+      L"Se nascosta, la barra degli indirizzi ne occupa lo spazio.",
+      L"Gdy jest ukryte, jego miejsce zajmuje pasek adresu."}},
+    {L"Show the full path in the address bar",
+     {L"Показывать полный путь в адресной строке",
+      L"Afficher le chemin complet dans la barre d'adresse",
+      L"Mostrar la ruta completa en la barra de direcciones",
+      L"Vollständigen Pfad in der Adressleiste anzeigen",
+      L"Afișare cale completă în bara de adrese",
+      L"Mostrar o caminho completo na barra de endereços",
+      L"Mostra il percorso completo nella barra degli indirizzi",
+      L"Pokaż pełną ścieżkę na pasku adresu"}},
+    {L"The folder's path as text instead of the breadcrumb buttons.",
+     {L"Путь к папке в виде текста вместо кнопок навигационной цепочки.",
+      L"Le chemin du dossier sous forme de texte au lieu des boutons du fil d'Ariane.",
+      L"La ruta de la carpeta como texto en lugar de los botones de ruta de navegación.",
+      L"Der Pfad des Ordners als Text statt der Breadcrumb-Schaltflächen.",
+      L"Calea folderului ca text, în locul butoanelor de traseu.",
+      L"O caminho da pasta como texto em vez dos botões de navegação estrutural.",
+      L"Il percorso della cartella come testo invece dei pulsanti di navigazione a briciole.",
+      L"Ścieżka folderu jako tekst zamiast przycisków nawigacji okruszkowej."}},
+    {L"Show the command bar",
+     {L"Показывать панель команд",
+      L"Afficher la barre de commandes",
+      L"Mostrar la barra de comandos",
+      L"Befehlsleiste anzeigen",
+      L"Afișare bară de comenzi",
+      L"Mostrar a barra de comandos",
+      L"Mostra la barra dei comandi",
+      L"Pokaż pasek poleceń"}},
+    {L"File Explorer's command bar (New, Cut, Copy, Sort, View, ...) below the address bar. Hidden, the file list starts right below the address bar.",
+     {L"Панель команд Проводника (Создать, Вырезать, Копировать, Сортировать, Просмотреть, ...) под адресной строкой. Если скрыта, список файлов начинается сразу под адресной строкой.",
+      L"La barre de commandes de l'Explorateur de fichiers (Nouveau, Couper, Copier, Trier, Afficher, ...) sous la barre d'adresse. Si elle est masquée, la liste des fichiers commence juste sous la barre d'adresse.",
+      L"La barra de comandos del Explorador de archivos (Nuevo, Cortar, Copiar, Ordenar, Ver, ...) debajo de la barra de direcciones. Si está oculta, la lista de archivos empieza justo debajo de la barra de direcciones.",
+      L"Die Befehlsleiste des Datei-Explorers (Neu, Ausschneiden, Kopieren, Sortieren, Anzeigen, ...) unter der Adressleiste. Wenn ausgeblendet, beginnt die Dateiliste direkt unter der Adressleiste.",
+      L"Bara de comenzi a Explorerului de fișiere (Nou, Decupare, Copiere, Sortare, Vizualizare, ...) de sub bara de adrese. Când e ascunsă, lista de fișiere începe imediat sub bara de adrese.",
+      L"A barra de comandos do Explorador de Arquivos (Novo, Recortar, Copiar, Classificar, Exibir, ...) abaixo da barra de endereços. Quando oculta, a lista de arquivos começa logo abaixo da barra de endereços.",
+      L"La barra dei comandi di Esplora file (Nuovo, Taglia, Copia, Ordina, Visualizza, ...) sotto la barra degli indirizzi. Se nascosta, l'elenco dei file inizia subito sotto la barra degli indirizzi.",
+      L"Pasek poleceń Eksploratora plików (Nowy, Wytnij, Kopiuj, Sortuj, Widok, ...) pod paskiem adresu. Gdy jest ukryty, lista plików zaczyna się tuż pod paskiem adresu."}},
+    {L"Modern drive usage bars",
+     {L"Современные полосы заполнения дисков",
+      L"Barres d'utilisation des lecteurs modernes",
+      L"Barras de uso de unidades modernas",
+      L"Moderne Laufwerksbalken",
+      L"Bare moderne de utilizare a unităților",
+      L"Barras de uso de unidade modernas",
+      L"Barre di utilizzo delle unità moderne",
+      L"Nowoczesne paski użycia dysków"}},
+    {L"Draws the drive usage bars in This PC as thin rounded bars in the accent color.",
+     {L"Рисует полосы заполнения дисков в Этом компьютере тонкими скругленными полосами цвета акцента.",
+      L"Dessine les barres d'utilisation des lecteurs de Ce PC sous forme de fines barres arrondies dans la couleur d'accentuation.",
+      L"Dibuja las barras de uso de las unidades en Este equipo como barras finas y redondeadas en el color de énfasis.",
+      L"Zeichnet die Speicherbelegungsbalken in „Dieser PC“ als schmale, abgerundete Balken in der Akzentfarbe.",
+      L"Desenează barele de utilizare a unităților din Acest PC ca bare subțiri, rotunjite, în culoarea de accent.",
+      L"Desenha as barras de uso das unidades em Este Computador como barras finas e arredondadas na cor de destaque.",
+      L"Disegna le barre di utilizzo delle unità in Questo PC come barre sottili e arrotondate nel colore principale.",
+      L"Rysuje paski użycia dysków w Ten komputer jako cienkie zaokrąglone paski w kolorze akcentu."}},
+    {L"Modern drive usage bars color",
+     {L"Цвет современных полос заполнения дисков",
+      L"Couleur des barres d'utilisation des lecteurs modernes",
+      L"Color de las barras de uso de unidades modernas",
+      L"Farbe der modernen Laufwerksbalken",
+      L"Culoarea barelor moderne de utilizare a unităților",
+      L"Cor das barras de uso de unidade modernas",
+      L"Colore delle barre di utilizzo delle unità moderne",
+      L"Kolor nowoczesnych pasków użycia dysków"}},
+    {L"The color of the used part of the bars. Auto follows the Windows accent color (or the theme's).",
+     {L"Цвет занятой части полос. \"Авто\" использует цвет акцента Windows (или темы).",
+      L"La couleur de la partie utilisée des barres. Auto suit la couleur d'accentuation de Windows (ou celle du thème).",
+      L"El color de la parte usada de las barras. Automático sigue el color de énfasis de Windows (o el del tema).",
+      L"Die Farbe des belegten Teils der Balken. „Automatisch“ folgt der Windows-Akzentfarbe (oder der des Designs).",
+      L"Culoarea părții utilizate a barelor. Automat urmează culoarea de accent Windows (sau pe cea a temei).",
+      L"A cor da parte usada das barras. Automático segue a cor de destaque do Windows (ou a do tema).",
+      L"Il colore della parte usata delle barre. Automatico segue il colore principale di Windows (o quello del tema).",
+      L"Kolor zajętej części pasków. Automatycznie: kolor akcentu systemu Windows (lub motywu)."}},
+    {L"Bottom of the panel",
+     {L"Нижняя часть панели",
+      L"Bas du panneau",
+      L"Parte inferior del panel",
+      L"Unten im Bereich",
+      L"Partea de jos a panoului",
+      L"Parte inferior do painel",
+      L"Parte inferiore del pannello",
+      L"Dół panelu"}},
+    {L"Show the item count",
+     {L"Показывать число элементов",
+      L"Afficher le nombre d'éléments",
+      L"Mostrar el número de elementos",
+      L"Elementanzahl anzeigen",
+      L"Afișare număr de elemente",
+      L"Mostrar a contagem de itens",
+      L"Mostra il numero di elementi",
+      L"Pokaż liczbę elementów"}},
+    {L"The item count and selection size, replacing File Explorer's status bar.",
+     {L"Число элементов и размер выделения вместо строки состояния Проводника.",
+      L"Le nombre d'éléments et la taille de la sélection, à la place de la barre d'état de l'Explorateur de fichiers.",
+      L"El número de elementos y el tamaño de la selección, en lugar de la barra de estado del Explorador de archivos.",
+      L"Die Elementanzahl und die Größe der Auswahl, anstelle der Statusleiste des Datei-Explorers.",
+      L"Numărul de elemente și dimensiunea selecției, în locul barei de stare a Explorerului de fișiere.",
+      L"A contagem de itens e o tamanho da seleção, substituindo a barra de status do Explorador de Arquivos.",
+      L"Il numero di elementi e la dimensione della selezione, al posto della barra di stato di Esplora file.",
+      L"Liczba elementów i rozmiar zaznaczenia, zastępujące pasek stanu Eksploratora plików."}},
+    {L"Show the size of selected folders",
+     {L"Показывать размер выбранных папок",
+      L"Afficher la taille des dossiers sélectionnés",
+      L"Mostrar el tamaño de las carpetas seleccionadas",
+      L"Größe ausgewählter Ordner anzeigen",
+      L"Afișare dimensiune foldere selectate",
+      L"Mostrar o tamanho das pastas selecionadas",
+      L"Mostra la dimensione delle cartelle selezionate",
+      L"Pokaż rozmiar zaznaczonych folderów"}},
+    {L"Adds the size of the selected folders (all the files in them) to the selection size. Large folders take a moment to count.",
+     {L"Добавляет к размеру выделения размер выбранных папок (всех файлов в них). Подсчет больших папок занимает время.",
+      L"Ajoute la taille des dossiers sélectionnés (tous les fichiers qu'ils contiennent) à la taille de la sélection. Le calcul des gros dossiers prend un moment.",
+      L"Suma el tamaño de las carpetas seleccionadas (todos sus archivos) al tamaño de la selección. Las carpetas grandes tardan un momento en contarse.",
+      L"Fügt der Auswahlgröße die Größe der ausgewählten Ordner (aller enthaltenen Dateien) hinzu. Große Ordner brauchen einen Moment zum Zählen.",
+      L"Adaugă dimensiunea folderelor selectate (toate fișierele din ele) la dimensiunea selecției. Folderele mari se calculează în câteva momente.",
+      L"Soma o tamanho das pastas selecionadas (todos os arquivos dentro delas) ao tamanho da seleção. Pastas grandes levam um momento para serem contadas.",
+      L"Aggiunge la dimensione delle cartelle selezionate (tutti i file che contengono) alla dimensione della selezione. Il calcolo per le cartelle grandi richiede un attimo.",
+      L"Dodaje rozmiar zaznaczonych folderów (wszystkich plików w nich) do rozmiaru zaznaczenia. Liczenie dużych folderów chwilę trwa."}},
+    {L"Show the git branch",
+     {L"Показывать ветку git",
+      L"Afficher la branche git",
+      L"Mostrar la rama de git",
+      L"Git-Branch anzeigen",
+      L"Afișare ramură git",
+      L"Mostrar o branch do git",
+      L"Mostra il ramo git",
+      L"Pokaż gałąź git"}},
+    {L"The Git icon and the branch of the current folder in the bottom left corner of the panel, when Git is installed and the folder is in a Git repository.",
+     {L"Значок Git и ветка текущей папки в левом нижнем углу панели, если Git установлен и папка находится в репозитории Git.",
+      L"L'icône Git et la branche du dossier actuel dans le coin inférieur gauche du panneau, lorsque Git est installé et que le dossier se trouve dans un dépôt Git.",
+      L"El icono de Git y la rama de la carpeta actual en la esquina inferior izquierda del panel, cuando Git está instalado y la carpeta está en un repositorio Git.",
+      L"Das Git-Symbol und der Branch des aktuellen Ordners unten links im Bereich, wenn Git installiert ist und sich der Ordner in einem Git-Repository befindet.",
+      L"Pictograma Git și ramura folderului curent în colțul din stânga jos al panoului, când Git este instalat și folderul se află într-un depozit Git.",
+      L"O ícone do Git e o branch da pasta atual no canto inferior esquerdo do painel, quando o Git está instalado e a pasta está em um repositório Git.",
+      L"L'icona di Git e il ramo della cartella corrente nell'angolo in basso a sinistra del pannello, quando Git è installato e la cartella è in un repository Git.",
+      L"Ikona Git i gałąź bieżącego folderu w lewym dolnym rogu panelu, gdy Git jest zainstalowany, a folder znajduje się w repozytorium Git."}},
+    {L"Show the view buttons",
+     {L"Показывать кнопки вида",
+      L"Afficher les boutons d'affichage",
+      L"Mostrar los botones de vista",
+      L"Ansichtsschaltflächen anzeigen",
+      L"Afișare butoane de vizualizare",
+      L"Mostrar os botões de exibição",
+      L"Mostra i pulsanti di visualizzazione",
+      L"Pokaż przyciski widoku"}},
+    {L"Details and Large icons buttons in the bottom right corner of the panel (not shown in This PC).",
+     {L"Кнопки \"Таблица\" и \"Крупные значки\" в правом нижнем углу панели (не показываются в Этом компьютере).",
+      L"Boutons Détails et Grandes icônes dans le coin inférieur droit du panneau (non affichés dans Ce PC).",
+      L"Botones Detalles e Iconos grandes en la esquina inferior derecha del panel (no se muestran en Este equipo).",
+      L"Schaltflächen „Details“ und „Große Symbole“ unten rechts im Bereich (nicht in „Dieser PC“).",
+      L"Butoanele Detalii și Pictograme mari în colțul din dreapta jos al panoului (nu apar în Acest PC).",
+      L"Botões Detalhes e Ícones grandes no canto inferior direito do painel (não exibidos em Este Computador).",
+      L"Pulsanti Dettagli e Icone grandi nell'angolo in basso a destra del pannello (non mostrati in Questo PC).",
+      L"Przyciski Szczegóły i Duże ikony w prawym dolnym rogu panelu (niewidoczne w Ten komputer)."}},
+    {L"Show the split view button (beta)",
+     {L"Показывать кнопку разделенного вида (бета)",
+      L"Afficher le bouton de vue fractionnée (bêta)",
+      L"Mostrar el botón de vista dividida (beta)",
+      L"Schaltfläche für geteilte Ansicht anzeigen (Beta)",
+      L"Afișare buton de vizualizare divizată (beta)",
+      L"Mostrar o botão de modo dividido (beta)",
+      L"Mostra il pulsante della visualizzazione divisa (beta)",
+      L"Pokaż przycisk widoku podzielonego (beta)"}},
+    {L"A button in the bottom right corner of the panel which shows two folders side by side. Still in testing.",
+     {L"Кнопка в правом нижнем углу панели, которая показывает две папки рядом. Пока в тестировании.",
+      L"Un bouton dans le coin inférieur droit du panneau qui affiche deux dossiers côte à côte. Encore en test.",
+      L"Un botón en la esquina inferior derecha del panel que muestra dos carpetas una al lado de la otra. Todavía en pruebas.",
+      L"Eine Schaltfläche unten rechts im Bereich, die zwei Ordner nebeneinander anzeigt. Noch in der Testphase.",
+      L"Un buton în colțul din dreapta jos al panoului care afișează două foldere unul lângă altul. Încă în testare.",
+      L"Um botão no canto inferior direito do painel que mostra duas pastas lado a lado. Ainda em testes.",
+      L"Un pulsante nell'angolo in basso a destra del pannello che mostra due cartelle affiancate. Ancora in fase di test.",
+      L"Przycisk w prawym dolnym rogu panelu, który pokazuje dwa foldery obok siebie. Wciąż w fazie testów."}},
+    {L"Mouse",
+     {L"Мышь",
+      L"Souris",
+      L"Ratón",
+      L"Maus",
+      L"Mouse",
+      L"Mouse",
+      L"Mouse",
+      L"Mysz"}},
+    {L"Double-click empty space to go up",
+     {L"Двойной щелчок по пустому месту — вверх",
+      L"Double-cliquer dans un espace vide pour monter",
+      L"Doble clic en un espacio vacío para subir",
+      L"Doppelklick auf leere Fläche für „Nach oben“",
+      L"Dublu clic pe spațiu gol pentru a urca un nivel",
+      L"Clique duplo em espaço vazio para subir",
+      L"Doppio clic su uno spazio vuoto per salire",
+      L"Kliknij dwukrotnie puste miejsce, aby przejść w górę"}},
+    {L"A double-click on an empty part of the file list opens the parent folder. On the Home page, it goes back to the folder Home was opened from.",
+     {L"Двойной щелчок по пустой части списка файлов открывает родительскую папку. На Главной он возвращает в папку, из которой была открыта Главная.",
+      L"Un double-clic sur une partie vide de la liste des fichiers ouvre le dossier parent. Sur la page Accueil, il revient au dossier depuis lequel Accueil a été ouvert.",
+      L"Un doble clic en una parte vacía de la lista de archivos abre la carpeta principal. En la página Inicio, vuelve a la carpeta desde la que se abrió Inicio.",
+      L"Ein Doppelklick auf eine leere Stelle der Dateiliste öffnet den übergeordneten Ordner. Auf der Startseite geht es zurück zu dem Ordner, aus dem „Start“ geöffnet wurde.",
+      L"Un dublu clic pe o zonă goală a listei de fișiere deschide folderul părinte. Pe pagina Acasă, revine la folderul din care a fost deschisă Acasă.",
+      L"Um clique duplo em uma parte vazia da lista de arquivos abre a pasta pai. Na página Início, volta para a pasta a partir da qual o Início foi aberto.",
+      L"Un doppio clic su una parte vuota dell'elenco dei file apre la cartella padre. Nella pagina Home torna alla cartella da cui è stata aperta Home.",
+      L"Dwukrotne kliknięcie pustej części listy plików otwiera folder nadrzędny. Na stronie głównej wraca do folderu, z którego ją otwarto."}},
+    {L"Touchpad swipe navigation",
+     {L"Навигация жестами сенсорной панели",
+      L"Navigation par balayage sur le pavé tactile",
+      L"Navegación con deslizamiento en el panel táctil",
+      L"Navigation per Touchpad-Wischen",
+      L"Navigare prin glisare pe touchpad",
+      L"Navegação por deslize no touchpad",
+      L"Navigazione con scorrimento sul touchpad",
+      L"Nawigacja gestami na touchpadzie"}},
+    {L"Swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.",
+     {L"Проведите двумя пальцами в сторону по высокоточной сенсорной панели: вправо — назад, влево — вперед.",
+      L"Balayez latéralement avec deux doigts sur un pavé tactile de précision : doigts vers la droite pour revenir en arrière, vers la gauche pour avancer.",
+      L"Desliza lateralmente con dos dedos en un panel táctil de precisión: los dedos hacia la derecha van atrás y hacia la izquierda van adelante.",
+      L"Mit zwei Fingern auf einem Präzisionstouchpad seitlich wischen: Finger nach rechts geht zurück, nach links vorwärts.",
+      L"Glisați lateral cu două degete pe un touchpad de precizie: degetele spre dreapta merg înapoi, spre stânga merg înainte.",
+      L"Deslize para os lados com dois dedos em um touchpad de precisão: dedos indo para a direita voltam, indo para a esquerda avançam.",
+      L"Scorri lateralmente con due dita su un touchpad di precisione: le dita verso destra tornano indietro, verso sinistra vanno avanti.",
+      L"Przesuń dwoma palcami w bok na precyzyjnym touchpadzie: ruch palców w prawo cofa, w lewo przechodzi dalej."}},
+    {L"Renaming",
+     {L"Переименование",
+      L"Renommage",
+      L"Cambio de nombre",
+      L"Umbenennen",
+      L"Redenumire",
+      L"Renomeação",
+      L"Ridenominazione",
+      L"Zmienianie nazw"}},
+    {L"Turn off the change file extension warning",
+     {L"Отключить предупреждение о смене расширения",
+      L"Désactiver l'avertissement de changement d'extension",
+      L"Desactivar la advertencia al cambiar la extensión",
+      L"Warnung beim Ändern der Dateierweiterung deaktivieren",
+      L"Dezactivare avertisment la schimbarea extensiei",
+      L"Desativar o aviso de alteração da extensão de arquivo",
+      L"Disattiva l'avviso di modifica dell'estensione del file",
+      L"Wyłącz ostrzeżenie o zmianie rozszerzenia pliku"}},
+    {L"Renaming a file to another extension doesn't ask \"If you change a file name extension, the file might become unusable\" first.",
+     {L"При переименовании файла с другим расширением не появляется вопрос «Изменение расширения может сделать файл недоступным».",
+      L"Renommer un fichier avec une autre extension ne demande plus d'abord « Si vous modifiez l'extension du fichier, il risque de devenir inutilisable ».",
+      L"Al cambiar la extensión de un archivo ya no se pregunta antes \"Si cambias la extensión de un nombre de archivo, puede que el archivo no se pueda usar\".",
+      L"Beim Umbenennen einer Datei in eine andere Erweiterung erscheint nicht mehr zuerst die Frage „Wenn Sie die Dateinamenerweiterung ändern, wird die Datei möglicherweise unbrauchbar“.",
+      L"La redenumirea unui fișier cu altă extensie nu se mai cere întâi confirmarea „Dacă modificați extensia unui nume de fișier, fișierul poate deveni inutilizabil”.",
+      L"Renomear um arquivo para outra extensão não pergunta antes \"Se você alterar a extensão do nome de um arquivo, ele poderá ficar inutilizável\".",
+      L"Rinominare un file con un'altra estensione non chiede prima \"Se si modifica l'estensione di un nome di file, il file potrebbe diventare inutilizzabile\".",
+      L"Zmiana rozszerzenia pliku przy zmianie nazwy nie wyświetla najpierw pytania „Jeśli zmienisz rozszerzenie nazwy pliku, plik może stać się bezużyteczny”."}},
+    {L"Language",
+     {L"Язык",
+      L"Langue",
+      L"Idioma",
+      L"Sprache",
+      L"Limbă",
+      L"Idioma",
+      L"Lingua",
+      L"Język"}},
+    {L"The language of the mod's sidebar, Home page, menus and this window.",
+     {L"Язык боковой панели, главной страницы, меню мода и этого окна.",
+      L"La langue de la barre latérale, de la page d'accueil, des menus du mod et de cette fenêtre.",
+      L"El idioma de la barra lateral, la página de inicio, los menús del mod y esta ventana.",
+      L"Die Sprache der Seitenleiste, der Startseite, der Menüs der Mod und dieses Fensters.",
+      L"Limba barei laterale, a paginii Acasă, a meniurilor modului și a acestei ferestre.",
+      L"O idioma da barra lateral, da página Início, dos menus do mod e desta janela.",
+      L"La lingua della barra laterale, della pagina Home, dei menu e di questa finestra della mod.",
+      L"Język paska bocznego moda, strony głównej, menu i tego okna."}},
+    {L"Appearance",
+     {L"Оформление",
+      L"Apparence",
+      L"Apariencia",
+      L"Darstellung",
+      L"Aspect",
+      L"Aparência",
+      L"Aspetto",
+      L"Wygląd"}},
+    {L"The backdrop of the window, the content panel and its separators, the selection, the item font and the row padding.",
+     {L"Фон окна, панель содержимого и ее разделители, выделение, шрифт элементов и отступы строк.",
+      L"Le fond de la fenêtre, le panneau de contenu et ses séparateurs, la sélection, la police des éléments et la marge des lignes.",
+      L"El fondo de la ventana, el panel de contenido y sus separadores, la selección, la fuente de los elementos y el relleno de las filas.",
+      L"Der Fensterhintergrund, der Inhaltsbereich und seine Trennlinien, die Auswahl, die Schriftart der Elemente und der Zeilenabstand.",
+      L"Fundalul ferestrei, panoul de conținut și separatoarele sale, selecția, fontul elementelor și spațierea rândurilor.",
+      L"O fundo da janela, o painel de conteúdo e seus separadores, a seleção, a fonte dos itens e o espaçamento das linhas.",
+      L"Lo sfondo della finestra, il pannello del contenuto e i suoi separatori, la selezione, il carattere degli elementi e la spaziatura delle righe.",
+      L"Tło okna, panel zawartości i jego separatory, zaznaczenie, czcionka elementów i odstępy wierszy."}},
+    {L"Theme",
+     {L"Тема",
+      L"Thème",
+      L"Tema",
+      L"Design",
+      L"Temă",
+      L"Tema",
+      L"Tema",
+      L"Motyw"}},
+    {L"The accent color and the tint of the sidebar, the top bar and the file list. Choosing one resets the panel and selection colors.",
+     {L"Цвет акцента и оттенок боковой панели, верхней панели и списка файлов. Выбор темы сбрасывает цвета панели и выделения.",
+      L"La couleur d'accentuation et la teinte de la barre latérale, de la barre supérieure et de la liste des fichiers. En choisir un réinitialise les couleurs du panneau et de la sélection.",
+      L"El color de énfasis y el tono de la barra lateral, la barra superior y la lista de archivos. Al elegir uno se restablecen los colores del panel y de la selección.",
+      L"Die Akzentfarbe und die Tönung von Seitenleiste, oberer Leiste und Dateiliste. Die Auswahl eines Designs setzt die Bereichs- und Auswahlfarben zurück.",
+      L"Culoarea de accent și nuanța barei laterale, a barei de sus și a listei de fișiere. Alegerea unei teme resetează culorile panoului și ale selecției.",
+      L"A cor de destaque e o tom da barra lateral, da barra superior e da lista de arquivos. Escolher um redefine as cores do painel e da seleção.",
+      L"Il colore principale e la tinta della barra laterale, della barra superiore e dell'elenco dei file. Sceglierne uno reimposta i colori del pannello e della selezione.",
+      L"Kolor akcentu i odcień paska bocznego, górnego paska i listy plików. Wybranie motywu resetuje kolory panelu i zaznaczenia."}},
+    {L"Color mode",
+     {L"Цветовой режим",
+      L"Mode de couleur",
+      L"Modo de color",
+      L"Farbmodus",
+      L"Mod de culoare",
+      L"Modo de cor",
+      L"Modalità colore",
+      L"Tryb kolorów"}},
+    {L"Dark or light File Explorer, whatever the Windows setting is. Reopen open windows to fully switch.",
+     {L"Темный или светлый Проводник независимо от параметра Windows. Чтобы переключить полностью, откройте окна заново.",
+      L"Explorateur de fichiers sombre ou clair, quel que soit le paramètre de Windows. Rouvrez les fenêtres ouvertes pour basculer complètement.",
+      L"Explorador de archivos oscuro o claro, independientemente de la configuración de Windows. Vuelve a abrir las ventanas abiertas para cambiar por completo.",
+      L"Dunkler oder heller Datei-Explorer, unabhängig von der Windows-Einstellung. Öffnen Sie geöffnete Fenster erneut, um vollständig zu wechseln.",
+      L"Explorer de fișiere întunecat sau luminos, indiferent de setarea Windows. Redeschideți ferestrele deschise pentru a comuta complet.",
+      L"Explorador de Arquivos escuro ou claro, independentemente da configuração do Windows. Reabra as janelas abertas para trocar por completo.",
+      L"Esplora file scuro o chiaro, indipendentemente dall'impostazione di Windows. Riapri le finestre aperte per completare il cambio.",
+      L"Ciemny lub jasny Eksplorator plików, niezależnie od ustawienia systemu Windows. Otwórz ponownie otwarte okna, aby w pełni przełączyć tryb."}},
+    {L"Backdrop",
+     {L"Фон",
+      L"Fond",
+      L"Fondo",
+      L"Hintergrund",
+      L"Fundal",
+      L"Fundo",
+      L"Sfondo",
+      L"Tło"}},
+    {L"Window backdrop",
+     {L"Фон окна",
+      L"Fond de la fenêtre",
+      L"Fondo de la ventana",
+      L"Fensterhintergrund",
+      L"Fundalul ferestrei",
+      L"Fundo da janela",
+      L"Sfondo della finestra",
+      L"Tło okna"}},
+    {L"Backdrop darkness",
+     {L"Затемнение фона",
+      L"Assombrissement du fond",
+      L"Oscuridad del fondo",
+      L"Abdunklung des Hintergrunds",
+      L"Întunecarea fundalului",
+      L"Escurecimento do fundo",
+      L"Oscuramento dello sfondo",
+      L"Przyciemnienie tła"}},
+    {L"Darkens (or in light mode lightens) the backdrop behind the sidebar and the tabs, in percent.",
+     {L"Затемняет (в светлом режиме осветляет) фон за боковой панелью и вкладками, в процентах.",
+      L"Assombrit (ou en mode clair éclaircit) le fond derrière la barre latérale et les onglets, en pourcentage.",
+      L"Oscurece (o en modo claro aclara) el fondo detrás de la barra lateral y las pestañas, en porcentaje.",
+      L"Dunkelt den Hintergrund hinter der Seitenleiste und den Registerkarten ab (im hellen Modus aufhellen), in Prozent.",
+      L"Întunecă (sau, în modul luminos, luminează) fundalul din spatele barei laterale și al filelor, în procente.",
+      L"Escurece (ou, no modo claro, clareia) o fundo atrás da barra lateral e das guias, em porcentagem.",
+      L"Scurisce (o in modalità chiara schiarisce) lo sfondo dietro la barra laterale e le schede, in percentuale.",
+      L"Przyciemnia (lub w trybie jasnym rozjaśnia) tło za paskiem bocznym i kartami, w procentach."}},
+    {L"Panel",
+     {L"Панель",
+      L"Panneau",
+      L"Panel",
+      L"Bereich",
+      L"Panou",
+      L"Painel",
+      L"Pannello",
+      L"Panel"}},
+    {L"Panel style",
+     {L"Стиль панели",
+      L"Style du panneau",
+      L"Estilo del panel",
+      L"Bereichsstil",
+      L"Stilul panoului",
+      L"Estilo do painel",
+      L"Stile del pannello",
+      L"Styl panelu"}},
+    {L"The backdrop shows through the panel, including the file list (dark mode). Dark: darker than the backdrop. Light: a bit lighter.",
+     {L"Фон просвечивает через панель, включая список файлов (в темном режиме). Темный: темнее фона. Светлый: немного светлее.",
+      L"Le fond transparaît à travers le panneau, y compris la liste des fichiers (mode sombre). Sombre : plus foncé que le fond. Clair : un peu plus clair.",
+      L"El fondo se ve a través del panel, incluida la lista de archivos (modo oscuro). Oscuro: más oscuro que el fondo. Claro: un poco más claro.",
+      L"Der Hintergrund scheint durch den Bereich, einschließlich der Dateiliste (dunkler Modus). Dunkel: dunkler als der Hintergrund. Hell: etwas heller.",
+      L"Fundalul se vede prin panou, inclusiv prin lista de fișiere (mod întunecat). Întunecat: mai închis decât fundalul. Luminos: puțin mai deschis.",
+      L"O fundo aparece através do painel, incluindo a lista de arquivos (modo escuro). Escuro: mais escuro que o fundo. Claro: um pouco mais claro.",
+      L"Lo sfondo traspare attraverso il pannello, compreso l'elenco dei file (modalità scura). Scuro: più scuro dello sfondo. Chiaro: un po' più chiaro.",
+      L"Tło prześwituje przez panel, w tym przez listę plików (tryb ciemny). Ciemny: ciemniejszy niż tło. Jasny: nieco jaśniejszy."}},
+    {L"Panel darkness",
+     {L"Затемнение панели",
+      L"Assombrissement du panneau",
+      L"Oscuridad del panel",
+      L"Abdunklung des Bereichs",
+      L"Întunecarea panoului",
+      L"Escurecimento do painel",
+      L"Oscuramento del pannello",
+      L"Przyciemnienie panelu"}},
+    {L"For the Dark panel style, in percent.",
+     {L"Для стиля панели \"Темный\", в процентах.",
+      L"Pour le style de panneau Sombre, en pourcentage.",
+      L"Para el estilo de panel Oscuro, en porcentaje.",
+      L"Für den Bereichsstil „Dunkel“, in Prozent.",
+      L"Pentru stilul de panou Întunecat, în procente.",
+      L"Para o estilo de painel Escuro, em porcentagem.",
+      L"Per lo stile di pannello Scuro, in percentuale.",
+      L"Dla stylu panelu Ciemny, w procentach."}},
+    {L"Panel color",
+     {L"Цвет панели",
+      L"Couleur du panneau",
+      L"Color del panel",
+      L"Bereichsfarbe",
+      L"Culoarea panoului",
+      L"Cor do painel",
+      L"Colore del pannello",
+      L"Kolor panelu"}},
+    {L"Background of the panel. Auto matches the file list (191919 in dark mode, FFFFFF in light mode).",
+     {L"Фон панели. \"Авто\" совпадает со списком файлов (191919 в темном режиме, FFFFFF в светлом).",
+      L"Arrière-plan du panneau. Auto correspond à la liste des fichiers (191919 en mode sombre, FFFFFF en mode clair).",
+      L"Fondo del panel. Automático coincide con la lista de archivos (191919 en modo oscuro, FFFFFF en modo claro).",
+      L"Hintergrund des Bereichs. „Automatisch“ entspricht der Dateiliste (191919 im dunklen Modus, FFFFFF im hellen Modus).",
+      L"Fundalul panoului. Automat se potrivește cu lista de fișiere (191919 în modul întunecat, FFFFFF în modul luminos).",
+      L"Fundo do painel. Automático combina com a lista de arquivos (191919 no modo escuro, FFFFFF no modo claro).",
+      L"Sfondo del pannello. Automatico corrisponde all'elenco dei file (191919 in modalità scura, FFFFFF in modalità chiara).",
+      L"Tło panelu. Automatycznie: jak lista plików (191919 w trybie ciemnym, FFFFFF w trybie jasnym)."}},
+    {L"Panel corner radius",
+     {L"Радиус скругления панели",
+      L"Rayon des coins du panneau",
+      L"Radio de las esquinas del panel",
+      L"Eckenradius des Bereichs",
+      L"Raza colțurilor panoului",
+      L"Raio dos cantos do painel",
+      L"Raggio degli angoli del pannello",
+      L"Promień narożników panelu"}},
+    {L"In pixels at 100% scaling.",
+     {L"В пикселях при масштабе 100%.",
+      L"En pixels à une mise à l'échelle de 100 %.",
+      L"En píxeles con escala al 100 %.",
+      L"In Pixel bei 100 % Skalierung.",
+      L"În pixeli, la scalare 100%.",
+      L"Em pixels com dimensionamento de 100%.",
+      L"In pixel con ridimensionamento al 100%.",
+      L"W pikselach przy skalowaniu 100%."}},
+    {L"Panel spacing",
+     {L"Отступ панели",
+      L"Espacement du panneau",
+      L"Espaciado del panel",
+      L"Bereichsabstand",
+      L"Spațierea panoului",
+      L"Espaçamento do painel",
+      L"Spaziatura del pannello",
+      L"Odstępy panelu"}},
+    {L"Space between the content panel and the right and bottom edges of the window, in pixels at 100% scaling.",
+     {L"Расстояние между панелью содержимого и правым и нижним краями окна в пикселях при масштабе 100%.",
+      L"Espace entre le panneau de contenu et les bords droit et inférieur de la fenêtre, en pixels à une mise à l'échelle de 100 %.",
+      L"Espacio entre el panel de contenido y los bordes derecho e inferior de la ventana, en píxeles con escala al 100 %.",
+      L"Abstand zwischen dem Inhaltsbereich und dem rechten und unteren Fensterrand, in Pixel bei 100 % Skalierung.",
+      L"Spațiul dintre panoul de conținut și marginile din dreapta și de jos ale ferestrei, în pixeli, la scalare 100%.",
+      L"Espaço entre o painel de conteúdo e as bordas direita e inferior da janela, em pixels com dimensionamento de 100%.",
+      L"Spazio tra il pannello del contenuto e i bordi destro e inferiore della finestra, in pixel con ridimensionamento al 100%.",
+      L"Odstęp między panelem zawartości a prawą i dolną krawędzią okna, w pikselach przy skalowaniu 100%."}},
+    {L"Panel separators",
+     {L"Разделители панели",
+      L"Séparateurs du panneau",
+      L"Separadores del panel",
+      L"Trennlinien im Bereich",
+      L"Separatoarele panoului",
+      L"Separadores do painel",
+      L"Separatori del pannello",
+      L"Separatory panelu"}},
+    {L"Between the address bar and the command bar",
+     {L"Между адресной строкой и панелью команд",
+      L"Entre la barre d'adresse et la barre de commandes",
+      L"Entre la barra de direcciones y la barra de comandos",
+      L"Zwischen Adressleiste und Befehlsleiste",
+      L"Între bara de adrese și bara de comenzi",
+      L"Entre a barra de endereços e a barra de comandos",
+      L"Tra la barra degli indirizzi e la barra dei comandi",
+      L"Między paskiem adresu a paskiem poleceń"}},
+    {L"Below the command bar",
+     {L"Под панелью команд",
+      L"Sous la barre de commandes",
+      L"Debajo de la barra de comandos",
+      L"Unter der Befehlsleiste",
+      L"Sub bara de comenzi",
+      L"Abaixo da barra de comandos",
+      L"Sotto la barra dei comandi",
+      L"Pod paskiem poleceń"}},
+    {L"Selection",
+     {L"Выделение",
+      L"Sélection",
+      L"Selección",
+      L"Auswahl",
+      L"Selecție",
+      L"Seleção",
+      L"Selezione",
+      L"Zaznaczenie"}},
+    {L"Rounded selection",
+     {L"Скругленное выделение",
+      L"Sélection arrondie",
+      L"Selección redondeada",
+      L"Abgerundete Auswahl",
+      L"Selecție rotunjită",
+      L"Seleção arredondada",
+      L"Selezione arrotondata",
+      L"Zaokrąglone zaznaczenie"}},
+    {L"Hover, selection and focus are drawn as rounded rectangles.",
+     {L"Наведение, выделение и фокус рисуются скругленными прямоугольниками.",
+      L"Le survol, la sélection et le focus sont dessinés sous forme de rectangles arrondis.",
+      L"El resaltado al pasar el ratón, la selección y el foco se dibujan como rectángulos redondeados.",
+      L"Zeigen, Auswahl und Fokus werden als abgerundete Rechtecke gezeichnet.",
+      L"Trecerea cursorului, selecția și focalizarea sunt desenate ca dreptunghiuri rotunjite.",
+      L"Foco, seleção e passagem do mouse são desenhados como retângulos arredondados.",
+      L"Passaggio del mouse, selezione e stato attivo vengono disegnati come rettangoli arrotondati.",
+      L"Wskazanie, zaznaczenie i fokus są rysowane jako zaokrąglone prostokąty."}},
+    {L"Selection corner radius",
+     {L"Радиус скругления выделения",
+      L"Rayon des coins de la sélection",
+      L"Radio de las esquinas de la selección",
+      L"Eckenradius der Auswahl",
+      L"Raza colțurilor selecției",
+      L"Raio dos cantos da seleção",
+      L"Raggio degli angoli della selezione",
+      L"Promień narożników zaznaczenia"}},
+    {L"Selection color",
+     {L"Цвет выделения",
+      L"Couleur de la sélection",
+      L"Color de la selección",
+      L"Auswahlfarbe",
+      L"Culoarea selecției",
+      L"Cor da seleção",
+      L"Colore della selezione",
+      L"Kolor zaznaczenia"}},
+    {L"Auto uses the Windows accent color.",
+     {L"\"Авто\" использует цвет акцента Windows.",
+      L"Auto utilise la couleur d'accentuation de Windows.",
+      L"Automático usa el color de énfasis de Windows.",
+      L"„Automatisch“ verwendet die Windows-Akzentfarbe.",
+      L"Automat folosește culoarea de accent Windows.",
+      L"Automático usa a cor de destaque do Windows.",
+      L"Automatico usa il colore principale di Windows.",
+      L"Automatycznie: kolor akcentu systemu Windows."}},
+    {L"Rounded drag-selection rectangle",
+     {L"Скругленная рамка выделения мышью",
+      L"Rectangle de sélection arrondi",
+      L"Rectángulo de selección por arrastre redondeado",
+      L"Abgerundetes Auswahlrechteck beim Ziehen",
+      L"Dreptunghi rotunjit de selecție prin glisare",
+      L"Retângulo de seleção arredondado ao arrastar",
+      L"Rettangolo di selezione arrotondato",
+      L"Zaokrąglony prostokąt zaznaczania przeciąganiem"}},
+    {L"Item font",
+     {L"Шрифт элементов",
+      L"Police des éléments",
+      L"Fuente de los elementos",
+      L"Schriftart der Elemente",
+      L"Fontul elementelor",
+      L"Fonte dos itens",
+      L"Carattere degli elementi",
+      L"Czcionka elementów"}},
+    {L"Font family",
+     {L"Семейство шрифтов",
+      L"Famille de polices",
+      L"Familia de fuentes",
+      L"Schriftfamilie",
+      L"Familie de fonturi",
+      L"Família da fonte",
+      L"Tipo di carattere",
+      L"Rodzina czcionek"}},
+    {L"The font of the file list.",
+     {L"Шрифт списка файлов.",
+      L"La police de la liste des fichiers.",
+      L"La fuente de la lista de archivos.",
+      L"Die Schriftart der Dateiliste.",
+      L"Fontul listei de fișiere.",
+      L"A fonte da lista de arquivos.",
+      L"Il carattere dell'elenco dei file.",
+      L"Czcionka listy plików."}},
+    {L"Font size",
+     {L"Размер шрифта",
+      L"Taille de police",
+      L"Tamaño de fuente",
+      L"Schriftgrad",
+      L"Dimensiune font",
+      L"Tamanho da fonte",
+      L"Dimensione carattere",
+      L"Rozmiar czcionki"}},
+    {L"In points. 0 keeps File Explorer's size.",
+     {L"В пунктах. 0 — размер Проводника.",
+      L"En points. 0 conserve la taille de l'Explorateur de fichiers.",
+      L"En puntos. 0 mantiene el tamaño del Explorador de archivos.",
+      L"In Punkt. 0 behält die Größe des Datei-Explorers bei.",
+      L"În puncte. 0 păstrează dimensiunea din Explorerul de fișiere.",
+      L"Em pontos. 0 mantém o tamanho do Explorador de Arquivos.",
+      L"In punti. 0 mantiene la dimensione di Esplora file.",
+      L"W punktach. 0 zachowuje rozmiar Eksploratora plików."}},
+    {L"Item padding",
+     {L"Отступы элементов",
+      L"Marge des éléments",
+      L"Relleno de los elementos",
+      L"Innenabstand der Elemente",
+      L"Spațierea elementelor",
+      L"Espaçamento dos itens",
+      L"Spaziatura degli elementi",
+      L"Odstępy elementów"}},
+    {L"Left",
+     {L"Слева",
+      L"Gauche",
+      L"Izquierda",
+      L"Links",
+      L"Stânga",
+      L"Esquerda",
+      L"Sinistra",
+      L"Z lewej"}},
+    {L"Added inside each row of the Details and List views, in pixels at 100% scaling. 0 keeps File Explorer's spacing.",
+     {L"Добавляются внутри каждой строки в представлениях \"Таблица\" и \"Список\", в пикселях при масштабе 100%. 0 — отступы Проводника.",
+      L"Ajoutée à l'intérieur de chaque ligne des vues Détails et Liste, en pixels à une mise à l'échelle de 100 %. 0 conserve l'espacement de l'Explorateur de fichiers.",
+      L"Se añade dentro de cada fila de las vistas Detalles y Lista, en píxeles con escala al 100 %. 0 mantiene el espaciado del Explorador de archivos.",
+      L"Wird in jeder Zeile der Ansichten „Details“ und „Liste“ hinzugefügt, in Pixel bei 100 % Skalierung. 0 behält den Abstand des Datei-Explorers bei.",
+      L"Adăugată în interiorul fiecărui rând din vizualizările Detalii și Listă, în pixeli, la scalare 100%. 0 păstrează spațierea din Explorerul de fișiere.",
+      L"Adicionado dentro de cada linha dos modos Detalhes e Lista, em pixels com dimensionamento de 100%. 0 mantém o espaçamento do Explorador de Arquivos.",
+      L"Aggiunta all'interno di ogni riga delle visualizzazioni Dettagli ed Elenco, in pixel con ridimensionamento al 100%. 0 mantiene la spaziatura di Esplora file.",
+      L"Dodawane wewnątrz każdego wiersza w widokach Szczegóły i Lista, w pikselach przy skalowaniu 100%. 0 zachowuje odstępy Eksploratora plików."}},
+    {L"Right",
+     {L"Справа",
+      L"Droite",
+      L"Derecha",
+      L"Rechts",
+      L"Dreapta",
+      L"Direita",
+      L"Destra",
+      L"Z prawej"}},
+    {L"Top",
+     {L"Сверху",
+      L"Haut",
+      L"Arriba",
+      L"Oben",
+      L"Sus",
+      L"Superior",
+      L"Sopra",
+      L"U góry"}},
+    {L"Bottom",
+     {L"Снизу",
+      L"Bas",
+      L"Abajo",
+      L"Unten",
+      L"Jos",
+      L"Inferior",
+      L"Sotto",
+      L"U dołu"}},
+    {L"Dragging",
+     {L"Перетаскивание",
+      L"Glisser-déposer",
+      L"Arrastre",
+      L"Ziehen",
+      L"Glisare",
+      L"Arrastar",
+      L"Trascinamento",
+      L"Przeciąganie"}},
+    {L"Home-style drag image",
+     {L"Изображение перетаскивания в стиле Главной",
+      L"Image de glissement style Accueil",
+      L"Imagen de arrastre estilo Inicio",
+      L"Ziehbild wie auf der Startseite",
+      L"Imagine de glisare ca în Acasă",
+      L"Imagem de arrastar no estilo do Início",
+      L"Immagine di trascinamento in stile Home",
+      L"Obraz przeciągania w stylu strony głównej"}},
+    {L"Files and folders dragged from the file list follow the pointer as a rounded tile with their icon and name, like on the Home page, instead of File Explorer's white box.",
+     {L"Файлы и папки, перетаскиваемые из списка файлов, следуют за указателем в виде скругленной плитки со значком и именем, как на Главной, а не белого прямоугольника Проводника.",
+      L"Les fichiers et dossiers glissés depuis la liste des fichiers suivent le pointeur sous forme de vignette arrondie avec leur icône et leur nom, comme sur la page Accueil, au lieu du cadre blanc de l'Explorateur de fichiers.",
+      L"Los archivos y carpetas arrastrados desde la lista de archivos siguen al puntero como un mosaico redondeado con su icono y nombre, como en la página Inicio, en lugar del cuadro blanco del Explorador de archivos.",
+      L"Aus der Dateiliste gezogene Dateien und Ordner folgen dem Zeiger als abgerundete Kachel mit Symbol und Name, wie auf der Startseite, statt als weißes Feld des Datei-Explorers.",
+      L"Fișierele și folderele glisate din lista de fișiere urmează cursorul ca o dală rotunjită cu pictograma și numele lor, ca pe pagina Acasă, în locul casetei albe a Explorerului de fișiere.",
+      L"Arquivos e pastas arrastados da lista de arquivos seguem o ponteiro como um bloco arredondado com ícone e nome, como na página Início, em vez da caixa branca do Explorador de Arquivos.",
+      L"File e cartelle trascinati dall'elenco dei file seguono il puntatore come un riquadro arrotondato con icona e nome, come nella pagina Home, invece del riquadro bianco di Esplora file.",
+      L"Pliki i foldery przeciągane z listy plików podążają za wskaźnikiem jako zaokrąglony kafelek z ikoną i nazwą, jak na stronie głównej, zamiast białego prostokąta Eksploratora plików."}},
+    {L"Sidebar",
+     {L"Боковая панель",
+      L"Barre latérale",
+      L"Barra lateral",
+      L"Seitenleiste",
+      L"Bară laterală",
+      L"Barra lateral",
+      L"Barra laterale",
+      L"Pasek boczny"}},
+    {L"The size of the Mica sidebar, what it shows and its separators.",
+     {L"Размер боковой панели Mica, ее содержимое и разделители.",
+      L"La taille de la barre latérale Mica, ce qu'elle affiche et ses séparateurs.",
+      L"El tamaño de la barra lateral de Mica, lo que muestra y sus separadores.",
+      L"Die Größe der Mica-Seitenleiste, ihr Inhalt und ihre Trennlinien.",
+      L"Dimensiunea barei laterale Mica, ce afișează aceasta și separatoarele sale.",
+      L"O tamanho da barra lateral Mica, o que ela mostra e seus separadores.",
+      L"Le dimensioni della barra laterale Mica, cosa mostra e i suoi separatori.",
+      L"Rozmiar paska bocznego Mica, jego zawartość i separatory."}},
+    {L"Width",
+     {L"Ширина",
+      L"Largeur",
+      L"Ancho",
+      L"Breite",
+      L"Lățime",
+      L"Largura",
+      L"Larghezza",
+      L"Szerokość"}},
+    {L"The folders pinned to Quick access.",
+     {L"Папки, закрепленные на панели быстрого доступа.",
+      L"Les dossiers épinglés dans Accès rapide.",
+      L"Las carpetas ancladas a Acceso rápido.",
+      L"Die an den Schnellzugriff angehefteten Ordner.",
+      L"Folderele fixate în Acces rapid.",
+      L"As pastas fixadas no Acesso rápido.",
+      L"Le cartelle aggiunte ad Accesso rapido.",
+      L"Foldery przypięte do Szybkiego dostępu."}},
+    {L"Show the Favorites label",
+     {L"Показывать заголовок \"Избранное\"",
+      L"Afficher l'intitulé Favoris",
+      L"Mostrar la etiqueta Favoritos",
+      L"Beschriftung „Favoriten“ anzeigen",
+      L"Afișare eticheta Favorite",
+      L"Mostrar o rótulo Favoritos",
+      L"Mostra l'etichetta Preferiti",
+      L"Pokaż etykietę Ulubione"}},
+    {L"Favorites layout",
+     {L"Макет избранного",
+      L"Disposition des favoris",
+      L"Diseño de favoritos",
+      L"Layout der Favoriten",
+      L"Aspectul favoritelor",
+      L"Layout dos favoritos",
+      L"Layout dei preferiti",
+      L"Układ ulubionych"}},
+    {L"Favorite columns",
+     {L"Столбцы избранного",
+      L"Colonnes des favoris",
+      L"Columnas de favoritos",
+      L"Favoritenspalten",
+      L"Coloane pentru favorite",
+      L"Colunas dos favoritos",
+      L"Colonne dei preferiti",
+      L"Kolumny ulubionych"}},
+    {L"For the grid layout.",
+     {L"Для макета сеткой.",
+      L"Pour la disposition en grille.",
+      L"Para el diseño de cuadrícula.",
+      L"Für das Rasterlayout.",
+      L"Pentru aspectul de grilă.",
+      L"Para o layout em grade.",
+      L"Per il layout a griglia.",
+      L"Dla układu siatki."}},
+    {L"Show favorite names",
+     {L"Показывать имена избранного",
+      L"Afficher le nom des favoris",
+      L"Mostrar los nombres de los favoritos",
+      L"Favoritennamen anzeigen",
+      L"Afișare nume favorite",
+      L"Mostrar os nomes dos favoritos",
+      L"Mostra i nomi dei preferiti",
+      L"Pokaż nazwy ulubionych"}},
+    {L"For the grid layout. Hidden names show as tooltips.",
+     {L"Для макета сеткой. Скрытые имена показываются во всплывающих подсказках.",
+      L"Pour la disposition en grille. Les noms masqués s'affichent en info-bulle.",
+      L"Para el diseño de cuadrícula. Los nombres ocultos se muestran como información sobre herramientas.",
+      L"Für das Rasterlayout. Ausgeblendete Namen erscheinen als QuickInfo.",
+      L"Pentru aspectul de grilă. Numele ascunse apar ca sfaturi ecran.",
+      L"Para o layout em grade. Nomes ocultos aparecem como dicas de ferramenta.",
+      L"Per il layout a griglia. I nomi nascosti appaiono come descrizioni comandi.",
+      L"Dla układu siatki. Ukryte nazwy są wyświetlane jako etykietki narzędzi."}},
+    {L"Show special icons",
+     {L"Показывать особые значки",
+      L"Afficher les icônes spéciales",
+      L"Mostrar iconos especiales",
+      L"Spezielle Symbole anzeigen",
+      L"Afișare pictograme speciale",
+      L"Mostrar ícones especiais",
+      L"Mostra icone speciali",
+      L"Pokaż specjalne ikony"}},
+    {L"Colored icons for Desktop, Downloads, Documents, Pictures, Videos and Music instead of the regular folder icons.",
+     {L"Цветные значки для папок \"Рабочий стол\", \"Загрузки\", \"Документы\", \"Изображения\", \"Видео\" и \"Музыка\" вместо обычных значков папок.",
+      L"Icônes colorées pour Bureau, Téléchargements, Documents, Images, Vidéos et Musique au lieu des icônes de dossier habituelles.",
+      L"Iconos de colores para Escritorio, Descargas, Documentos, Imágenes, Vídeos y Música en lugar de los iconos de carpeta normales.",
+      L"Farbige Symbole für Desktop, Downloads, Dokumente, Bilder, Videos und Musik statt der normalen Ordnersymbole.",
+      L"Pictograme colorate pentru Desktop, Descărcări, Documente, Imagini, Videoclipuri și Muzică, în locul pictogramelor obișnuite de folder.",
+      L"Ícones coloridos para Área de Trabalho, Downloads, Documentos, Imagens, Vídeos e Músicas em vez dos ícones de pasta comuns.",
+      L"Icone colorate per Desktop, Download, Documenti, Immagini, Video e Musica invece delle normali icone delle cartelle.",
+      L"Kolorowe ikony folderów Pulpit, Pobrane, Dokumenty, Obrazy, Wideo i Muzyka zamiast zwykłych ikon folderów."}},
+    {L"Sections",
+     {L"Разделы",
+      L"Sections",
+      L"Secciones",
+      L"Abschnitte",
+      L"Secțiuni",
+      L"Seções",
+      L"Sezioni",
+      L"Sekcje"}},
+    {L"The Home button at the top of the sidebar, and the separator below it.",
+     {L"Кнопка \"Главная\" вверху боковой панели и разделитель под ней.",
+      L"Le bouton Accueil en haut de la barre latérale, et le séparateur en dessous.",
+      L"El botón Inicio en la parte superior de la barra lateral y el separador debajo de él.",
+      L"Die Schaltfläche „Start“ oben in der Seitenleiste und die Trennlinie darunter.",
+      L"Butonul Acasă din partea de sus a barei laterale și separatorul de sub el.",
+      L"O botão Início no topo da barra lateral e o separador abaixo dele.",
+      L"Il pulsante Home in cima alla barra laterale e il separatore sotto di esso.",
+      L"Przycisk Strona główna u góry paska bocznego i separator pod nim."}},
+    {L"This PC and its drives.",
+     {L"Этот компьютер и его диски.",
+      L"Ce PC et ses lecteurs.",
+      L"Este equipo y sus unidades.",
+      L"Dieser PC und seine Laufwerke.",
+      L"Acest PC și unitățile sale.",
+      L"Este Computador e suas unidades.",
+      L"Questo PC e le sue unità.",
+      L"Ten komputer i jego dyski."}},
+    {L"OneDrive in the sidebar, after This PC, when OneDrive is set up.",
+     {L"OneDrive на боковой панели после Этого компьютера, если OneDrive настроен.",
+      L"OneDrive dans la barre latérale, après Ce PC, lorsque OneDrive est configuré.",
+      L"OneDrive en la barra lateral, después de Este equipo, cuando OneDrive está configurado.",
+      L"OneDrive in der Seitenleiste nach „Dieser PC“, wenn OneDrive eingerichtet ist.",
+      L"OneDrive în bara laterală, după Acest PC, când OneDrive este configurat.",
+      L"OneDrive na barra lateral, depois de Este Computador, quando o OneDrive estiver configurado.",
+      L"OneDrive nella barra laterale, dopo Questo PC, quando OneDrive è configurato.",
+      L"OneDrive na pasku bocznym, po Ten komputer, gdy usługa OneDrive jest skonfigurowana."}},
+    {L"Network in the sidebar, after This PC.",
+     {L"Сеть на боковой панели после Этого компьютера.",
+      L"Réseau dans la barre latérale, après Ce PC.",
+      L"Red en la barra lateral, después de Este equipo.",
+      L"Netzwerk in der Seitenleiste nach „Dieser PC“.",
+      L"Rețea în bara laterală, după Acest PC.",
+      L"Rede na barra lateral, depois de Este Computador.",
+      L"Rete nella barra laterale, dopo Questo PC.",
+      L"Sieć na pasku bocznym, po Ten komputer."}},
+    {L"The other locations of File Explorer's navigation pane, in the sidebar after This PC: Linux (WSL), a phone linked with Phone Link, cloud storage folders and so on.",
+     {L"Другие расположения из области навигации Проводника на боковой панели после Этого компьютера: Linux (WSL), телефон, связанный через Связь с телефоном, папки облачных хранилищ и т. д.",
+      L"Les autres emplacements du volet de navigation de l'Explorateur de fichiers, dans la barre latérale après Ce PC : Linux (WSL), un téléphone associé avec Mobile connecté, les dossiers de stockage cloud, etc.",
+      L"Las demás ubicaciones del panel de navegación del Explorador de archivos, en la barra lateral después de Este equipo: Linux (WSL), un teléfono vinculado con Enlace Móvil, carpetas de almacenamiento en la nube, etc.",
+      L"Die übrigen Speicherorte des Navigationsbereichs des Datei-Explorers, in der Seitenleiste nach „Dieser PC“: Linux (WSL), ein per Smartphone-Link verbundenes Smartphone, Cloudspeicherordner usw.",
+      L"Celelalte locații din panoul de navigare al Explorerului de fișiere, în bara laterală după Acest PC: Linux (WSL), un telefon conectat prin Legătură cu telefonul, foldere de stocare în cloud etc.",
+      L"Os outros locais do painel de navegação do Explorador de Arquivos, na barra lateral depois de Este Computador: Linux (WSL), um telefone vinculado pelo Link para o Celular, pastas de armazenamento em nuvem e assim por diante.",
+      L"Gli altri percorsi del riquadro di spostamento di Esplora file, nella barra laterale dopo Questo PC: Linux (WSL), un telefono collegato con Collegamento al telefono, cartelle di archiviazione cloud e così via.",
+      L"Pozostałe lokalizacje okienka nawigacji Eksploratora plików na pasku bocznym po Ten komputer: Linux (WSL), telefon połączony przez Łącze z telefonem, foldery magazynu w chmurze itd."}},
+    {L"Show or hide specific drives",
+     {L"Показать или скрыть отдельные диски",
+      L"Afficher ou masquer certains lecteurs",
+      L"Mostrar u ocultar unidades específicas",
+      L"Bestimmte Laufwerke ein- oder ausblenden",
+      L"Afișare sau ascundere anumite unități",
+      L"Mostrar ou ocultar unidades específicas",
+      L"Mostra o nascondi unità specifiche",
+      L"Pokaż lub ukryj wybrane dyski"}},
+    {L"The drives shown in This PC in the sidebar. Click one to show or hide it.",
+     {L"Диски, показываемые в Этом компьютере на боковой панели. Щелкните диск, чтобы показать или скрыть его.",
+      L"Les lecteurs affichés dans Ce PC dans la barre latérale. Cliquez sur l'un d'eux pour l'afficher ou le masquer.",
+      L"Las unidades que se muestran en Este equipo en la barra lateral. Haz clic en una para mostrarla u ocultarla.",
+      L"Die unter „Dieser PC“ in der Seitenleiste angezeigten Laufwerke. Klicken Sie auf eines, um es ein- oder auszublenden.",
+      L"Unitățile afișate în Acest PC din bara laterală. Faceți clic pe una pentru a o afișa sau a o ascunde.",
+      L"As unidades exibidas em Este Computador na barra lateral. Clique em uma para mostrá-la ou ocultá-la.",
+      L"Le unità mostrate in Questo PC nella barra laterale. Fai clic su una per mostrarla o nasconderla.",
+      L"Dyski wyświetlane w Ten komputer na pasku bocznym. Kliknij dysk, aby go pokazać lub ukryć."}},
+    {L"Show the user item in This PC",
+     {L"Показывать пользователя в Этом компьютере",
+      L"Afficher l'élément utilisateur dans Ce PC",
+      L"Mostrar el elemento de usuario en Este equipo",
+      L"Benutzerelement in „Dieser PC“ anzeigen",
+      L"Afișare element utilizator în Acest PC",
+      L"Mostrar o item do usuário em Este Computador",
+      L"Mostra l'elemento utente in Questo PC",
+      L"Pokaż element użytkownika w Ten komputer"}},
+    {L"Your user name in the sidebar's This PC group, above the drives. Click it to open your profile folder.",
+     {L"Ваше имя пользователя в группе \"Этот компьютер\" на боковой панели, над дисками. Щелкните его, чтобы открыть папку профиля.",
+      L"Votre nom d'utilisateur dans le groupe Ce PC de la barre latérale, au-dessus des lecteurs. Cliquez dessus pour ouvrir votre dossier de profil.",
+      L"Tu nombre de usuario en el grupo Este equipo de la barra lateral, encima de las unidades. Haz clic en él para abrir tu carpeta de perfil.",
+      L"Ihr Benutzername in der Gruppe „Dieser PC“ der Seitenleiste, über den Laufwerken. Klicken Sie darauf, um Ihren Profilordner zu öffnen.",
+      L"Numele dvs. de utilizator în grupul Acest PC din bara laterală, deasupra unităților. Faceți clic pe el pentru a deschide folderul profilului.",
+      L"Seu nome de usuário no grupo Este Computador da barra lateral, acima das unidades. Clique nele para abrir sua pasta de perfil.",
+      L"Il tuo nome utente nel gruppo Questo PC della barra laterale, sopra le unità. Fai clic per aprire la cartella del profilo.",
+      L"Twoja nazwa użytkownika w grupie Ten komputer na pasku bocznym, nad dyskami. Kliknij ją, aby otworzyć folder profilu."}},
+    {L"A temporary holding area for files.",
+     {L"Временное место для хранения файлов.",
+      L"Une zone de stockage temporaire pour les fichiers.",
+      L"Un área de almacenamiento temporal para archivos.",
+      L"Ein temporärer Ablagebereich für Dateien.",
+      L"O zonă temporară pentru fișiere.",
+      L"Uma área temporária para guardar arquivos.",
+      L"Un'area di appoggio temporanea per i file.",
+      L"Tymczasowe miejsce przechowywania plików."}},
+    {L"Show the Settings button",
+     {L"Показывать кнопку \"Параметры\"",
+      L"Afficher le bouton Paramètres",
+      L"Mostrar el botón Configuración",
+      L"Schaltfläche „Einstellungen“ anzeigen",
+      L"Afișare buton Setări",
+      L"Mostrar o botão Configurações",
+      L"Mostra il pulsante Impostazioni",
+      L"Pokaż przycisk Ustawienia"}},
+    {L"Opens this window. When hidden, the settings can still be changed in Windhawk.",
+     {L"Открывает это окно. Если она скрыта, параметры можно изменить в Windhawk.",
+      L"Ouvre cette fenêtre. S'il est masqué, les paramètres restent modifiables dans Windhawk.",
+      L"Abre esta ventana. Si está oculto, la configuración se puede cambiar igualmente en Windhawk.",
+      L"Öffnet dieses Fenster. Wenn sie ausgeblendet ist, können die Einstellungen weiterhin in Windhawk geändert werden.",
+      L"Deschide această fereastră. Când e ascuns, setările pot fi modificate în continuare din Windhawk.",
+      L"Abre esta janela. Quando oculto, as configurações ainda podem ser alteradas no Windhawk.",
+      L"Apre questa finestra. Se nascosto, le impostazioni si possono comunque modificare in Windhawk.",
+      L"Otwiera to okno. Gdy przycisk jest ukryty, ustawienia można nadal zmieniać w Windhawk."}},
+    {L"Clear moved files from the shelf",
+     {L"Убирать перемещенные файлы с полки",
+      L"Retirer de l'étagère les fichiers déplacés",
+      L"Quitar del estante los archivos movidos",
+      L"Verschobene Dateien aus der Ablage entfernen",
+      L"Eliminare fișiere mutate de pe raft",
+      L"Limpar arquivos movidos da prateleira",
+      L"Togli dalla mensola i file spostati",
+      L"Usuwaj przeniesione pliki z półki"}},
+    {L"Files dragged out of the shelf into a folder are removed from it after the drop; the other files stay.",
+     {L"Файлы, перетащенные с полки в папку, убираются с нее после перетаскивания; остальные файлы остаются.",
+      L"Les fichiers glissés de l'étagère vers un dossier en sont retirés après le dépôt ; les autres fichiers restent.",
+      L"Los archivos arrastrados fuera del estante a una carpeta se quitan de él tras soltarlos; los demás archivos se quedan.",
+      L"Aus der Ablage in einen Ordner gezogene Dateien werden nach dem Ablegen daraus entfernt; die anderen Dateien bleiben.",
+      L"Fișierele glisate de pe raft într-un folder sunt eliminate de pe el după plasare; celelalte fișiere rămân.",
+      L"Arquivos arrastados da prateleira para uma pasta são removidos dela após soltá-los; os outros arquivos permanecem.",
+      L"I file trascinati dalla mensola in una cartella vengono rimossi dalla mensola dopo il rilascio; gli altri file restano.",
+      L"Pliki przeciągnięte z półki do folderu są z niej usuwane po upuszczeniu; pozostałe pliki zostają."}},
+    {L"Dragging files out of the shelf",
+     {L"Перетаскивание файлов с полки",
+      L"Glisser des fichiers hors de l'étagère",
+      L"Arrastrar archivos fuera del estante",
+      L"Dateien aus der Ablage ziehen",
+      L"Glisarea fișierelor de pe raft",
+      L"Arrastar arquivos para fora da prateleira",
+      L"Trascinamento dei file fuori dalla mensola",
+      L"Przeciąganie plików z półki"}},
+    {L"Move them to the folder they're dropped in, or copy them there (the originals stay where they are).",
+     {L"Перемещать их в папку, куда они перетащены, или копировать туда (оригиналы остаются на месте).",
+      L"Les déplacer vers le dossier où ils sont déposés, ou les y copier (les originaux restent à leur place).",
+      L"Moverlos a la carpeta donde se sueltan o copiarlos allí (los originales se quedan donde están).",
+      L"In den Zielordner verschieben oder dorthin kopieren (die Originale bleiben, wo sie sind).",
+      L"Mutați-le în folderul în care sunt plasate sau copiați-le acolo (originalele rămân unde sunt).",
+      L"Movê-los para a pasta em que forem soltos ou copiá-los para lá (os originais ficam onde estão).",
+      L"Spostali nella cartella in cui vengono rilasciati o copiali lì (gli originali restano dove sono).",
+      L"Przenieś je do folderu, w którym zostaną upuszczone, lub skopiuj je tam (oryginały pozostaną na miejscu)."}},
+    {L"Separators",
+     {L"Разделители",
+      L"Séparateurs",
+      L"Separadores",
+      L"Trennlinien",
+      L"Separatoare",
+      L"Separadores",
+      L"Separatori",
+      L"Separatory"}},
+    {L"After Home",
+     {L"После Главной",
+      L"Après Accueil",
+      L"Después de Inicio",
+      L"Nach „Start“",
+      L"După Acasă",
+      L"Depois de Início",
+      L"Dopo Home",
+      L"Po stronie głównej"}},
+    {L"After the favorites",
+     {L"После избранного",
+      L"Après les favoris",
+      L"Después de los favoritos",
+      L"Nach den Favoriten",
+      L"După favorite",
+      L"Depois dos favoritos",
+      L"Dopo i preferiti",
+      L"Po ulubionych"}},
+    {L"After This PC",
+     {L"После Этого компьютера",
+      L"Après Ce PC",
+      L"Después de Este equipo",
+      L"Nach „Dieser PC“",
+      L"După Acest PC",
+      L"Depois de Este Computador",
+      L"Dopo Questo PC",
+      L"Po Ten komputer"}},
+    {L"After the shelf",
+     {L"После полки",
+      L"Après l'étagère",
+      L"Después del estante",
+      L"Nach der Ablage",
+      L"După raft",
+      L"Depois da prateleira",
+      L"Dopo la mensola",
+      L"Po półce"}},
+    {L"Custom Context Menu",
+     {L"Собственное контекстное меню",
+      L"Menu contextuel personnalisé",
+      L"Menú contextual personalizado",
+      L"Benutzerdefiniertes Kontextmenü",
+      L"Meniu contextual personalizat",
+      L"Menu de Contexto Personalizado",
+      L"Menu di scelta rapida personalizzato",
+      L"Niestandardowe menu kontekstowe"}},
+    {L"Hold Alt and right-click in the file list to show your own menu instead of File Explorer's. It works on the selected items, or on the current folder when nothing is selected.",
+     {L"Удерживайте Alt и щелкните правой кнопкой в списке файлов, чтобы показать свое меню вместо меню Проводника. Оно действует на выбранные элементы или на текущую папку, если ничего не выбрано.",
+      L"Maintenez Alt et cliquez avec le bouton droit dans la liste des fichiers pour afficher votre propre menu au lieu de celui de l'Explorateur de fichiers. Il s'applique aux éléments sélectionnés, ou au dossier actuel si rien n'est sélectionné.",
+      L"Mantén presionada Alt y haz clic con el botón derecho en la lista de archivos para mostrar tu propio menú en lugar del del Explorador de archivos. Actúa sobre los elementos seleccionados o sobre la carpeta actual si no hay nada seleccionado.",
+      L"Halten Sie Alt gedrückt, und klicken Sie mit der rechten Maustaste in die Dateiliste, um Ihr eigenes Menü statt des Menüs des Datei-Explorers anzuzeigen. Es wirkt auf die ausgewählten Elemente oder, wenn nichts ausgewählt ist, auf den aktuellen Ordner.",
+      L"Țineți apăsat Alt și faceți clic dreapta în lista de fișiere pentru a afișa propriul meniu în locul celui al Explorerului de fișiere. Funcționează pe elementele selectate sau pe folderul curent când nu este nimic selectat.",
+      L"Mantenha Alt pressionado e clique com o botão direito na lista de arquivos para mostrar seu próprio menu em vez do menu do Explorador de Arquivos. Ele atua nos itens selecionados ou na pasta atual quando nada está selecionado.",
+      L"Tieni premuto Alt e fai clic destro nell'elenco dei file per mostrare il tuo menu invece di quello di Esplora file. Agisce sugli elementi selezionati o sulla cartella corrente se non è selezionato nulla.",
+      L"Przytrzymaj Alt i kliknij prawym przyciskiem na liście plików, aby wyświetlić własne menu zamiast menu Eksploratora plików. Działa na zaznaczonych elementach lub na bieżącym folderze, gdy nic nie jest zaznaczone."}},
+    {L"Custom context menu (Alt+right-click)",
+     {L"Собственное контекстное меню (Alt+щелчок правой кнопкой)",
+      L"Menu contextuel personnalisé (Alt+clic droit)",
+      L"Menú contextual personalizado (Alt+clic derecho)",
+      L"Benutzerdefiniertes Kontextmenü (Alt+Rechtsklick)",
+      L"Meniu contextual personalizat (Alt+clic dreapta)",
+      L"Menu de contexto personalizado (Alt+clique com o botão direito)",
+      L"Menu di scelta rapida personalizzato (Alt+clic destro)",
+      L"Niestandardowe menu kontekstowe (Alt+kliknięcie prawym przyciskiem)"}},
+    {L"Show the menu below on Alt+right-click. A normal right-click still shows File Explorer's menu.",
+     {L"Показывать меню ниже по Alt+щелчку правой кнопкой. Обычный щелчок правой кнопкой по-прежнему показывает меню Проводника.",
+      L"Affiche le menu ci-dessous avec Alt+clic droit. Un clic droit normal affiche toujours le menu de l'Explorateur de fichiers.",
+      L"Mostrar el menú de abajo con Alt+clic derecho. Un clic derecho normal sigue mostrando el menú del Explorador de archivos.",
+      L"Zeigt das unten festgelegte Menü bei Alt+Rechtsklick an. Ein normaler Rechtsklick zeigt weiterhin das Menü des Datei-Explorers.",
+      L"Afișează meniul de mai jos la Alt+clic dreapta. Un clic dreapta normal afișează în continuare meniul Explorerului de fișiere.",
+      L"Mostrar o menu abaixo com Alt+clique com o botão direito. Um clique com o botão direito normal ainda mostra o menu do Explorador de Arquivos.",
+      L"Mostra il menu qui sotto con Alt+clic destro. Un normale clic destro mostra comunque il menu di Esplora file.",
+      L"Pokazuj poniższe menu po Alt+kliknięciu prawym przyciskiem. Zwykłe kliknięcie prawym przyciskiem nadal pokazuje menu Eksploratora plików."}},
+    {L"Open it with a middle-click",
+     {L"Открывать его щелчком средней кнопки",
+      L"L'ouvrir avec un clic du milieu",
+      L"Abrirlo con un clic central",
+      L"Mit mittlerer Maustaste öffnen",
+      L"Deschidere cu clic de mijloc",
+      L"Abrir com o clique do meio",
+      L"Aprilo con un clic centrale",
+      L"Otwieraj je kliknięciem środkowym przyciskiem"}},
+    {L"Shows the menu without holding Alt, replacing File Explorer's middle-click (open in a new tab). Needs the menu to be on.",
+     {L"Показывает меню без удержания Alt, заменяя действие средней кнопки в Проводнике (открытие в новой вкладке). Меню должно быть включено.",
+      L"Affiche le menu sans maintenir Alt, à la place du clic du milieu de l'Explorateur de fichiers (ouvrir dans un nouvel onglet). Le menu doit être activé.",
+      L"Muestra el menú sin mantener presionada Alt, reemplazando el clic central del Explorador de archivos (abrir en una pestaña nueva). Requiere que el menú esté activado.",
+      L"Zeigt das Menü an, ohne Alt gedrückt zu halten, und ersetzt den Mittelklick des Datei-Explorers (in neuer Registerkarte öffnen). Das Menü muss aktiviert sein.",
+      L"Afișează meniul fără a ține apăsat Alt, înlocuind clicul de mijloc al Explorerului de fișiere (deschidere în filă nouă). Necesită ca meniul să fie activat.",
+      L"Mostra o menu sem segurar Alt, substituindo o clique do meio do Explorador de Arquivos (abrir em nova guia). Requer que o menu esteja ativado.",
+      L"Mostra il menu senza tenere premuto Alt, sostituendo il clic centrale di Esplora file (apri in una nuova scheda). Richiede che il menu sia attivo.",
+      L"Pokazuje menu bez przytrzymywania Alt, zastępując działanie środkowego przycisku w Eksploratorze plików (otwarcie w nowej karcie). Wymaga włączonego menu."}},
+    {L"Items",
+     {L"Элементы",
+      L"Éléments",
+      L"Elementos",
+      L"Elemente",
+      L"Elemente",
+      L"Itens",
+      L"Elementi",
+      L"Elementy"}},
+    {L"Windows context menu",
+     {L"Контекстное меню Windows",
+      L"Menu contextuel de Windows",
+      L"Menú contextual de Windows",
+      L"Windows-Kontextmenü",
+      L"Meniu contextual Windows",
+      L"Menu de contexto do Windows",
+      L"Menu di scelta rapida di Windows",
+      L"Menu kontekstowe systemu Windows"}},
+    {L"Windows context menu (Ctrl+Alt+right-click)",
+     {L"Контекстное меню Windows (Ctrl+Alt+щелчок правой кнопкой)",
+      L"Menu contextuel de Windows (Ctrl+Alt+clic droit)",
+      L"Menú contextual de Windows (Ctrl+Alt+clic derecho)",
+      L"Windows-Kontextmenü (Strg+Alt+Rechtsklick)",
+      L"Meniu contextual Windows (Ctrl+Alt+clic dreapta)",
+      L"Menu de contexto do Windows (Ctrl+Alt+clique com o botão direito)",
+      L"Menu di scelta rapida di Windows (Ctrl+Alt+clic destro)",
+      L"Menu kontekstowe systemu Windows (Ctrl+Alt+kliknięcie prawym przyciskiem)"}},
+    {L"Hold Ctrl+Alt and right-click in the file list to show File Explorer's own context menu instead of the one of a menu-replacing extension such as Nilesoft Shell.",
+     {L"Удерживайте Ctrl+Alt и щелкните правой кнопкой в списке файлов, чтобы показать собственное контекстное меню Проводника вместо меню расширения, заменяющего его, например Nilesoft Shell.",
+      L"Maintenez Ctrl+Alt et cliquez avec le bouton droit dans la liste des fichiers pour afficher le menu contextuel de l'Explorateur de fichiers au lieu de celui d'une extension qui le remplace, comme Nilesoft Shell.",
+      L"Mantén presionadas Ctrl+Alt y haz clic con el botón derecho en la lista de archivos para mostrar el menú contextual propio del Explorador de archivos en lugar del de una extensión que lo reemplace, como Nilesoft Shell.",
+      L"Halten Sie Strg+Alt gedrückt, und klicken Sie mit der rechten Maustaste in die Dateiliste, um das eigene Kontextmenü des Datei-Explorers statt des Menüs einer menüersetzenden Erweiterung wie Nilesoft Shell anzuzeigen.",
+      L"Țineți apăsat Ctrl+Alt și faceți clic dreapta în lista de fișiere pentru a afișa meniul contextual propriu al Explorerului de fișiere în locul celui al unei extensii care înlocuiește meniul, precum Nilesoft Shell.",
+      L"Mantenha Ctrl+Alt pressionados e clique com o botão direito na lista de arquivos para mostrar o próprio menu de contexto do Explorador de Arquivos em vez do de uma extensão que substitui o menu, como o Nilesoft Shell.",
+      L"Tieni premuto Ctrl+Alt e fai clic destro nell'elenco dei file per mostrare il menu di scelta rapida di Esplora file invece di quello di un'estensione che sostituisce il menu, come Nilesoft Shell.",
+      L"Przytrzymaj Ctrl+Alt i kliknij prawym przyciskiem na liście plików, aby wyświetlić własne menu kontekstowe Eksploratora plików zamiast menu rozszerzenia, które je zastępuje, takiego jak Nilesoft Shell."}},
+    {L"Acrylic",
+     {L"Акрил",
+      L"Acrylique",
+      L"Acrílico",
+      L"Acryl",
+      L"Acrilic",
+      L"Acrílico",
+      L"Acrilico",
+      L"Akryl"}},
+    {L"Keep File Explorer's backdrop",
+     {L"Сохранить фон Проводника",
+      L"Conserver le fond de l'Explorateur de fichiers",
+      L"Mantener el fondo del Explorador de archivos",
+      L"Hintergrund des Datei-Explorers beibehalten",
+      L"Păstrare fundal Explorer de fișiere",
+      L"Manter o fundo do Explorador de Arquivos",
+      L"Mantieni lo sfondo di Esplora file",
+      L"Zachowaj tło Eksploratora plików"}},
+    {L"Blue",
+     {L"Синий",
+      L"Bleu",
+      L"Azul",
+      L"Blau",
+      L"Albastru",
+      L"Azul",
+      L"Blu",
+      L"Niebieski"}},
+    {L"Indigo",
+     {L"Индиго",
+      L"Indigo",
+      L"Índigo",
+      L"Indigo",
+      L"Indigo",
+      L"Índigo",
+      L"Indaco",
+      L"Indygo"}},
+    {L"Purple",
+     {L"Фиолетовый",
+      L"Violet",
+      L"Morado",
+      L"Lila",
+      L"Violet",
+      L"Roxo",
+      L"Viola",
+      L"Fioletowy"}},
+    {L"Pink",
+     {L"Розовый",
+      L"Rose",
+      L"Rosa",
+      L"Rosa",
+      L"Roz",
+      L"Rosa",
+      L"Rosa",
+      L"Różowy"}},
+    {L"Red",
+     {L"Красный",
+      L"Rouge",
+      L"Rojo",
+      L"Rot",
+      L"Roșu",
+      L"Vermelho",
+      L"Rosso",
+      L"Czerwony"}},
+    {L"Amber",
+     {L"Янтарный",
+      L"Ambre",
+      L"Ámbar",
+      L"Bernstein",
+      L"Chihlimbar",
+      L"Âmbar",
+      L"Ambra",
+      L"Bursztynowy"}},
+    {L"Green",
+     {L"Зеленый",
+      L"Vert",
+      L"Verde",
+      L"Grün",
+      L"Verde",
+      L"Verde",
+      L"Verde",
+      L"Zielony"}},
+    {L"Teal",
+     {L"Бирюзовый",
+      L"Sarcelle",
+      L"Verde azulado",
+      L"Blaugrün",
+      L"Turcoaz",
+      L"Verde-azulado",
+      L"Verde acqua",
+      L"Morski"}},
+    {L"Graphite",
+     {L"Графит",
+      L"Graphite",
+      L"Grafito",
+      L"Graphit",
+      L"Grafit",
+      L"Grafite",
+      L"Grafite",
+      L"Grafitowy"}},
+    {L"Ocean",
+     {L"Океан",
+      L"Océan",
+      L"Océano",
+      L"Ozean",
+      L"Ocean",
+      L"Oceano",
+      L"Oceano",
+      L"Ocean"}},
+    {L"Sunset",
+     {L"Закат",
+      L"Coucher de soleil",
+      L"Atardecer",
+      L"Sonnenuntergang",
+      L"Apus",
+      L"Pôr do sol",
+      L"Tramonto",
+      L"Zachód słońca"}},
+    {L"Midnight",
+     {L"Полночь",
+      L"Minuit",
+      L"Medianoche",
+      L"Mitternacht",
+      L"Miezul nopții",
+      L"Meia-noite",
+      L"Mezzanotte",
+      L"Północ"}},
+    {L"Mocha",
+     {L"Мокко",
+      L"Moka",
+      L"Moca",
+      L"Mokka",
+      L"Mocha",
+      L"Mocha",
+      L"Moka",
+      L"Mokka"}},
+    {L"Darken",
+     {L"Затемнение",
+      L"Assombrir",
+      L"Oscurecer",
+      L"Abdunkeln",
+      L"Întunecare",
+      L"Escurecer",
+      L"Scurisci",
+      L"Przyciemnienie"}},
+    {L"File Explorer",
+     {L"Проводник",
+      L"Explorateur de fichiers",
+      L"Explorador de archivos",
+      L"Datei-Explorer",
+      L"Explorer de fișiere",
+      L"Explorador de Arquivos",
+      L"Esplora file",
+      L"Eksplorator plików"}},
+    {L"Onyx",
+     {L"Оникс",
+      L"Onyx",
+      L"Ónice",
+      L"Onyx",
+      L"Onix",
+      L"Ônix",
+      L"Onice",
+      L"Onyks"}},
+    {L"Slate",
+     {L"Сланец",
+      L"Ardoise",
+      L"Pizarra",
+      L"Schiefer",
+      L"Ardezie",
+      L"Ardósia",
+      L"Ardesia",
+      L"Łupek"}},
+    {L"Dark",
+     {L"Темный",
+      L"Sombre",
+      L"Oscuro",
+      L"Dunkel",
+      L"Întunecat",
+      L"Escuro",
+      L"Scuro",
+      L"Ciemny"}},
+    {L"Light",
+     {L"Светлый",
+      L"Clair",
+      L"Claro",
+      L"Hell",
+      L"Luminos",
+      L"Claro",
+      L"Chiaro",
+      L"Jasny"}},
+    {L"Follow Windows",
+     {L"Как в Windows",
+      L"Suivre Windows",
+      L"Seguir a Windows",
+      L"Wie Windows",
+      L"Conform Windows",
+      L"Seguir o Windows",
+      L"Segui Windows",
+      L"Zgodnie z systemem Windows"}},
+    {L"File Explorer's setting",
+     {L"Параметр Проводника",
+      L"Paramètre de l'Explorateur de fichiers",
+      L"Configuración del Explorador de archivos",
+      L"Einstellung des Datei-Explorers",
+      L"Setarea Explorerului de fișiere",
+      L"Configuração do Explorador de Arquivos",
+      L"Impostazione di Esplora file",
+      L"Ustawienie Eksploratora plików"}},
+    {L"A specific folder",
+     {L"Определенная папка",
+      L"Un dossier spécifique",
+      L"Una carpeta específica",
+      L"Ein bestimmter Ordner",
+      L"Un folder anume",
+      L"Uma pasta específica",
+      L"Una cartella specifica",
+      L"Określony folder"}},
+    {L"Window",
+     {L"Окно",
+      L"Fenêtre",
+      L"Ventana",
+      L"Fenster",
+      L"Fereastră",
+      L"Janela",
+      L"Finestra",
+      L"Okno"}},
+    {L"Content panel",
+     {L"Панель содержимого",
+      L"Panneau de contenu",
+      L"Panel de contenido",
+      L"Inhaltsbereich",
+      L"Panou de conținut",
+      L"Painel de conteúdo",
+      L"Pannello del contenuto",
+      L"Panel zawartości"}},
+    {L"Main view",
+     {L"Основной вид",
+      L"Vue principale",
+      L"Vista principal",
+      L"Hauptansicht",
+      L"Vizualizare principală",
+      L"Exibição principal",
+      L"Vista principale",
+      L"Widok główny"}},
+    {L"Tab row",
+     {L"Строка вкладок",
+      L"Rangée d'onglets",
+      L"Fila de pestañas",
+      L"Registerkartenzeile",
+      L"Rândul filelor",
+      L"Linha das guias",
+      L"Riga delle schede",
+      L"Wiersz kart"}},
+    {L"Move",
+     {L"Переместить",
+      L"Déplacer",
+      L"Mover",
+      L"Verschieben",
+      L"Mutare",
+      L"Mover",
+      L"Sposta",
+      L"Przenieś"}},
+    {L"Copy",
+     {L"Копировать",
+      L"Copier",
+      L"Copiar",
+      L"Kopieren",
+      L"Copiere",
+      L"Copiar",
+      L"Copia",
+      L"Kopiuj"}},
+    {L"Grid of tiles",
+     {L"Сетка плиток",
+      L"Grille de vignettes",
+      L"Cuadrícula de mosaicos",
+      L"Kachelraster",
+      L"Grilă de dale",
+      L"Grade de blocos",
+      L"Griglia di riquadri",
+      L"Siatka kafelków"}},
+    {L"List",
+     {L"Список",
+      L"Liste",
+      L"Lista",
+      L"Liste",
+      L"Listă",
+      L"Lista",
+      L"Elenco",
+      L"Lista"}},
+    {L"Run a program",
+     {L"Запустить программу",
+      L"Exécuter un programme",
+      L"Ejecutar un programa",
+      L"Programm ausführen",
+      L"Executare program",
+      L"Executar um programa",
+      L"Esegui un programma",
+      L"Uruchom program"}},
+    {L"Open a folder, file or URL",
+     {L"Открыть папку, файл или URL-адрес",
+      L"Ouvrir un dossier, un fichier ou une URL",
+      L"Abrir una carpeta, un archivo o una URL",
+      L"Ordner, Datei oder URL öffnen",
+      L"Deschidere folder, fișier sau URL",
+      L"Abrir uma pasta, arquivo ou URL",
+      L"Apri una cartella, un file o un URL",
+      L"Otwórz folder, plik lub adres URL"}},
+    {L"Copy path",
+     {L"Копировать путь",
+      L"Copier le chemin d'accès",
+      L"Copiar ruta de acceso",
+      L"Pfad kopieren",
+      L"Copiere cale",
+      L"Copiar caminho",
+      L"Copia percorso",
+      L"Kopiuj ścieżkę"}},
+    {L"Copy name",
+     {L"Копировать имя",
+      L"Copier le nom",
+      L"Copiar nombre",
+      L"Namen kopieren",
+      L"Copiere nume",
+      L"Copiar nome",
+      L"Copia nome",
+      L"Kopiuj nazwę"}},
+    {L"New text document",
+     {L"Новый текстовый документ",
+      L"Nouveau document texte",
+      L"Nuevo documento de texto",
+      L"Neues Textdokument",
+      L"Document text nou",
+      L"Novo documento de texto",
+      L"Nuovo documento di testo",
+      L"Nowy dokument tekstowy"}},
+    {L"Show hidden items (on/off)",
+     {L"Показывать скрытые элементы (вкл./выкл.)",
+      L"Afficher les éléments masqués (oui/non)",
+      L"Mostrar elementos ocultos (sí/no)",
+      L"Ausgeblendete Elemente anzeigen (ein/aus)",
+      L"Afișare elemente ascunse (activat/dezactivat)",
+      L"Mostrar itens ocultos (ativar/desativar)",
+      L"Mostra elementi nascosti (sì/no)",
+      L"Pokaż ukryte elementy (wł./wył.)"}},
+    {L"Show file name extensions (on/off)",
+     {L"Показывать расширения имен файлов (вкл./выкл.)",
+      L"Afficher les extensions de noms de fichiers (oui/non)",
+      L"Mostrar extensiones de nombre de archivo (sí/no)",
+      L"Dateinamenerweiterungen anzeigen (ein/aus)",
+      L"Afișare extensii nume fișiere (activat/dezactivat)",
+      L"Mostrar extensões de nomes de arquivos (ativar/desativar)",
+      L"Mostra estensioni nomi file (sì/no)",
+      L"Pokaż rozszerzenia nazw plików (wł./wył.)"}},
+    {L"Properties",
+     {L"Свойства",
+      L"Propriétés",
+      L"Propiedades",
+      L"Eigenschaften",
+      L"Proprietăți",
+      L"Propriedades",
+      L"Proprietà",
+      L"Właściwości"}},
+    {L"Always",
+     {L"Всегда",
+      L"Toujours",
+      L"Siempre",
+      L"Immer",
+      L"Întotdeauna",
+      L"Sempre",
+      L"Sempre",
+      L"Zawsze"}},
+    {L"When items are selected",
+     {L"Когда выбраны элементы",
+      L"Quand des éléments sont sélectionnés",
+      L"Cuando hay elementos seleccionados",
+      L"Wenn Elemente ausgewählt sind",
+      L"Când sunt selectate elemente",
+      L"Quando há itens selecionados",
+      L"Quando ci sono elementi selezionati",
+      L"Gdy zaznaczono elementy"}},
+    {L"When nothing is selected",
+     {L"Когда ничего не выбрано",
+      L"Quand rien n'est sélectionné",
+      L"Cuando no hay nada seleccionado",
+      L"Wenn nichts ausgewählt ist",
+      L"Când nu este nimic selectat",
+      L"Quando nada está selecionado",
+      L"Quando non è selezionato nulla",
+      L"Gdy nic nie jest zaznaczone"}},
+    {L"When only files are selected",
+     {L"Когда выбраны только файлы",
+      L"Quand seuls des fichiers sont sélectionnés",
+      L"Cuando solo hay archivos seleccionados",
+      L"Wenn nur Dateien ausgewählt sind",
+      L"Când sunt selectate doar fișiere",
+      L"Quando só há arquivos selecionados",
+      L"Quando sono selezionati solo file",
+      L"Gdy zaznaczono tylko pliki"}},
+    {L"When only folders are selected",
+     {L"Когда выбраны только папки",
+      L"Quand seuls des dossiers sont sélectionnés",
+      L"Cuando solo hay carpetas seleccionadas",
+      L"Wenn nur Ordner ausgewählt sind",
+      L"Când sunt selectate doar foldere",
+      L"Quando só há pastas selecionadas",
+      L"Quando sono selezionate solo cartelle",
+      L"Gdy zaznaczono tylko foldery"}},
+    {L"Back (Alt+Left)",
+     {L"Назад (Alt+Left)",
+      L"Précédent (Alt+Left)",
+      L"Atrás (Alt+Left)",
+      L"Zurück (Alt+Links)",
+      L"Înapoi (Alt+Left)",
+      L"Voltar (Alt+Left)",
+      L"Indietro (Alt+Left)",
+      L"Wstecz (Alt+Left)"}},
+    {L"Forward (Alt+Right)",
+     {L"Вперед (Alt+Right)",
+      L"Suivant (Alt+Right)",
+      L"Adelante (Alt+Right)",
+      L"Vorwärts (Alt+Rechts)",
+      L"Înainte (Alt+Right)",
+      L"Avançar (Alt+Right)",
+      L"Avanti (Alt+Right)",
+      L"Dalej (Alt+Right)"}},
+    {L"Up (Alt+Up)",
+     {L"Вверх (Alt+Up)",
+      L"Monter (Alt+Up)",
+      L"Subir (Alt+Up)",
+      L"Nach oben (Alt+Nach-oben)",
+      L"În sus (Alt+Up)",
+      L"Acima (Alt+Up)",
+      L"Su (Alt+Up)",
+      L"W górę (Alt+Up)"}},
+    {L"Refresh (F5)",
+     {L"Обновить (F5)",
+      L"Actualiser (F5)",
+      L"Actualizar (F5)",
+      L"Aktualisieren (F5)",
+      L"Reîmprospătare (F5)",
+      L"Atualizar (F5)",
+      L"Aggiorna (F5)",
+      L"Odśwież (F5)"}},
+    {L"Folders",
+     {L"Папки",
+      L"Dossiers",
+      L"Carpetas",
+      L"Ordner",
+      L"Foldere",
+      L"Pastas",
+      L"Cartelle",
+      L"Foldery"}},
+    {L"Apps",
+     {L"Приложения",
+      L"Applications",
+      L"Aplicaciones",
+      L"Apps",
+      L"Aplicații",
+      L"Aplicativos",
+      L"App",
+      L"Aplikacje"}},
+    {L"Files",
+     {L"Файлы",
+      L"Fichiers",
+      L"Archivos",
+      L"Dateien",
+      L"Fișiere",
+      L"Arquivos",
+      L"File",
+      L"Pliki"}},
+    {L"Commands",
+     {L"Команды",
+      L"Commandes",
+      L"Comandos",
+      L"Befehle",
+      L"Comenzi",
+      L"Comandos",
+      L"Comandi",
+      L"Polecenia"}},
+    {L"Websites",
+     {L"Веб-сайты",
+      L"Sites web",
+      L"Sitios web",
+      L"Websites",
+      L"Site-uri web",
+      L"Sites",
+      L"Siti web",
+      L"Witryny"}},
+    {L"Folder:",
+     {L"Папка:",
+      L"Dossier :",
+      L"Carpeta:",
+      L"Ordner:",
+      L"Folder:",
+      L"Pasta:",
+      L"Cartella:",
+      L"Folder:"}},
+    {L"Program:",
+     {L"Программа:",
+      L"Programme :",
+      L"Programa:",
+      L"Programm:",
+      L"Program:",
+      L"Programa:",
+      L"Programma:",
+      L"Program:"}},
+    {L"File:",
+     {L"Файл:",
+      L"Fichier :",
+      L"Archivo:",
+      L"Datei:",
+      L"Fișier:",
+      L"Arquivo:",
+      L"File:",
+      L"Plik:"}},
+    {L"Command:",
+     {L"Команда:",
+      L"Commande :",
+      L"Comando:",
+      L"Befehl:",
+      L"Comandă:",
+      L"Comando:",
+      L"Comando:",
+      L"Polecenie:"}},
+    {L"URL:",
+     {L"URL-адрес:",
+      L"URL :",
+      L"URL:",
+      L"URL:",
+      L"URL:",
+      L"URL:",
+      L"URL:",
+      L"Adres URL:"}},
+    {L"Program",
+     {L"Программа",
+      L"Programme",
+      L"Programa",
+      L"Programm",
+      L"Program",
+      L"Programa",
+      L"Programma",
+      L"Program"}},
+    {L"Type",
+     {L"Тип",
+      L"Type",
+      L"Tipo",
+      L"Typ",
+      L"Tip",
+      L"Tipo",
+      L"Tipo",
+      L"Typ"}},
+    {L"Target",
+     {L"Объект",
+      L"Cible",
+      L"Destino",
+      L"Ziel",
+      L"Țintă",
+      L"Destino",
+      L"Destinazione",
+      L"Element docelowy"}},
+    {L"Start in",
+     {L"Рабочая папка",
+      L"Démarrer dans",
+      L"Iniciar en",
+      L"Ausführen in",
+      L"Pornire în",
+      L"Iniciar em",
+      L"Da",
+      L"Rozpocznij w"}},
+    {L"Run",
+     {L"Окно",
+      L"Exécuter",
+      L"Ejecutar",
+      L"Ausführen",
+      L"Executare",
+      L"Executar",
+      L"Esegui",
+      L"Uruchom"}},
+    {L"Windows display language",
+     {L"Язык интерфейса Windows",
+      L"Langue d'affichage de Windows",
+      L"Idioma para mostrar de Windows",
+      L"Windows-Anzeigesprache",
+      L"Limba de afișare Windows",
+      L"Idioma de exibição do Windows",
+      L"Lingua di visualizzazione di Windows",
+      L"Język wyświetlania systemu Windows"}},
+};
+// ==TranslationsEnd==
+// clang-format on
+
+const size_t kTranslationCount = ARRAYSIZE(kTranslations);
