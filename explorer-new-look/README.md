@@ -18,11 +18,13 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
 - **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create or fetch branches.
-- **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons.
+- **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons. The size includes the selected folders (counted in the background).
 - **Roomier rows & rounded selections** - extra row padding in the Details, List and Content views, and rounded hover, selection and drag-selection rectangles in the accent color.
 - **Home-style drag image** - dragged files follow the pointer as a rounded tile with their icon and name instead of File Explorer's white box.
 - **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
-- **Double-click empty space to go up** - opens the parent folder.
+- **Double-click empty space to go up** - opens the parent folder (on the Home page: back to the folder Home was opened from).
+- **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
+- **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
 - **Settings window** - a Windows 11 (WinUI 3) style settings window, opened from the sidebar, with import / export of your settings.

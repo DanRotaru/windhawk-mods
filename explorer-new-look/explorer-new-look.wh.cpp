@@ -9,7 +9,7 @@
 // @homepage        https://dan13.me/
 // @include         explorer.exe
 // @architecture    x86-64
-// @compilerOptions -lcomctl32 -lcomdlg32 -ld2d1 -ldwmapi -ldwrite -lgdi32 -lmsimg32 -lole32 -loleaut32 -lpropsys -lruntimeobject -lshell32 -lshlwapi -lshcore -luser32 -luuid -lurlmon -luxtheme -lwindowscodecs
+// @compilerOptions -lcomctl32 -lcomdlg32 -ld2d1 -ldwmapi -ldwrite -lgdi32 -lhid -lmsimg32 -lole32 -loleaut32 -lpropsys -lruntimeobject -lshell32 -lshlwapi -lshcore -luser32 -luuid -lurlmon -luxtheme -lwindowscodecs
 // @license         MIT
 // ==/WindhawkMod==
 
@@ -34,12 +34,14 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Dark or light mode** - File Explorer in dark mode (the default), light mode, or following Windows, whatever the Windows app mode is.
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
-- **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create or fetch branches.
-- **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons.
+- **Git branch** - the branch of the current folder at the bottom left of the panel. Click it to search, switch, create, fetch, pull or push branches; hover the ahead/behind counts to see what they mean.
+- **Item count bar** - `14 items   5 selected · 5.6 KB` at the bottom of the panel, with Details and Large icons view buttons. The size includes the selected folders (counted in the background).
 - **Roomier rows & rounded selections** - extra row padding in the Details, List and Content views, and rounded hover, selection and drag-selection rectangles in the accent color.
 - **Home-style drag image** - dragged files follow the pointer as a rounded tile with their icon and name instead of File Explorer's white box.
 - **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
-- **Double-click empty space to go up** - opens the parent folder.
+- **Double-click empty space to go up** - opens the parent folder (on the Home page: back to the folder Home was opened from).
+- **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
+- **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
 - **Settings window** - a Windows 11 (WinUI 3) style settings window, opened from the sidebar, with import / export of your settings.
@@ -52,6 +54,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ![Home page](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/home.gif)
 
+- The page has an address row of its own where File Explorer's is: **Up** (or the mouse's back button, a touchpad swipe, or a double-click on empty space) returns to the folder Home was opened from. Click the address bar to type a path and press Enter: a folder opens in the tab, a file with its program, and anything else (a program, a URL) runs like in File Explorer's address bar. Escape cancels.
 - Items are grouped into Folders, Apps, Files, Commands and Websites, or shown all together (choose with the dropdown next to **Add**).
 - Double-click an item to open or start it. Select items with a click, Ctrl+click or by dragging a rectangle over them, and drag items to reorder them.
 - Right-click an item for *Run as administrator*, *Remove* and *Properties*: target, arguments, start folder, a custom label, a custom icon, *Run as administrator* and how the window starts (normal, minimized, maximized or hidden).
@@ -126,7 +129,7 @@ The program, path and arguments can use:
 
 ## Git branch
 
-When Git is installed and the current folder is in a Git repository (local drives only), the Git icon and the branch are shown at the bottom left of the panel. Click it for a popover listing the local and remote branches: search, switch to a branch, create a new one or fetch.
+When Git is installed and the current folder is in a Git repository (local drives only), the Git icon and the branch are shown at the bottom left of the panel. Click it for a popover listing the local and remote branches: search, switch to a branch, create a new one, fetch, pull or push (Push is green when there are commits to push). The result of a fetch, pull or push (or the files in conflict) is shown at the top of the popover.
 
 ![Git branches](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/git-branches.gif)
 
@@ -164,6 +167,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - **Show hidden items** and **Show file name extensions** in the custom context menu change File Explorer's own settings.
   - The **view buttons** in the status bar change the folder's saved view (Details or Large icons).
   - Folders dropped on the **favorites** are pinned to Quick access.
+- **Touchpad swipe navigation** does the same as the [Explorer Touchpad Swipe Navigation](https://windhawk.net/mods/explorer-touchpad-swipe-nav) mod: keep only one of them on, otherwise a swipe navigates twice.
 - **Windows 11 File Explorer Styler**: themes or a translucent background effect on the *entire window* change the same parts of the window. Turn the Styler's translucent background effect off (or limit it to the File Explorer frame) while using this mod.
 
 ---
@@ -262,12 +266,20 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description: >-
     Uses File Explorer's own address bar and command bar, and draws the tabs
     as rounded pills
+- tabsAlignment: window
+  $name: Tabs alignment
+  $description: >-
+    Where the tabs start: at the left of the window (next to the sidebar
+    button), or lined up with the left edge of the content panel
+  $options:
+  - window: Window
+  - panel: Content panel
 - showAddressBar: true
   $name: Show the address bar
   $description: >-
     The row with the back, forward, up and refresh buttons, the address bar
     and the search box. Hidden, the file list (or the command bar) starts
-    right below the tabs; the navigation buttons can be moved to the sidebar.
+    right below the tabs; the navigation buttons can be moved to the sidebar or the tab row.
 - showSearchBox: true
   $name: Show the search box
   $description: >-
@@ -285,6 +297,12 @@ The window edits the same settings as Windhawk, so both always show the same con
     address bar. Hidden, the file list starts right below the address bar.
 - showStatusBar: true
   $name: Show the item count at the bottom of the panel
+- showFolderSize: true
+  $name: Show the size of selected folders
+  $description: >-
+    Adds the size of the selected folders (all the files in them) to the
+    selection size at the bottom of the panel. Large folders take a moment
+    to count.
 - showGitBranch: true
   $name: Show the git branch at the bottom of the panel
   $description: >-
@@ -301,11 +319,16 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description: >-
     A button in the bottom right corner of the panel which shows two folders
     side by side. Still in testing.
-- navButtonsInSidebar: false
-  $name: Navigation buttons in the sidebar
+- navButtonsPosition: panel
+  $name: Navigation buttons position
   $description: >-
-    Moves the back, forward, up and refresh buttons next to Home in the
-    sidebar, making the address bar longer
+    Where the back, forward, up and refresh buttons are: in the address bar
+    (main view), next to Home in the sidebar (making the address bar longer),
+    or in the tab row, next to the sidebar button
+  $options:
+  - panel: Main view
+  - sidebar: Sidebar
+  - tabs: Tab row
 - navButtonGap: -10
   $name: Gap between the navigation buttons
   $description: >-
@@ -428,7 +451,13 @@ The window edits the same settings as Windhawk, so both always show the same con
 - doubleClickUp: true
   $name: Double-click empty space to go up
   $description: >-
-    A double-click on an empty part of the file list opens the parent folder
+    A double-click on an empty part of the file list opens the parent folder.
+    On the Home page, it goes back to the folder Home was opened from.
+- touchpadSwipe: true
+  $name: Touchpad swipe navigation
+  $description: >-
+    Swipe sideways with two fingers on a precision touchpad over a File
+    Explorer window: fingers moving right go back, moving left go forward
 - defaultFolder: explorer
   $name: Default folder
   $description: >-
@@ -631,7 +660,9 @@ The window edits the same settings as Windhawk, so both always show the same con
 #include <commctrl.h>
 #include <d2d1.h>
 #include <dwmapi.h>
-#include <dwrite.h>
+#include <dwrite_2.h>
+#include <hidusage.h>
+#include <hidpi.h>
 #include <oleidl.h>
 #include <propsys.h>
 #include <shlobj.h>
@@ -813,10 +844,12 @@ struct Settings {
     bool addressFullPath = false;
     bool roundedTabs = true;
     bool showStatusBar = true;
+    bool showFolderSize = true;
     bool showGitBranch = true;
     bool showViewButtons = true;
     bool showSplitButton = false;
     bool navButtonsInSidebar = false;
+    bool navButtonsInTabs = false;
     int navButtonGap = -10;
     bool favoriteLabels = true;
     bool favoriteSpecialIcons = true;
@@ -858,6 +891,8 @@ struct Settings {
     bool customMenuMiddleClick = false;
     bool defaultMenuCtrlAlt = true;
     bool doubleClickUp = true;
+    bool touchpadSwipe = true;
+    bool tabsAlignPanel = false;  // The tabs start at the panel's left edge.
     bool singleWindow = false;
     int defaultFolder = 0;  // kDefaultFolder*
 };
@@ -1116,10 +1151,20 @@ void LoadSettings() {
     // One toggle for both: the rounded tabs need the header in the panel.
     s.roundedTabs = s.headerInPanel;
     s.showStatusBar = Wh_GetIntSetting(L"showStatusBar") != 0;
+    s.showFolderSize = Wh_GetIntSetting(L"showFolderSize") != 0;
     s.showGitBranch = Wh_GetIntSetting(L"showGitBranch") != 0;
     s.showViewButtons = Wh_GetIntSetting(L"showViewButtons") != 0;
     s.showSplitButton = Wh_GetIntSetting(L"showSplitButton") != 0;
-    s.navButtonsInSidebar = Wh_GetIntSetting(L"navButtonsInSidebar") != 0;
+    PCWSTR navPosition = Wh_GetStringSetting(L"navButtonsPosition");
+    if (wcscmp(navPosition, L"sidebar") == 0) {
+        s.navButtonsInSidebar = true;
+    } else if (wcscmp(navPosition, L"tabs") == 0) {
+        s.navButtonsInTabs = true;
+    } else if (!*navPosition) {
+        // Before, a checkbox: "Navigation buttons in the sidebar".
+        s.navButtonsInSidebar = Wh_GetIntSetting(L"navButtonsInSidebar") != 0;
+    }
+    Wh_FreeStringSetting(navPosition);
     s.navButtonGap = std::clamp(Wh_GetIntSetting(L"navButtonGap"), -24, 32);
     s.favoriteLabels = Wh_GetIntSetting(L"sidebar.favoriteLabels") != 0;
     s.favoriteSpecialIcons =
@@ -1197,6 +1242,10 @@ void LoadSettings() {
     s.customMenuMiddleClick = Wh_GetIntSetting(L"customMenuMiddleClick") != 0;
     s.defaultMenuCtrlAlt = Wh_GetIntSetting(L"defaultMenuCtrlAlt") != 0;
     s.doubleClickUp = Wh_GetIntSetting(L"doubleClickUp") != 0;
+    s.touchpadSwipe = Wh_GetIntSetting(L"touchpadSwipe") != 0;
+    PCWSTR tabsAlignment = Wh_GetStringSetting(L"tabsAlignment");
+    s.tabsAlignPanel = wcscmp(tabsAlignment, L"panel") == 0;
+    Wh_FreeStringSetting(tabsAlignment);
     // Before, a string ("off", "on" or "auto"), which reads as 0 (off).
     s.singleWindow = Wh_GetIntSetting(L"singleWindow") != 0;
 
@@ -2394,10 +2443,13 @@ winrt::com_ptr<IDWriteFactory> g_dwriteFactory;
 winrt::com_ptr<IDWriteRenderingParams> g_textParams;
 
 // The mod's text is drawn on transparent pixels (over Mica), so without
-// ClearType: grayscale antialiasing. With the default natural rendering the
-// glyphs sit on fractions of a pixel and each stem is spread over two gray
-// pixels, which looked blurry next to File Explorer's ClearType text. GDI
-// classic rendering puts the glyphs and stems on whole pixels.
+// ClearType: grayscale antialiasing. The default natural rendering spreads
+// the stems and the baseline over two gray pixels (blurry next to File
+// Explorer's ClearType text); GDI classic rendering puts them on whole
+// pixels but thin and gray (pixelated). Natural symmetric rendering with the
+// glyphs fitted to the pixel grid vertically keeps the baseline and the
+// horizontal strokes sharp and the curves smooth, and a higher grayscale
+// contrast gives the stems their full color, like WinUI's text.
 void SetCrispText(ID2D1RenderTarget* rt) {
     rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
     if (!g_textParams && g_dwriteFactory) {
@@ -2405,9 +2457,21 @@ void SetCrispText(ID2D1RenderTarget* rt) {
         g_dwriteFactory->CreateRenderingParams(defaults.put());
         float gamma = defaults ? defaults->GetGamma() : 1.8f;
         float contrast = defaults ? defaults->GetEnhancedContrast() : 0.5f;
-        g_dwriteFactory->CreateCustomRenderingParams(
-            gamma, contrast, 0.0f, DWRITE_PIXEL_GEOMETRY_FLAT,
-            DWRITE_RENDERING_MODE_GDI_CLASSIC, g_textParams.put());
+        if (auto factory2 = g_dwriteFactory.try_as<IDWriteFactory2>()) {
+            winrt::com_ptr<IDWriteRenderingParams2> params;
+            if (SUCCEEDED(factory2->CreateCustomRenderingParams(
+                    gamma, std::max(contrast, 1.0f), 1.0f, 0.0f,
+                    DWRITE_PIXEL_GEOMETRY_FLAT,
+                    DWRITE_RENDERING_MODE_NATURAL_SYMMETRIC,
+                    DWRITE_GRID_FIT_MODE_ENABLED, params.put()))) {
+                g_textParams.copy_from(params.get());
+            }
+        }
+        if (!g_textParams) {
+            g_dwriteFactory->CreateCustomRenderingParams(
+                gamma, contrast, 0.0f, DWRITE_PIXEL_GEOMETRY_FLAT,
+                DWRITE_RENDERING_MODE_GDI_CLASSIC, g_textParams.put());
+        }
     }
     if (g_textParams)
         rt->SetTextRenderingParams(g_textParams.get());
@@ -2421,11 +2485,13 @@ struct TextFormats {
     winrt::com_ptr<IDWriteTextFormat> center;    // 13, centered
     winrt::com_ptr<IDWriteTextFormat> title;     // 22 semibold, left
     winrt::com_ptr<IDWriteTextFormat> section;   // 14 semibold, left
+    winrt::com_ptr<IDWriteTextFormat> icon12;    // glyphs
     winrt::com_ptr<IDWriteTextFormat> icon14;    // glyphs
     winrt::com_ptr<IDWriteTextFormat> icon16;    // glyphs
     winrt::com_ptr<IDWriteTextFormat> icon18;    // glyphs
     winrt::com_ptr<IDWriteTextFormat> icon32;    // glyphs
     winrt::com_ptr<IDWriteTextFormat> chevron;   // glyphs
+    winrt::com_ptr<IDWriteTextFormat> address;   // 14, left
     winrt::com_ptr<IDWriteInlineObject> ellipsis;
 } g_text;
 
@@ -2486,6 +2552,9 @@ bool InitRendering() {
         return false;
     g_dwriteFactory->CreateEllipsisTrimmingSign(base.get(),
                                                 g_text.ellipsis.put());
+    // Created again, now with the ellipsis.
+    g_text.address = CreateFormat(uiFont, 14, DWRITE_FONT_WEIGHT_NORMAL,
+                                  DWRITE_TEXT_ALIGNMENT_LEADING);
 
     auto icon = [](float size) {
         return CreateFormat(IconFontFamily(), size, DWRITE_FONT_WEIGHT_NORMAL,
@@ -2506,6 +2575,7 @@ bool InitRendering() {
                                 DWRITE_TEXT_ALIGNMENT_LEADING);
     g_text.section = CreateFormat(uiFont, 14, DWRITE_FONT_WEIGHT_SEMI_BOLD,
                                   DWRITE_TEXT_ALIGNMENT_LEADING);
+    g_text.icon12 = icon(12);
     g_text.icon14 = icon(14);
     g_text.icon16 = icon(16);
     g_text.icon18 = icon(18);
@@ -2513,7 +2583,8 @@ bool InitRendering() {
     g_text.chevron = icon(10);
     return g_text.label && g_text.header && g_text.tile && g_text.status &&
            g_text.center && g_text.title && g_text.section && g_text.icon14 &&
-           g_text.icon16 && g_text.icon18 && g_text.icon32 && g_text.chevron;
+           g_text.icon16 && g_text.icon18 && g_text.icon32 && g_text.chevron &&
+           g_text.address && g_text.icon12;
 }
 
 void UninitRendering() {
@@ -2554,7 +2625,7 @@ Palette GetPalette() {
     bool dark = g_darkMode;
     COLORREF neutral = dark ? RGB(0xFF, 0xFF, 0xFF) : RGB(0, 0, 0);
     Palette p;
-    p.text = ColorF(neutral, dark ? 0.92f : 0.9f);
+    p.text = ColorF(neutral, dark ? 1.0f : 0.9f);
     p.textSecondary = ColorF(neutral, dark ? 0.6f : 0.6f);
     p.hover = ColorF(neutral, dark ? 0.055f : 0.045f);
     p.pressed = ColorF(neutral, dark ? 0.035f : 0.03f);
@@ -3096,6 +3167,10 @@ constexpr UINT kMsgCloneCommand = WM_APP + 16;
 // The shell's notification of a drive added, removed or changed
 // (SHChangeNotifyRegister): the drives are loaded again.
 constexpr UINT kMsgDrivesChanged = WM_APP + 17;
+// The size of the selected folders, counted by FolderSizeThread (wParam: the
+// job's number, kFolderSizeDone set when finished; lParam: bytes so far).
+constexpr UINT kMsgFolderSize = WM_APP + 30;
+constexpr WPARAM kFolderSizeDone = 0x80000000;
 constexpr UINT_PTR kTimerTick = 1;
 constexpr UINT_PTR kTimerUnnudge = 2;
 constexpr UINT_PTR kTimerReloadFavorites = 3;
@@ -3122,6 +3197,7 @@ constexpr UINT kMsgGetShellBrowser = WM_USER + 7;
 // sidebar button, in DIPs.
 constexpr int kRailWidth = 52;
 constexpr int kToggleSize = 34;
+constexpr int kTabNavButtonW = 32;  // A navigation button in the tab row.
 constexpr double kTabsShift = 48;
 
 enum HitKind {
@@ -3143,6 +3219,7 @@ enum HitKind {
     kHitNav,
     kHitViewMode,
     kHitGit,  // The git branch in the bottom bar: opens the branch popover.
+    kHitHomeAddress,  // The Home page's address bar: type a path.
 };
 
 struct Hit {
@@ -3251,6 +3328,11 @@ struct WindowState {
     bool xamlZone = false;       // The top of the sidebar is XAML.
     bool xamlFavHeader = false;  // Including the Favorites header.
     bool xamlToggle = false;     // The sidebar button in the tab row is XAML.
+    // The navigation buttons in the tab row, right of the sidebar button, in
+    // client pixels (empty when not there), and their XAML buttons.
+    RECT tabNavRect{};
+    muxc::Primitives::Popup tabNavPopup{nullptr};
+    winrt::weak_ref<wf::IInspectable> tabNavButtons[4];
 
     MARGINS appliedMargins{-2, -2, -2, -2};
     MARGINS explorerMargins{};
@@ -3436,6 +3518,16 @@ struct WindowState {
         std::wstring folder;
         ULONGLONG time = 0;
     } statusKey;
+    // The size of the selected folders (showFolderSize): the folders counted
+    // (their paths, each followed by |), the job counting them, and the bytes
+    // counted so far.
+    struct {
+        std::wstring key;
+        UINT job = 0;
+        std::shared_ptr<std::atomic<bool>> cancel;
+        ULONGLONG size = 0;
+        bool done = true;
+    } folderSize;
     std::map<std::wstring, HICON> shelfIcons;
 
     // Home page.
@@ -3460,7 +3552,26 @@ struct WindowState {
     D2D1_POINT_2F homeGrabOffset{};  // Pointer from the tile's corner.
     float homeScroll = 0;
     float homeMaxScroll = 0;
+    // The scrolled part of the Home page, below its address row.
     D2D1_RECT_F homeZone{};
+    // The Home page's address row is drawn where File Explorer's (hidden)
+    // one is: its navigation buttons, address bar and search box, in client
+    // pixels (empty when not shown), and the row's bottom.
+    RECT homeNavRects[4]{};
+    RECT homeAddressRect{};
+    int homeHeaderBottom = -1;
+    // Typing a path in the Home page's address bar: the text, the caret and
+    // the selection's other end (indexes into the text), how far the text is
+    // scrolled, and the box, in DIPs.
+    bool homeEditing = false;
+    std::wstring homeEditText;
+    int homeEditCaret = 0;
+    int homeEditAnchor = 0;
+    float homeEditScroll = 0;
+    bool homeCaretOn = true;
+    D2D1_RECT_F homeAddressBox{};
+    winrt::weak_ref<wf::IInspectable> addressGrid;
+    winrt::weak_ref<wf::IInspectable> searchBox;
 
     // Reordering favorites by dragging them.
     bool favDragging = false;
@@ -3580,6 +3691,21 @@ int SidebarDip(WindowState* s) {
     if (s->collapsed)
         return kRailWidth;
     return g_settings.sidebarWidth;
+}
+
+// The extra room left of the tabs when they're lined up with the panel
+// ("Tabs alignment": Content panel), in DIPs: from the collapsed sidebar's
+// edge to the panel's. The remembered shift (tabShift10) is without it, so
+// that it stays valid for every sidebar width.
+// With the navigation buttons in the tab row, the tabs start right of them.
+double PanelTabsExtraDip(WindowState* s) {
+    int rail = Scale(s, kRailWidth);
+    int target = rail;
+    if (g_settings.navButtonsInTabs && !IsRectEmpty(&s->tabNavRect))
+        target = std::max<int>(target, s->tabNavRect.right + Scale(s, 6));
+    if (g_settings.tabsAlignPanel && s->asideW > 0)
+        target = std::max(target, s->asideW);
+    return (target - rail) * 96.0 / s->dpi;
 }
 
 WindowState* FindWindowState(HWND hWnd) {
@@ -4999,7 +5125,7 @@ void ApplyNavButtons(WindowState* s, mux::FrameworkElement const& navBar) {
         }
         if (!button)
             continue;
-        if (g_settings.navButtonsInSidebar) {
+        if (g_settings.navButtonsInSidebar || g_settings.navButtonsInTabs) {
             if (button.Visibility() != mux::Visibility::Collapsed) {
                 SaveAndSet(s, button, mux::UIElement::VisibilityProperty(),
                            winrt::box_value(mux::Visibility::Collapsed));
@@ -5067,7 +5193,8 @@ bool ApplyHeader(WindowState* s, mux::XamlRoot const& xamlRoot) {
     if (auto tabList = FindByName(content, L"TabListView")) {
         s->tabListBase = tabList.Margin();
         double cached = LoadShift(L"tabShift10", &g_tabShiftDip);
-        s->tabListShift = cached != kUnknownShift ? cached : kTabsShift;
+        s->tabListShift = (cached != kUnknownShift ? cached : kTabsShift) +
+                          PanelTabsExtraDip(s);
         // Saved for the restore; ApplyTabShift sets it.
         SaveAndSet(s, tabList, mux::FrameworkElement::MarginProperty(),
                    winrt::box_value(s->tabListBase));
@@ -6025,7 +6152,7 @@ bool MeasureXamlElement(WindowState* s,
 
 // Lines the first tab up with the panel's left edge of the collapsed
 // sidebar, whether the sidebar is collapsed or not, so that the tabs never
-// move.
+// move; or with the panel's left edge ("Tabs alignment": Content panel).
 void AlignTabs(WindowState* s) {
     try {
         auto object = s->tabList.get();
@@ -6048,10 +6175,13 @@ void AlignTabs(WindowState* s) {
         }
         if (!found)
             return;
-        int target = Scale(s, kRailWidth);
+        double extra = PanelTabsExtraDip(s);
+        int target = Scale(s, kRailWidth) +
+                     static_cast<int>(std::lround(extra * s->dpi / 96.0));
         int difference = target - pillRect.left;
         if (std::abs(difference) <= 1) {
-            StoreShift(L"tabShift10", &g_tabShiftDip, s->tabListShift);
+            StoreShift(L"tabShift10", &g_tabShiftDip,
+                       s->tabListShift - extra);
             return;
         }
         double scale = s->dpi / 96.0;
@@ -6565,6 +6695,65 @@ winrt::weak_ref<wf::IInspectable> HeaderTopElement(WindowState* s) {
     return nullptr;
 }
 
+// The Home page's address row, from File Explorer's own: hidden while the
+// Home page is open (UpdateHeaderForHome), but still laid out. Returns
+// whether it moved.
+bool MeasureHomeHeader(WindowState* s) {
+    RECT navRects[4]{};
+    RECT addressRect{};
+    int headerBottom = -1;
+    RECT navRect;
+    auto object = s->navBar.get();
+    auto navBar = object ? object.try_as<mux::FrameworkElement>() : nullptr;
+    if (s->homeOpen && s->headerApplied && g_settings.showAddressBar &&
+        navBar && MeasureXamlElement(s, s->navBar, &navRect)) {
+        try {
+            auto refind = [&](winrt::weak_ref<wf::IInspectable>& weak,
+                              PCWSTR name) {
+                auto found = weak.get();
+                auto element =
+                    found ? found.try_as<mux::FrameworkElement>() : nullptr;
+                if (!element || !muxm::VisualTreeHelper::GetParent(element)) {
+                    element = FindByName(navBar, name);
+                    weak = element ? TryMakeWeak(element) : nullptr;
+                }
+            };
+            refind(s->addressGrid, L"FileExplorerAddressBarGrid");
+            refind(s->searchBox, L"FileExplorerSearchBox");
+        } catch (...) {
+        }
+        for (int i = 0; i < 4; i++) {
+            RECT r;
+            // Collapsed (moved to the sidebar): empty.
+            if (MeasureXamlElement(s, s->navButtons[i], &r) &&
+                !IsRectEmpty(&r)) {
+                navRects[i] = r;
+            }
+        }
+        RECT address;
+        if (MeasureXamlElement(s, s->addressGrid, &address) &&
+            !IsRectEmpty(&address)) {
+            // The Home page has nothing to search: the address bar takes the
+            // search box's room.
+            RECT search;
+            if (g_settings.showSearchBox &&
+                MeasureXamlElement(s, s->searchBox, &search) &&
+                !IsRectEmpty(&search) && search.right > address.right) {
+                address.right = search.right;
+            }
+            addressRect = address;
+        }
+        headerBottom = navRect.bottom;
+    }
+    bool changed = memcmp(navRects, s->homeNavRects, sizeof(navRects)) != 0 ||
+                   !EqualRect(&addressRect, &s->homeAddressRect) ||
+                   headerBottom != s->homeHeaderBottom;
+    memcpy(s->homeNavRects, navRects, sizeof(navRects));
+    s->homeAddressRect = addressRect;
+    s->homeHeaderBottom = headerBottom;
+    return changed;
+}
+
 void MeasureHeader(WindowState* s) {
     // While the header is applied, a failed measurement (the address bar
     // being rebuilt for a moment) keeps the last position: dropping it moves
@@ -6573,6 +6762,7 @@ void MeasureHeader(WindowState* s) {
     int lastBottom = s->headerApplied ? s->navBottomPx : -1;
     s->headerTopPx = -1;
     s->toggleRect = {};
+    s->tabNavRect = {};
     s->splitRect = {};
     if (!s->headerApplied)
         return;
@@ -6598,6 +6788,12 @@ void MeasureHeader(WindowState* s) {
         int centerY = (tabsRect.top + tabsRect.bottom) / 2;
         s->toggleRect = {left, centerY - size / 2, left + size,
                          centerY - size / 2 + size};
+        if (g_settings.navButtonsInTabs) {
+            int x = s->toggleRect.right + Scale(s, 2);
+            s->tabNavRect = {x, s->toggleRect.top,
+                             x + 4 * Scale(s, kTabNavButtonW),
+                             s->toggleRect.bottom};
+        }
     }
 }
 
@@ -7037,6 +7233,19 @@ bool MeasureActiveTab(WindowState* s, HWND tab) {
     return s->navOffset != oldNav || s->statusH != oldStatus;
 }
 
+bool NavButtonsInTabs(WindowState* s);
+
+// The sidebar button in the tab row and the navigation buttons next to it,
+// when the sidebar window draws them (not XAML).
+RECT ToggleZone(WindowState* s) {
+    if (s->xamlToggle)
+        return {};
+    RECT zone = s->toggleRect;
+    if (NavButtonsInTabs(s))
+        UnionRect(&zone, &zone, &s->tabNavRect);
+    return zone;
+}
+
 RECT HomeRect(WindowState* s) {
     // The address bar and the command bar are hidden while the Home page is
     // open (UpdateHeaderForHome); the page takes their place.
@@ -7106,7 +7315,7 @@ void UpdateRegion(WindowState* s) {
         {s->panelRight, AreaTop(s), s->clientW, s->clientH},
         RECT{},
         {s->asideW, s->contentBottom, s->panelRight, s->clientH},
-        s->xamlToggle ? RECT{} : s->toggleRect,
+        ToggleZone(s),
         s->homeOpen ? HomeRect(s) : RECT{},
         s->dividerRect,
         s->borderRects[0],
@@ -7363,6 +7572,7 @@ void RelayoutNow(WindowState* s) {
     }
 
     MeasureHeader(s);
+    MeasureHomeHeader(s);
     // The toggle was just measured, which can hide the sidebar.
     if (int asideW = std::min(Scale(s, SidebarDip(s)), s->clientW / 2);
         asideW != s->asideW) {
@@ -7565,10 +7775,112 @@ PROPERTYKEY GetSizeKey() {
     return key;
 }
 
+// Counts the size of folders on a worker thread (showFolderSize).
+struct FolderSizeParams {
+    HWND overlay;
+    UINT job;
+    std::shared_ptr<std::atomic<bool>> cancel;
+    std::vector<std::wstring> paths;
+};
+
+// A path FindFirstFileEx takes even when longer than MAX_PATH.
+std::wstring LongPath(std::wstring const& path) {
+    if (path.starts_with(L"\\\\?\\"))
+        return path;
+    if (path.starts_with(L"\\\\"))
+        return L"\\\\?\\UNC\\" + path.substr(2);
+    return L"\\\\?\\" + path;
+}
+
+DWORD WINAPI FolderSizeThread(LPVOID param) {
+    auto* p = static_cast<FolderSizeParams*>(param);
+    auto cancelled = [p]() {
+        return g_unloading || p->cancel->load() || !IsWindow(p->overlay);
+    };
+
+    ULONGLONG size = 0;
+    ULONGLONG lastPost = GetTickCount64();
+    std::vector<std::wstring> stack;
+    for (auto const& path : p->paths)
+        stack.push_back(LongPath(path));
+    while (!stack.empty() && !cancelled()) {
+        std::wstring folder = std::move(stack.back());
+        stack.pop_back();
+        if (!folder.empty() && folder.back() != L'\\')
+            folder += L'\\';
+        WIN32_FIND_DATAW data;
+        HANDLE find = FindFirstFileExW((folder + L'*').c_str(),
+                                       FindExInfoBasic, &data,
+                                       FindExSearchNameMatch, nullptr,
+                                       FIND_FIRST_EX_LARGE_FETCH);
+        if (find == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                // Junctions and links aren't followed: what they point to
+                // is counted where it is (and loops are avoided).
+                if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                    wcscmp(data.cFileName, L".") != 0 &&
+                    wcscmp(data.cFileName, L"..") != 0) {
+                    stack.push_back(folder + data.cFileName);
+                }
+            } else {
+                size += (static_cast<ULONGLONG>(data.nFileSizeHigh) << 32) |
+                        data.nFileSizeLow;
+            }
+        } while (!cancelled() && FindNextFileW(find, &data));
+        FindClose(find);
+
+        ULONGLONG now = GetTickCount64();
+        if (now - lastPost >= 300) {
+            lastPost = now;
+            PostMessageW(p->overlay, kMsgFolderSize, p->job,
+                         static_cast<LPARAM>(size));
+        }
+    }
+    if (!cancelled()) {
+        PostMessageW(p->overlay, kMsgFolderSize, p->job | kFolderSizeDone,
+                     static_cast<LPARAM>(size));
+    }
+    delete p;
+    return 0;
+}
+
+// Starts counting the size of the given folders, unless they are the ones
+// already counted; an empty list stops counting.
+void UpdateFolderSize(WindowState* s,
+                      std::wstring key,
+                      std::vector<std::wstring> paths) {
+    auto& f = s->folderSize;
+    if (key == f.key)
+        return;
+    if (f.cancel)
+        f.cancel->store(true);
+    f.cancel = nullptr;
+    f.key = std::move(key);
+    f.job = static_cast<UINT>((f.job + 1) & ~kFolderSizeDone);
+    f.size = 0;
+    f.done = true;
+    if (paths.empty() || !s->overlay)
+        return;
+    auto* p = new FolderSizeParams{s->overlay, f.job,
+                                   std::make_shared<std::atomic<bool>>(false),
+                                   std::move(paths)};
+    auto cancel = p->cancel;
+    if (!StartWorkerThread(FolderSizeThread, p)) {
+        delete p;
+        f.key.clear();
+        return;
+    }
+    f.cancel = std::move(cancel);
+    f.done = false;
+}
+
 std::wstring FormatStatus(int count,
                           int selected,
                           ULONGLONG size,
-                          bool haveSize) {
+                          bool haveSize,
+                          bool sizePending) {
     WCHAR buffer[128];
     swprintf_s(buffer, ARRAYSIZE(buffer), L"%d %s", count,
                count == 1 ? L"item" : L"items");
@@ -7577,13 +7889,17 @@ std::wstring FormatStatus(int count,
         swprintf_s(buffer, ARRAYSIZE(buffer), L"%d selected", selected);
         text += L"     ";
         text += buffer;
-        if (haveSize) {
+        if (sizePending && size == 0) {
+            text += L" \u00B7 Calculating size\u2026";
+        } else if (haveSize || sizePending) {
             WCHAR sizeText[64];
             if (StrFormatByteSizeEx(size,
                                     SFBS_FLAGS_ROUND_TO_NEAREST_DISPLAYED_DIGIT,
                                     sizeText, ARRAYSIZE(sizeText)) == S_OK) {
                 text += L" \u00B7 ";
                 text += sizeText;
+                if (sizePending)
+                    text += L"\u2026";
             }
         }
     }
@@ -7615,9 +7931,12 @@ void UpdateHeaderForHome(WindowState* s) {
     }
 }
 
+void EndHomeEdit(WindowState* s, bool focusView);
+
 void CloseHome(WindowState* s) {
     if (!s->homeOpen)
         return;
+    EndHomeEdit(s, false);
     s->homeOpen = false;
     UpdateHeaderForHome(s);
     s->hover = -1;
@@ -8429,6 +8748,8 @@ void UpdateViewInfo(WindowState* s) {
 
             ULONGLONG size = 0;
             bool haveSize = false;
+            std::wstring folderKey;
+            std::vector<std::wstring> folderPaths;
             winrt::com_ptr<IShellItemArray> selection;
             if (selected > 0 && selected <= 2000 &&
                 SUCCEEDED(folderView->GetSelection(FALSE, selection.put())) &&
@@ -8440,9 +8761,29 @@ void UpdateViewInfo(WindowState* s) {
                     if (FAILED(selection->GetItemAt(i, item.put())))
                         continue;
                     SFGAOF attributes = 0;
-                    if (SUCCEEDED(item->GetAttributes(SFGAO_FOLDER,
-                                                      &attributes)) &&
-                        (attributes & SFGAO_FOLDER)) {
+                    if (FAILED(item->GetAttributes(
+                            SFGAO_FOLDER | SFGAO_STREAM | SFGAO_FILESYSTEM,
+                            &attributes))) {
+                        attributes = 0;
+                    }
+                    // Zip and other archives are folders and streams; they
+                    // count as files.
+                    if ((attributes & SFGAO_FOLDER) &&
+                        !(attributes & SFGAO_STREAM)) {
+                        PWSTR path = nullptr;
+                        if (g_settings.showFolderSize &&
+                            (attributes & SFGAO_FILESYSTEM) &&
+                            SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH,
+                                                           &path)) &&
+                            path) {
+                            // Whole drives would take too long.
+                            if (!PathIsRootW(path)) {
+                                folderKey += path;
+                                folderKey += L'|';
+                                folderPaths.push_back(path);
+                            }
+                        }
+                        CoTaskMemFree(path);
                         continue;
                     }
                     auto item2 = item.try_as<IShellItem2>();
@@ -8451,10 +8792,35 @@ void UpdateViewInfo(WindowState* s) {
                         SUCCEEDED(item2->GetUInt64(GetSizeKey(), &itemSize))) {
                         size += itemSize;
                         haveSize = true;
+                        continue;
                     }
+                    // Some files have no System.Size in the view (archives
+                    // among them): their size is read from the file.
+                    PWSTR path = nullptr;
+                    WIN32_FILE_ATTRIBUTE_DATA data;
+                    if ((attributes & SFGAO_FILESYSTEM) &&
+                        SUCCEEDED(
+                            item->GetDisplayName(SIGDN_FILESYSPATH, &path)) &&
+                        path &&
+                        GetFileAttributesExW(path, GetFileExInfoStandard,
+                                             &data) &&
+                        !(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+                        size +=
+                            (static_cast<ULONGLONG>(data.nFileSizeHigh) << 32) |
+                            data.nFileSizeLow;
+                        haveSize = true;
+                    }
+                    CoTaskMemFree(path);
                 }
             }
-            status = FormatStatus(count, selected, size, haveSize);
+            UpdateFolderSize(s, std::move(folderKey), std::move(folderPaths));
+            auto const& folderSize = s->folderSize;
+            if (!folderSize.key.empty()) {
+                size += folderSize.size;
+                haveSize = haveSize || folderSize.done;
+            }
+            status = FormatStatus(count, selected, size, haveSize,
+                                  !folderSize.key.empty() && !folderSize.done);
         }
     } else {
         status.clear();
@@ -9425,9 +9791,17 @@ bool NavButtonsInSidebar(WindowState* s) {
     return g_settings.navButtonsInSidebar && s->headerApplied;
 }
 
+bool NavButtonsInTabs(WindowState* s) {
+    return g_settings.navButtonsInTabs && s->headerApplied &&
+           !IsRectEmpty(&s->tabNavRect);
+}
+
+void UpdateTabNavEnabled(WindowState* s);
+
 // The enabled state of File Explorer's own (hidden) buttons.
 void UpdateNavEnabled(WindowState* s) {
-    if (!NavButtonsInSidebar(s))
+    UpdateTabNavEnabled(s);
+    if (!NavButtonsInSidebar(s) && !NavButtonsInTabs(s))
         return;
     bool changed = false;
     for (int i = 0; i < 4; i++) {
@@ -9445,15 +9819,32 @@ void UpdateNavEnabled(WindowState* s) {
             changed = true;
         }
     }
-    if (changed)
+    if (changed) {
         InvalidateRect(s->overlay, nullptr, FALSE);
+        UpdateTabNavEnabled(s);
+    }
 }
 
 void CloseHome(WindowState* s);
 
+// Whether a navigation button (back, forward, up, refresh) can be clicked.
+// On the Home page, back and up return to the folder Home was opened from;
+// forward and refresh do nothing there.
+bool NavEnabled(WindowState* s, int command) {
+    if (command < 0 || command > 3)
+        return false;
+    if (s->homeOpen)
+        return command == 0 || command == 2;
+    return s->navEnabled[command];
+}
+
 void RunNavCommand(WindowState* s, int command) {
-    if (command < 0 || command > 3 || !s->navEnabled[command])
+    if (!NavEnabled(s, command))
         return;
+    if (s->homeOpen) {
+        CloseHome(s);
+        return;
+    }
     auto browser = GetShellBrowser(s);
     if (!browser)
         return;
@@ -10280,7 +10671,7 @@ float PaintNavButtonsRow(Painter& p,
     for (int i = 0; i < 4; i++) {
         D2D1_RECT_F r{left + i * width, top, left + (i + 1) * width,
                       top + height};
-        bool enabled = p.s->navEnabled[i];
+        bool enabled = NavEnabled(p.s, i);
         int hit = enabled ? p.AddHit(r, kHitNav, i) : -1;
         p.ItemBackground(hit, r, false, 6);
         D2D1_COLOR_F color = p.palette.text;
@@ -10735,7 +11126,7 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
     if (NavButtonsInSidebar(s)) {
         for (int i = 0; i < 4; i++) {
             D2D1_RECT_F r{x0, y, x1, y + 32};
-            bool enabled = s->navEnabled[i];
+            bool enabled = NavEnabled(s, i);
             int hit = enabled ? p.AddHit(r, kHitNav, i) : -1;
             p.ItemBackground(hit, r, false, radius);
             D2D1_COLOR_F color = p.palette.text;
@@ -11241,6 +11632,476 @@ D2D1_RECT_F HomeDragGhostRect(WindowState* s) {
     return {left, top, left + kHomeTileW, top + kHomeTileH};
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Home page address bar: typing a path
+//
+// Drawn by the mod like the rest of the page (an edit control can't draw
+// over the glass). A click starts typing, with "Home" selected; Enter opens what was typed (a folder in this tab, a file,
+// or a program or URL like File Explorer's address bar), Escape or a click
+// elsewhere cancels. The keys are taken in GetMessageHookProc, before File
+// Explorer's accelerators (Backspace, F5, ...).
+
+constexpr UINT_PTR kTimerHomeCaret = 21;
+
+void CopyTextToClipboard(HWND owner, std::wstring const& text);
+
+winrt::com_ptr<IDWriteTextLayout> HomeEditLayout(WindowState* s,
+                                                 float height) {
+    winrt::com_ptr<IDWriteTextLayout> layout;
+    if (g_dwriteFactory && g_text.address) {
+        g_dwriteFactory->CreateTextLayout(
+            s->homeEditText.c_str(),
+            static_cast<UINT32>(s->homeEditText.size()), g_text.address.get(),
+            100000.0f, height, layout.put());
+    }
+    return layout;
+}
+
+float HomeEditX(IDWriteTextLayout* layout, int position) {
+    FLOAT x = 0;
+    FLOAT y = 0;
+    DWRITE_HIT_TEST_METRICS metrics;
+    if (FAILED(layout->HitTestTextPosition(static_cast<UINT32>(position),
+                                           FALSE, &x, &y, &metrics))) {
+        return 0;
+    }
+    return x;
+}
+
+constexpr float kHomeEditPadding = 12;
+
+void InvalidateHomeAddress(WindowState* s) {
+    D2D1_RECT_F r = s->homeAddressBox;
+    if (r.right <= r.left) {
+        InvalidateRect(s->overlay, nullptr, FALSE);
+        return;
+    }
+    RECT px{DipToPx(s, r.left) - 2, DipToPx(s, r.top) - 2,
+            DipToPx(s, r.right) + 2, DipToPx(s, r.bottom) + 2};
+    InvalidateRect(s->overlay, &px, FALSE);
+}
+
+// The caret shows (again) right away after a key or a click.
+void RestartHomeCaret(WindowState* s) {
+    s->homeCaretOn = true;
+    SetTimer(s->overlay, kTimerHomeCaret, GetCaretBlinkTime(), nullptr);
+    InvalidateHomeAddress(s);
+}
+
+void BeginHomeEdit(WindowState* s) {
+    if (!s->homeEditing) {
+        s->homeEditing = true;
+        // "Home", selected, like File Explorer's address bar shows the
+        // current location: typing replaces it.
+        std::wstring text = L"Home";
+        s->homeEditText = text;
+        s->homeEditAnchor = 0;
+        s->homeEditCaret = static_cast<int>(text.size());
+        s->homeEditScroll = 0;
+    }
+    if (GetFocus() != s->overlay)
+        SetFocus(s->overlay);
+    RestartHomeCaret(s);
+    InvalidateRect(s->overlay, nullptr, FALSE);
+}
+
+void EndHomeEdit(WindowState* s, bool focusView) {
+    if (!s->homeEditing)
+        return;
+    s->homeEditing = false;
+    s->homeEditText.clear();
+    s->homeEditCaret = s->homeEditAnchor = 0;
+    if (s->overlay) {
+        KillTimer(s->overlay, kTimerHomeCaret);
+        InvalidateRect(s->overlay, nullptr, FALSE);
+    }
+    if (focusView && s->overlay && GetFocus() == s->overlay) {
+        winrt::com_ptr<IShellView> view;
+        auto browser = GetShellBrowser(s);
+        if (browser && SUCCEEDED(browser->QueryActiveShellView(view.put())) &&
+            view) {
+            view->UIActivate(SVUIA_ACTIVATE_FOCUS);
+        }
+    }
+}
+
+// The text index at `x` (DIPs, in the window).
+int HomeEditIndexAt(WindowState* s, float x) {
+    D2D1_RECT_F r = s->homeAddressBox;
+    auto layout = HomeEditLayout(s, r.bottom - r.top);
+    if (!layout)
+        return s->homeEditCaret;
+    BOOL trailing = FALSE;
+    BOOL inside = FALSE;
+    DWRITE_HIT_TEST_METRICS metrics;
+    if (FAILED(layout->HitTestPoint(
+            x - (r.left + kHomeEditPadding) + s->homeEditScroll,
+            (r.bottom - r.top) / 2, &trailing, &inside, &metrics))) {
+        return s->homeEditCaret;
+    }
+    int index = static_cast<int>(metrics.textPosition) +
+                (trailing ? static_cast<int>(metrics.length) : 0);
+    return std::clamp(index, 0, static_cast<int>(s->homeEditText.size()));
+}
+
+void PaintHomeEdit(Painter& p, D2D1_RECT_F r) {
+    WindowState* s = p.s;
+    bool focused = GetFocus() == s->overlay;
+    // Like File Explorer's address bar while typing: a bit darker (lighter
+    // in light mode), with an accent line at the bottom.
+    p.Fill(r, g_darkMode ? ColorF(RGB(0, 0, 0), 0.25f)
+                         : ColorF(RGB(0xFF, 0xFF, 0xFF), 1.0f),
+           4);
+    p.Stroke(r, p.palette.separator, 4);
+    if (focused) {
+        p.Fill({r.left + 3, r.bottom - 2, r.right - 3, r.bottom},
+               p.palette.accent, 1);
+    }
+
+    float height = r.bottom - r.top;
+    float textLeft = r.left + kHomeEditPadding;
+    float textRight = r.right - kHomeEditPadding;
+    float width = textRight - textLeft;
+    if (width <= 0)
+        return;
+
+    if (s->homeEditText.empty()) {
+        p.Text(L"Type a path", g_text.address.get(),
+               {textLeft, r.top, textRight, r.bottom}, p.palette.textSecondary);
+    }
+    auto layout = HomeEditLayout(s, height);
+    if (!layout)
+        return;
+    DWRITE_TEXT_METRICS metrics{};
+    layout->GetMetrics(&metrics);
+    float caretX = HomeEditX(layout.get(), s->homeEditCaret);
+    // Scrolled so that the caret stays in view.
+    float& scroll = s->homeEditScroll;
+    if (caretX - scroll > width)
+        scroll = caretX - width;
+    if (caretX < scroll)
+        scroll = caretX;
+    scroll = std::clamp(
+        scroll, 0.0f,
+        std::max(0.0f, metrics.widthIncludingTrailingWhitespace + 1 - width));
+    float origin = textLeft - scroll;
+
+    p.rt->PushAxisAlignedClip({textLeft - 1, r.top, textRight + 1, r.bottom},
+                              D2D1_ANTIALIAS_MODE_ALIASED);
+    int selStart = std::min(s->homeEditCaret, s->homeEditAnchor);
+    int selEnd = std::max(s->homeEditCaret, s->homeEditAnchor);
+    if (selStart != selEnd) {
+        float x0 = HomeEditX(layout.get(), selStart);
+        float x1 = HomeEditX(layout.get(), selEnd);
+        p.Fill({origin + x0, r.top + height / 2 - 11, origin + x1,
+                r.top + height / 2 + 11},
+               ColorF(SelectionColor(), focused ? 0.55f : 0.25f), 0);
+    }
+    p.brush->SetColor(p.palette.text);
+    p.rt->DrawTextLayout({origin, r.top}, layout.get(), p.brush,
+                         D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    if (focused && s->homeCaretOn) {
+        float x = std::round((origin + caretX) * s->dpi / 96.0f) * 96.0f /
+                  s->dpi;
+        p.Fill({x, r.top + height / 2 - 10, x + 96.0f / s->dpi,
+                r.top + height / 2 + 10},
+               p.palette.text, 0);
+    }
+    p.rt->PopAxisAlignedClip();
+}
+
+// Opens what was typed: a folder in this tab, a file with its program, or
+// else runs it like File Explorer's address bar does (programs, URLs).
+void RunHomeAddress(WindowState* s) {
+    std::wstring text = s->homeEditText;
+    text.erase(0, text.find_first_not_of(L" \t"));
+    text.erase(text.find_last_not_of(L" \t") + 1);
+    if (text.size() >= 2 && text.front() == L'"' && text.back() == L'"')
+        text = text.substr(1, text.size() - 2);
+    // Nothing typed, or Home itself: stays on the Home page.
+    if (text.empty() || _wcsicmp(text.c_str(), L"Home") == 0) {
+        EndHomeEdit(s, true);
+        return;
+    }
+    WCHAR expanded[4096];
+    DWORD length =
+        ExpandEnvironmentStringsW(text.c_str(), expanded, ARRAYSIZE(expanded));
+    if (length && length <= ARRAYSIZE(expanded))
+        text = expanded;
+
+    PIDLIST_ABSOLUTE pidl = nullptr;
+    if (SUCCEEDED(SHParseDisplayName(text.c_str(), nullptr, &pidl, 0,
+                                     nullptr)) &&
+        pidl) {
+        SFGAOF attributes = 0;
+        winrt::com_ptr<IShellItem> item;
+        if (SUCCEEDED(SHCreateItemFromIDList(pidl, IID_PPV_ARGS(item.put()))))
+            item->GetAttributes(SFGAO_FOLDER, &attributes);
+        if (attributes & SFGAO_FOLDER) {
+            EndHomeEdit(s, false);
+            Navigate(s, pidl, false);
+            // Also when it's the folder under the Home page.
+            CloseHome(s);
+        } else {
+            SHELLEXECUTEINFOW info{sizeof(info)};
+            info.fMask = SEE_MASK_IDLIST;
+            info.hwnd = s->hWnd;
+            info.lpIDList = pidl;
+            info.nShow = SW_SHOWNORMAL;
+            EndHomeEdit(s, true);
+            ShellExecuteExW(&info);
+        }
+        ILFree(pidl);
+        return;
+    }
+
+    SHELLEXECUTEINFOW info{sizeof(info)};
+    info.fMask = SEE_MASK_FLAG_NO_UI;
+    info.hwnd = s->hWnd;
+    info.lpFile = text.c_str();
+    std::wstring folder = s->homeOpenedAt;
+    if (!folder.empty() && PathIsDirectoryW(folder.c_str()))
+        info.lpDirectory = folder.c_str();
+    info.nShow = SW_SHOWNORMAL;
+    if (ShellExecuteExW(&info)) {
+        EndHomeEdit(s, true);
+    } else {
+        // Left as typed, to be corrected.
+        MessageBeep(MB_ICONWARNING);
+    }
+}
+
+void ReplaceHomeSelection(WindowState* s, std::wstring const& insert) {
+    int start = std::min(s->homeEditCaret, s->homeEditAnchor);
+    int end = std::max(s->homeEditCaret, s->homeEditAnchor);
+    s->homeEditText.replace(start, end - start, insert);
+    s->homeEditCaret = s->homeEditAnchor =
+        start + static_cast<int>(insert.size());
+}
+
+std::wstring ReadClipboardText(HWND owner) {
+    std::wstring text;
+    if (!OpenClipboard(owner))
+        return text;
+    if (HANDLE data = GetClipboardData(CF_UNICODETEXT)) {
+        if (auto* chars = static_cast<PCWSTR>(GlobalLock(data))) {
+            text = chars;
+            GlobalUnlock(data);
+        }
+    }
+    CloseClipboard();
+    // One line.
+    for (auto& c : text) {
+        if (c == L'\r' || c == L'\n' || c == L'\t')
+            c = L' ';
+    }
+    return text;
+}
+
+// Where Ctrl+Left / Ctrl+Right / Ctrl+Backspace stop: after a path
+// separator or a space.
+int HomeEditWordStop(std::wstring const& text, int from, bool forward) {
+    auto isStop = [](WCHAR c) {
+        return c == L'\\' || c == L'/' || c == L' ';
+    };
+    int n = static_cast<int>(text.size());
+    if (forward) {
+        int i = from;
+        while (i < n && isStop(text[i]))
+            i++;
+        while (i < n && !isStop(text[i]))
+            i++;
+        return i;
+    }
+    int i = from;
+    while (i > 0 && isStop(text[i - 1]))
+        i--;
+    while (i > 0 && !isStop(text[i - 1]))
+        i--;
+    return i;
+}
+
+// Keys and characters typed in the Home page's address bar. Returns whether
+// the message was taken (then made WM_NULL).
+bool HandleHomeEditInput(MSG* msg) {
+    if (msg->message != WM_KEYDOWN && msg->message != WM_CHAR)
+        return false;
+    if (!msg->hwnd)
+        return false;
+    HWND root = GetAncestor(msg->hwnd, GA_ROOT);
+    WindowState* s = root ? FindWindowState(root) : nullptr;
+    if (!s || !s->homeEditing || msg->hwnd != s->overlay)
+        return false;
+
+    auto& text = s->homeEditText;
+    int n = static_cast<int>(text.size());
+    int& caret = s->homeEditCaret;
+    int& anchor = s->homeEditAnchor;
+    bool hasSelection = caret != anchor;
+
+    if (msg->message == WM_CHAR) {
+        WCHAR c = static_cast<WCHAR>(msg->wParam);
+        if (c >= 0x20 && c != 0x7F)
+            ReplaceHomeSelection(s, std::wstring(1, c));
+        msg->message = WM_NULL;
+        RestartHomeCaret(s);
+        return true;
+    }
+
+    bool ctrl = GetKeyState(VK_CONTROL) & 0x8000;
+    bool shift = GetKeyState(VK_SHIFT) & 0x8000;
+    auto moveTo = [&](int position) {
+        caret = std::clamp(position, 0, n);
+        if (!shift)
+            anchor = caret;
+    };
+    MSG copy = *msg;
+    msg->message = WM_NULL;
+    switch (copy.wParam) {
+        case VK_RETURN:
+            RunHomeAddress(s);
+            return true;
+        case VK_ESCAPE:
+            EndHomeEdit(s, true);
+            return true;
+        case VK_LEFT:
+            if (hasSelection && !shift && !ctrl)
+                moveTo(std::min(caret, anchor));
+            else
+                moveTo(ctrl ? HomeEditWordStop(text, caret, false) : caret - 1);
+            break;
+        case VK_RIGHT:
+            if (hasSelection && !shift && !ctrl)
+                moveTo(std::max(caret, anchor));
+            else
+                moveTo(ctrl ? HomeEditWordStop(text, caret, true) : caret + 1);
+            break;
+        case VK_HOME:
+            moveTo(0);
+            break;
+        case VK_END:
+            moveTo(n);
+            break;
+        case VK_BACK:
+            if (!hasSelection && caret > 0)
+                anchor = ctrl ? HomeEditWordStop(text, caret, false)
+                              : caret - 1;
+            ReplaceHomeSelection(s, L"");
+            break;
+        case VK_DELETE:
+            if (!hasSelection && caret < n)
+                anchor = ctrl ? HomeEditWordStop(text, caret, true)
+                              : caret + 1;
+            ReplaceHomeSelection(s, L"");
+            break;
+        case 'A':
+            if (ctrl) {
+                anchor = 0;
+                caret = n;
+                break;
+            }
+            TranslateMessage(&copy);
+            return true;
+        case 'C':
+        case 'X':
+            if (ctrl) {
+                if (hasSelection) {
+                    int start = std::min(caret, anchor);
+                    CopyTextToClipboard(
+                        s->overlay,
+                        text.substr(start, std::abs(caret - anchor)));
+                    if (copy.wParam == 'X')
+                        ReplaceHomeSelection(s, L"");
+                }
+                break;
+            }
+            TranslateMessage(&copy);
+            return true;
+        case 'V':
+            if (ctrl) {
+                ReplaceHomeSelection(s, ReadClipboardText(s->overlay));
+                break;
+            }
+            TranslateMessage(&copy);
+            return true;
+        default:
+            // Typed characters come as WM_CHAR; nothing else reaches File
+            // Explorer's accelerators while typing.
+            if (!ctrl)
+                TranslateMessage(&copy);
+            return true;
+    }
+    RestartHomeCaret(s);
+    return true;
+}
+
+D2D1_RECT_F PxRectToDip(WindowState* s, RECT const& r) {
+    return {PxToDip(s, r.left), PxToDip(s, r.top), PxToDip(s, r.right),
+            PxToDip(s, r.bottom)};
+}
+
+// The Home page's address row, where File Explorer's own is (hidden while
+// the Home page is open): up (to the folder Home was opened from) and an
+// address bar showing Home, where a path can be typed. Returns where the
+// page's content starts.
+float PaintHomeHeader(Painter& p, float left, float top, float right) {
+    WindowState* s = p.s;
+    if (s->homeHeaderBottom <= 0)
+        return top;
+    float bottom = PxToDip(s, s->homeHeaderBottom);
+    if (bottom <= top)
+        return top;
+
+    // Only Up, which returns to the folder Home was opened from, in the place
+    // of File Explorer's first button (back), with its size; the address
+    // bar starts right after it, as far from it as it is from the panel's
+    // left edge.
+    float addressLeft = -1;
+    RECT first = s->homeNavRects[0];
+    if (!IsRectEmpty(&first)) {
+        D2D1_RECT_F r = PxRectToDip(s, first);
+        int hit = p.AddHit(r, kHitNav, 2);
+        p.ItemBackground(hit, r, false, 4);
+        p.Text(kNavGlyphs[2], g_text.icon12.get(), r, p.palette.text);
+        // The same gap right of it as left of it, from the panel's edge.
+        float gap = std::max(0.0f, r.left - left);
+        addressLeft = r.right + gap;
+    }
+
+    s->homeAddressBox = {};
+    if (!IsRectEmpty(&s->homeAddressRect)) {
+        D2D1_RECT_F r = PxRectToDip(s, s->homeAddressRect);
+        if (addressLeft >= 0)
+            r.left = std::min(r.left, addressLeft);
+        r.left = std::max(r.left, left);
+        r.right = std::min(r.right, right);
+        if (s->homeEditing && r.right > r.left) {
+            s->homeAddressBox = r;
+            p.AddHit(r, kHitHomeAddress, 0);
+            PaintHomeEdit(p, r);
+        } else if (r.right > r.left) {
+            s->homeAddressBox = r;
+            int hit = p.AddHit(r, kHitHomeAddress, 0);
+            p.Fill(r, p.palette.card, 4);
+            p.ItemBackground(hit, r, false, 4);
+            if (!g_darkMode)
+                p.Stroke(r, p.palette.separator, 4);
+            // Like the breadcrumb: the location's icon, a chevron and its
+            // name.
+            float x = r.left + 8;
+            p.Text(L"\uE80F", g_text.icon16.get(),
+                   {x, r.top, x + 28, r.bottom}, ColorF(0xF7894AU));
+            x += 28 + 6;
+            p.Text(L"\uE76C", g_text.chevron.get(),
+                   {x, r.top, x + 16, r.bottom}, p.palette.text);
+            x += 16 + 10;
+            p.Text(L"Home", g_text.address.get(),
+                   {x, r.top, r.right - 8, r.bottom}, p.palette.text);
+        }
+    }
+    return bottom;
+}
+
 void PaintHome(Painter& p) {
     WindowState* s = p.s;
     RECT area = HomeRect(s);
@@ -11251,10 +12112,12 @@ void PaintHome(Painter& p) {
     if (right <= left || bottom <= top)
         return;
 
-    s->homeZone = {left, top, right, bottom};
     // A translucent panel is drawn already.
     if (!s->translucent)
-        p.Fill(s->homeZone, p.palette.panel, 0);
+        p.Fill({left, top, right, bottom}, p.palette.panel, 0);
+    // The address row stays at the top; the rest scrolls below it.
+    top = std::min(PaintHomeHeader(p, left, top, right), bottom);
+    s->homeZone = {left, top, right, bottom};
     p.rt->PushAxisAlignedClip(s->homeZone, D2D1_ANTIALIAS_MODE_ALIASED);
     size_t firstHit = s->hits.size();
 
@@ -11936,7 +12799,7 @@ void PaintBackdropTint(Painter& p) {
         {s->panelRight, std::max(AreaTop(s), tintTop), s->clientW,
          s->clientH},
         {s->asideW, s->panelBottom, s->panelRight, s->clientH},
-        s->xamlToggle ? RECT{} : s->toggleRect,
+        ToggleZone(s),
     };
     for (auto const& part : parts) {
         RECT r = part;
@@ -12059,6 +12922,13 @@ void Paint(WindowState* s, HDC hdc, RECT const& paintRect) {
                                   PxToDip(s, s->toggleRect.top),
                                   PxToDip(s, s->toggleRect.right),
                                   PxToDip(s, s->toggleRect.bottom)});
+            if (NavButtonsInTabs(s)) {
+                PaintNavButtonsRow(painter, PxToDip(s, s->tabNavRect.right),
+                                   PxToDip(s, s->tabNavRect.top),
+                                   PxToDip(s, s->tabNavRect.bottom) -
+                                       PxToDip(s, s->tabNavRect.top),
+                                   kTabNavButtonW);
+            }
         }
         float width = PxToDip(s, s->asideW);
         float top = PxToDip(s, SidebarTop(s));
@@ -12185,6 +13055,17 @@ const Choice kDefaultFolderChoices[] = {
     {L"home", L"Home"},
     {L"thisPC", L"This PC"},
     {L"custom", L"A specific folder"},
+};
+
+const Choice kTabsAlignmentChoices[] = {
+    {L"window", L"Window"},
+    {L"panel", L"Content panel"},
+};
+
+const Choice kNavPositionChoices[] = {
+    {L"panel", L"Main view"},
+    {L"sidebar", L"Sidebar"},
+    {L"tabs", L"Tab row"},
 };
 
 const Choice kShelfDropChoices[] = {
@@ -12331,11 +13212,16 @@ const Field kFields[] = {
          L"Folders opened from outside File Explorer open as tabs of the "
          L"open window.",
          L"\xE8A7"),
-    Header(L"Address bar and command bar"),
-    Bool(L"navButtonsInSidebar", L"Navigation buttons in the sidebar",
-         L"Moves the back, forward, up and refresh buttons next to Home in "
-         L"the sidebar, making the address bar longer.",
-         L"\xE72B"),
+    Header(L"Navigation"),
+    Pick(L"tabsAlignment", L"Tabs alignment",
+         L"Where the tabs start: at the left of the window (next to the "
+         L"sidebar button), or lined up with the content panel.",
+         L"\xE8A0", kTabsAlignmentChoices),
+    Pick(L"navButtonsPosition", L"Navigation buttons position",
+         L"Where the back, forward, up and refresh buttons are: in the "
+         L"address bar, next to Home in the sidebar (making the address bar "
+         L"longer), or in the tab row next to the sidebar button.",
+         L"\xE72B", kNavPositionChoices),
     Int(L"navButtonGap", L"Gap between the navigation buttons",
         L"Extra space between the back, forward, up and refresh buttons, in "
         L"pixels. Negative values bring them closer together.",
@@ -12347,7 +13233,7 @@ const Field kFields[] = {
          L"\xE71B"),
     Bool(L"showAddressBar", L"Show the address bar",
          L"The row with the navigation buttons, the address bar and the "
-         L"search box. The navigation buttons can be moved to the sidebar.",
+         L"search box. The navigation buttons can be moved to the sidebar or the tab row.",
          L"\xE8A7"),
     Bool(L"showSearchBox", L"Show the search box",
          L"Hidden, the address bar takes its room.",
@@ -12374,6 +13260,10 @@ const Field kFields[] = {
          L"The item count and selection size, replacing File Explorer's "
          L"status bar.",
          L"\xE946"),
+    Bool(L"showFolderSize", L"Show the size of selected folders",
+         L"Adds the size of the selected folders (all the files in them) to "
+         L"the selection size. Large folders take a moment to count.",
+         L"\xE8B7"),
     Bool(L"showGitBranch", L"Show the git branch",
          L"The Git icon and the branch of the current folder in the bottom "
          L"left corner of the panel, when Git is installed and the folder is "
@@ -12390,8 +13280,13 @@ const Field kFields[] = {
     Header(L"Mouse"),
     Bool(L"doubleClickUp", L"Double-click empty space to go up",
          L"A double-click on an empty part of the file list opens the parent "
-         L"folder.",
+         L"folder. On the Home page, it goes back to the folder Home was "
+         L"opened from.",
          L"\xE74A"),
+    Bool(L"touchpadSwipe", L"Touchpad swipe navigation",
+         L"Swipe sideways with two fingers on a precision touchpad: fingers "
+         L"moving right go back, moving left go forward.",
+         L"\xEFA5"),
 
     Page(L"appearance", L"Appearance",
          L"The backdrop of the window, the content panel and its separators, "
@@ -12594,10 +13489,11 @@ const FieldDefault kFieldDefaults[] = {
     {L"showSearchBox", 1, L""},
     {L"addressFullPath", 0, L""},
     {L"showStatusBar", 1, L""},
+    {L"showFolderSize", 1, L""},
     {L"showGitBranch", 1, L""},
     {L"showViewButtons", 1, L""},
     {L"showSplitButton", 0, L""},
-    {L"navButtonsInSidebar", 0, L""},
+    {L"navButtonsPosition", 0, L"panel"},
     {L"navButtonGap", -10, L""},
     {L"sidebar.showHome", 1, L""},
     {L"sidebar.showFavorites", 1, L""},
@@ -12633,6 +13529,8 @@ const FieldDefault kFieldDefaults[] = {
     {L"modernDriveBarsColor", 0, L""},
     {L"homeStyleDragImage", 1, L""},
     {L"doubleClickUp", 1, L""},
+    {L"touchpadSwipe", 1, L""},
+    {L"tabsAlignment", 0, L"window"},
     {L"defaultFolder", 0, L"explorer"},
     {L"defaultFolderPath", 0, L""},
     {L"singleWindow", 0, L""},
@@ -15066,7 +15964,20 @@ muxc::Border Window::MakeCard(PCWSTR glyph,
     muxc::Grid::SetColumn(text, textColumn);
     grid.Children().Append(text);
 
-    if (control) {
+    // The drive buttons are wide: in a row of their own under the text.
+    bool controlBelow = control && fieldIndex >= 0 &&
+                        kFields[fieldIndex].kind == Kind::Drives;
+    if (controlBelow) {
+        AddGridRow(grid, AutoLength());
+        AddGridRow(grid, AutoLength());
+        grid.RowSpacing(10);
+        control.HorizontalAlignment(mux::HorizontalAlignment::Left);
+        control.VerticalAlignment(mux::VerticalAlignment::Top);
+        muxc::Grid::SetRow(control, 1);
+        muxc::Grid::SetColumn(control, textColumn);
+        muxc::Grid::SetColumnSpan(control, 2);
+        grid.Children().Append(control);
+    } else if (control) {
         control.VerticalAlignment(mux::VerticalAlignment::Center);
         muxc::Grid::SetColumn(control, textColumn + 1);
         grid.Children().Append(control);
@@ -17005,6 +17916,7 @@ void OpenHome(WindowState* s) {
     s->homeMarquee = false;
     SyncHome(s);
     UpdateHeaderForHome(s);
+    MeasureHomeHeader(s);
     Relayout(s);
     UpdateRegion(s);
     InvalidateRect(s->overlay, nullptr, FALSE);
@@ -17019,6 +17931,9 @@ void ToggleSidebar(WindowState* s) {
     s->hover = -1;
     UpdateHeaderMargins(s);
     Relayout(s);
+    // Tabs lined up with the panel follow its new left edge.
+    if (g_settings.tabsAlignPanel)
+        AlignTabs(s);
     UpdateTooltipRect(s);
     InvalidateRect(s->overlay, nullptr, FALSE);
 }
@@ -18335,7 +19250,7 @@ void Uninitialize() {
 
 ////////////////////////////////////////////////////////////////////////////////
 // The git branch popover, opened by clicking the branch in the bottom bar: a
-// search box, a few actions (new branch, fetch), and the local and remote
+// search box, a few actions (new branch, fetch, pull), and the local and remote
 // branches; clicking a branch switches to it. A XAML island in a popup window
 // on the Explorer window's thread, like the properties window above. git.exe
 // runs on worker threads and the results come back as window messages.
@@ -18348,11 +19263,15 @@ using winrt::Windows::UI::Color;
 constexpr WCHAR kClassName[] = L"ExplorerNewLookGitPopover_" WH_MOD_ID;
 constexpr UINT kMsgJobDone = WM_APP + 1;
 
-enum class Job { List, Switch, Create, Fetch };
+enum class Job { List, Switch, Create, Fetch, Pull, Push };
 
 struct Branch {
-    std::wstring name;   // "main", or "origin/main" for a remote branch.
-    std::wstring track;  // Ahead/behind its upstream, e.g. "\u21911 \u21932".
+    std::wstring name;      // "main", or "origin/main" for a remote branch.
+    std::wstring upstream;  // The branch it tracks, e.g. "origin/main".
+    // Commits it has that its upstream doesn't, and the other way round.
+    int ahead = 0;
+    int behind = 0;
+    bool gone = false;  // Its upstream was deleted on the remote.
     bool current = false;
     bool remote = false;
 };
@@ -18385,6 +19304,11 @@ struct Popover {
     std::wstring remoteHost;
     bool loaded = false;
     bool busy = false;
+    // The result of the last fetch or pull: kept while the branch list
+    // reloads after it, until another action starts.
+    std::wstring notice;
+    bool noticeError = false;
+    std::wstring pushTarget;  // The upstream a push goes to, for its notice.
     bool createMode = false;
     bool showLocal = true;
     bool showRemote = false;
@@ -18542,11 +19466,12 @@ void RunGit(JobData* job) {
             job->ran = true;
             break;
         }
-        // A switch or a new branch has no timeout and is never interrupted:
-        // stopping it (a large checkout, Git LFS) could leave index.lock and
-        // a half switched working tree. On unload it's left to finish on its
-        // own.
-        bool changesTree = job->job == Job::Switch || job->job == Job::Create;
+        // A switch, a new branch or a pull has no timeout and is never
+        // interrupted: stopping it (a large checkout, Git LFS, a merge) could
+        // leave index.lock and a half updated working tree. On unload it's
+        // left to finish on its own.
+        bool changesTree = job->job == Job::Switch ||
+                           job->job == Job::Create || job->job == Job::Pull;
         if (g_unloading && changesTree)
             break;
         if (g_unloading ||
@@ -18598,14 +19523,19 @@ Color TextColor(bool dark, BYTE alpha) {
 void Rebuild(Popover* pop);
 void Close(Popover* pop);
 
+// A message under the search box: an error in red, the result of a fetch or
+// pull (the popover's notice, when not an error) in green, else dimmed text.
 void SetMessage(Popover* pop, std::wstring const& text, bool error) {
     pop->message.Text(text);
     pop->message.Visibility(text.empty() ? mux::Visibility::Collapsed
                                          : mux::Visibility::Visible);
     bool dark = g_darkMode;
-    Color color = error ? (dark ? Color{255, 0xFF, 0x99, 0xA4}
-                                : Color{255, 0xC4, 0x2B, 0x1C})
-                        : TextColor(dark, 0xB0);
+    bool success = !error && !text.empty() && text == pop->notice;
+    Color color = error     ? (dark ? Color{255, 0xFF, 0x99, 0xA4}
+                                    : Color{255, 0xC4, 0x2B, 0x1C})
+                  : success ? (dark ? Color{255, 0x6C, 0xCB, 0x5F}
+                                    : Color{255, 0x0F, 0x7B, 0x0F})
+                            : TextColor(dark, 0xB0);
     pop->message.Foreground(muxm::SolidColorBrush(color));
 }
 
@@ -18627,6 +19557,11 @@ bool StartJob(Popover* pop,
               std::wstring const& args2 = L"") {
     if (pop->busy || g_unloading)
         return false;
+    // A new action replaces the result of the last one.
+    if (kind != Job::List) {
+        pop->notice.clear();
+        pop->noticeError = false;
+    }
     auto* job = new JobData;
     job->hWnd = pop->hWnd;
     job->job = kind;
@@ -18647,7 +19582,8 @@ bool StartJob(Popover* pop,
 void LoadBranches(Popover* pop) {
     StartJob(pop, Job::List,
              L"for-each-ref "
-             L"\"--format=%(HEAD)%09%(refname)%09%(upstream:track)\" "
+             L"\"--format=%(HEAD)%09%(refname)%09%(upstream:track)%09"
+             L"%(upstream:short)\" "
              L"refs/heads refs/remotes",
              L"", 15000, L"config --get-regexp \"^remote\\..*\\.url$\"");
 }
@@ -18791,6 +19727,7 @@ void CreateBranch(Popover* pop, std::wstring name) {
 
 void SetCreateMode(Popover* pop, bool on) {
     pop->createMode = on;
+    pop->notice.clear();
     pop->search.Text(L"");
     pop->search.PlaceholderText(on ? L"Name of the new branch"
                                    : L"Search for branches");
@@ -18805,15 +19742,80 @@ void SetCreateMode(Popover* pop, bool on) {
 
 struct Row {
     PCWSTR glyph = L"";
+    bool pullIcon = false;  // The drawn pull icon instead of the glyph.
+    bool disabled = false;
+    bool highlighted = false;  // Icon and text in green (push available).
     std::wstring text;
     std::wstring trailing;
     bool strong = false;
     bool header = false;
     bool glyphColored = false;
     Color glyphColor{};
-    bool trailingGreen = false;
+    // A branch's ahead/behind counts, shown instead of `trailing` as arrow
+    // icons with the numbers, and the tooltip that explains them.
+    int ahead = 0;
+    int behind = 0;
+    bool gone = false;
+    std::wstring trackTip;
+    std::wstring tooltip;  // For the whole row.
     std::function<void(Popover*)> action;
 };
+
+std::wstring Commits(int n) {
+    return std::to_wstring(n) + (n == 1 ? L" commit" : L" commits");
+}
+
+// What the ahead/behind badge of a branch means, for its tooltip.
+std::wstring TrackTooltip(Branch const& b) {
+    std::wstring upstream = b.upstream.empty() ? L"its upstream" : b.upstream;
+    if (b.gone) {
+        return L"The branch this one tracks, " + upstream +
+               L", no longer exists on the remote.";
+    }
+    std::wstring tip;
+    if (b.behind) {
+        tip += L"↓ " + Commits(b.behind) + L" on " + upstream +
+               L" that " + (b.behind == 1 ? L"isn't" : L"aren't") +
+               L" here yet. " +
+               (b.current ? L"Pull to get them." : L"Switch and pull to get "
+                                                   L"them.");
+    }
+    if (b.ahead) {
+        if (!tip.empty())
+            tip += L"\n";
+        tip += L"↑ " + Commits(b.ahead) + L" here that " +
+               (b.ahead == 1 ? L"isn't" : L"aren't") + L" on " + upstream +
+               L" yet. Push to publish them.";
+    }
+    if (b.ahead && b.behind)
+        tip += L"\nThe branches have diverged: a pull merges or rebases them.";
+    return tip;
+}
+
+// The pull icon, drawn like the git branch icon: a branch on the left, and
+// on the right a line coming up and turning left into an arrow.
+mux::FrameworkElement MakePullIcon(double size) {
+    std::wstring s = std::to_wstring(size);
+    // Thin strokes with round ends and an open arrowhead, to sit with the
+    // popover's Segoe Fluent glyphs and the branch icon in the bottom bar.
+    std::wstring stroke =
+        L"Stroke='{ThemeResource TextFillColorPrimaryBrush}' "
+        L"StrokeStartLineCap='Round' StrokeEndLineCap='Round' "
+        L"StrokeLineJoin='Round' ";
+    std::wstring xaml =
+        L"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/"
+        L"presentation' Width='" + s + L"' Height='" + s +
+        L"'><Canvas Width='24' Height='24'>"
+        L"<Path " + stroke + L"StrokeThickness='2' "
+        L"Data='M6,7 L6,17 M18,17 L18,11 C18,8 16.5,6 13.5,6 L9.5,6 "
+        L"M12.5,2.8 L9.3,6 L12.5,9.2'/>"
+        L"<Path " + stroke + L"StrokeThickness='1.7' "
+        L"Data='M8.4,4.6 A2.4,2.4 0 1 1 3.6,4.6 A2.4,2.4 0 1 1 8.4,4.6 "
+        L"M8.4,19.4 A2.4,2.4 0 1 1 3.6,19.4 A2.4,2.4 0 1 1 8.4,19.4 "
+        L"M20.4,19.4 A2.4,2.4 0 1 1 15.6,19.4 A2.4,2.4 0 1 1 20.4,19.4'/>"
+        L"</Canvas></Viewbox>";
+    return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
+}
 
 void AddRow(Popover* pop, Row const& row) {
     bool dark = g_darkMode;
@@ -18828,15 +19830,32 @@ void AddRow(Popover* pop, Row const& row) {
         grid.ColumnDefinitions().Append(column);
     }
 
-    muxc::FontIcon icon;
-    icon.Glyph(row.glyph);
-    icon.FontSize(row.header ? 9 : 13);
-    icon.VerticalAlignment(mux::VerticalAlignment::Center);
-    if (row.glyphColored)
-        icon.Foreground(muxm::SolidColorBrush(row.glyphColor));
-    else if (row.header)
-        icon.Opacity(0.7);
-    grid.Children().Append(icon);
+    mux::FrameworkElement pullIcon{nullptr};
+    if (row.pullIcon) {
+        try {
+            pullIcon = MakePullIcon(14);
+        } catch (...) {
+        }
+    }
+    if (pullIcon) {
+        pullIcon.VerticalAlignment(mux::VerticalAlignment::Center);
+        pullIcon.HorizontalAlignment(mux::HorizontalAlignment::Center);
+        grid.Children().Append(pullIcon);
+    } else {
+        muxc::FontIcon icon;
+        icon.Glyph(row.glyph);
+        icon.FontSize(row.header ? 9 : 13);
+        icon.VerticalAlignment(mux::VerticalAlignment::Center);
+        if (row.glyphColored)
+            icon.Foreground(muxm::SolidColorBrush(row.glyphColor));
+        else if (row.highlighted)
+            icon.Foreground(muxm::SolidColorBrush(
+                dark ? Color{255, 0x6C, 0xCB, 0x5F}
+                     : Color{255, 0x0F, 0x7B, 0x0F}));
+        else if (row.header)
+            icon.Opacity(0.7);
+        grid.Children().Append(icon);
+    }
 
     muxc::TextBlock text;
     text.Text(row.text);
@@ -18847,21 +19866,72 @@ void AddRow(Popover* pop, Row const& row) {
     text.FontSize(row.header ? 11 : 13);
     if (row.header)
         text.Opacity(0.7);
+    if (row.highlighted) {
+        text.Foreground(muxm::SolidColorBrush(
+            dark ? Color{255, 0x6C, 0xCB, 0x5F} : Color{255, 0x0F, 0x7B, 0x0F}));
+    }
     muxc::Grid::SetColumn(text, 1);
     grid.Children().Append(text);
 
-    if (!row.trailing.empty()) {
+    Color green = dark ? Color{255, 0x6C, 0xCB, 0x5F}
+                       : Color{255, 0x0F, 0x7B, 0x0F};
+    if (row.ahead || row.behind || row.gone) {
+        // Arrow icons from Segoe Fluent Icons with the counts: behind in
+        // green (there's something to pull), ahead in the text color, a
+        // deleted upstream dimmed.
+        muxc::StackPanel badge;
+        badge.Orientation(muxc::Orientation::Horizontal);
+        badge.Spacing(1);
+        badge.VerticalAlignment(mux::VerticalAlignment::Center);
+        // Transparent, not null: the gaps between the parts get the hover
+        // for the tooltip too.
+        badge.Background(muxm::SolidColorBrush(Color{0, 0, 0, 0}));
+        auto addPart = [&](PCWSTR glyph, std::wstring const& text,
+                           bool colored, double leftMargin) {
+            muxc::FontIcon arrow;
+            arrow.Glyph(glyph);
+            arrow.FontSize(10);
+            arrow.VerticalAlignment(mux::VerticalAlignment::Center);
+            arrow.Margin(mux::Thickness{leftMargin, 0, 0, 0});
+            muxc::TextBlock count;
+            count.Text(text);
+            count.FontSize(11);
+            count.VerticalAlignment(mux::VerticalAlignment::Center);
+            if (colored) {
+                arrow.Foreground(muxm::SolidColorBrush(green));
+                count.Foreground(muxm::SolidColorBrush(green));
+            } else {
+                arrow.Opacity(0.8);
+                count.Opacity(0.8);
+            }
+            badge.Children().Append(arrow);
+            badge.Children().Append(count);
+        };
+        if (row.gone) {
+            addPart(L"\xE71B", L"gone", false, 0);  // Link.
+            badge.Opacity(0.7);
+        } else {
+            if (row.behind)
+                addPart(L"\xE74B", std::to_wstring(row.behind), true, 0);
+            if (row.ahead) {
+                addPart(L"\xE74A", std::to_wstring(row.ahead), false,
+                        row.behind ? 6 : 0);
+            }
+        }
+        if (!row.trackTip.empty())
+            muxc::ToolTipService::SetToolTip(badge,
+                                             winrt::box_value(row.trackTip));
+        muxc::Grid::SetColumn(badge, 2);
+        grid.Children().Append(badge);
+    } else if (!row.trailing.empty()) {
         muxc::TextBlock trailing;
         trailing.Text(row.trailing);
         trailing.VerticalAlignment(mux::VerticalAlignment::Center);
         trailing.FontSize(11);
-        if (row.trailingGreen) {
-            trailing.Foreground(muxm::SolidColorBrush(
-                dark ? Color{255, 0x6C, 0xCB, 0x5F}
-                     : Color{255, 0x0F, 0x7B, 0x0F}));
-        } else {
+        if (row.highlighted)
+            trailing.Foreground(muxm::SolidColorBrush(green));
+        else
             trailing.Opacity(0.7);
-        }
         muxc::Grid::SetColumn(trailing, 2);
         grid.Children().Append(trailing);
     }
@@ -18875,14 +19945,122 @@ void AddRow(Popover* pop, Row const& row) {
     button.Padding(mux::Thickness{10, 0, 10, 0});
     button.Height(28);
     button.CornerRadius(mux::CornerRadius{4, 4, 4, 4});
+    if (row.disabled) {
+        // Dimmed (the template's disabled colors don't reach the custom
+        // content), and not clickable.
+        button.IsEnabled(false);
+        grid.Opacity(0.45);
+    }
     HWND hWnd = pop->hWnd;
     auto action = row.action;
+    if (!row.tooltip.empty())
+        muxc::ToolTipService::SetToolTip(button, winrt::box_value(row.tooltip));
     button.Click([hWnd, action](auto&&, auto&&) {
         Popover* pop = FromWindow(hWnd);
         if (pop && !pop->busy && action)
             action(pop);
     });
     pop->list.Children().Append(button);
+    pop->rows++;
+}
+
+// Several actions side by side in one row (Fetch, Pull, Push): each a
+// button with its icon and name, sharing the row's width.
+void AddActionRow(Popover* pop, std::vector<Row> const& rows) {
+    bool dark = g_darkMode;
+    Color green =
+        dark ? Color{255, 0x6C, 0xCB, 0x5F} : Color{255, 0x0F, 0x7B, 0x0F};
+    muxc::Grid row;
+    row.ColumnSpacing(2);
+    HWND hWnd = pop->hWnd;
+    for (size_t i = 0; i < rows.size(); i++) {
+        Row const& item = rows[i];
+        // A small vertical line between the buttons.
+        if (i > 0) {
+            muxc::ColumnDefinition gap;
+            gap.Width(mux::GridLength{1, mux::GridUnitType::Pixel});
+            row.ColumnDefinitions().Append(gap);
+            muxc::Border line;
+            line.Width(1);
+            line.Height(14);
+            line.VerticalAlignment(mux::VerticalAlignment::Center);
+            line.Background(
+                muxm::SolidColorBrush(TextColor(g_darkMode, 0x30)));
+            muxc::Grid::SetColumn(line,
+                                  static_cast<int>(row.ColumnDefinitions().Size()) - 1);
+            row.Children().Append(line);
+        }
+        muxc::ColumnDefinition column;
+        column.Width(mux::GridLength{1, mux::GridUnitType::Star});
+        row.ColumnDefinitions().Append(column);
+        int columnIndex = static_cast<int>(row.ColumnDefinitions().Size()) - 1;
+
+        muxc::StackPanel content;
+        content.Orientation(muxc::Orientation::Horizontal);
+        content.Spacing(8);
+        content.HorizontalAlignment(mux::HorizontalAlignment::Center);
+        mux::FrameworkElement icon{nullptr};
+        if (item.pullIcon) {
+            try {
+                icon = MakePullIcon(14);
+            } catch (...) {
+            }
+        }
+        if (!icon) {
+            muxc::FontIcon glyph;
+            glyph.Glyph(item.glyph);
+            glyph.FontSize(13);
+            if (item.highlighted)
+                glyph.Foreground(muxm::SolidColorBrush(green));
+            icon = glyph;
+        }
+        icon.VerticalAlignment(mux::VerticalAlignment::Center);
+        content.Children().Append(icon);
+        muxc::TextBlock text;
+        text.Text(item.text);
+        text.FontSize(13);
+        text.VerticalAlignment(mux::VerticalAlignment::Center);
+        if (item.highlighted)
+            text.Foreground(muxm::SolidColorBrush(green));
+        content.Children().Append(text);
+
+        muxc::Button button;
+        button.Content(content);
+        button.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
+        button.HorizontalContentAlignment(mux::HorizontalAlignment::Center);
+        button.Background(muxm::SolidColorBrush(Color{0, 0, 0, 0}));
+        button.BorderThickness(mux::Thickness{0, 0, 0, 0});
+        button.Padding(mux::Thickness{6, 0, 6, 0});
+        button.Height(28);
+        button.CornerRadius(mux::CornerRadius{4, 4, 4, 4});
+        if (item.disabled) {
+            // Only the icon and the name are dimmed, and nothing happens on
+            // hover or click; the button stays enabled so that its tooltip
+            // (why it's off) still shows.
+            auto transparent = muxm::SolidColorBrush(Color{0, 0, 0, 0});
+            auto resources = button.Resources();
+            for (PCWSTR key : {L"ButtonBackgroundPointerOver",
+                               L"ButtonBackgroundPressed",
+                               L"ButtonBorderBrushPointerOver",
+                               L"ButtonBorderBrushPressed"}) {
+                resources.Insert(winrt::box_value(key), transparent);
+            }
+            content.Opacity(0.45);
+        }
+        if (!item.tooltip.empty()) {
+            muxc::ToolTipService::SetToolTip(button,
+                                             winrt::box_value(item.tooltip));
+        }
+        auto action = item.disabled ? nullptr : item.action;
+        button.Click([hWnd, action](auto&&, auto&&) {
+            Popover* pop = FromWindow(hWnd);
+            if (pop && !pop->busy && action)
+                action(pop);
+        });
+        muxc::Grid::SetColumn(button, columnIndex);
+        row.Children().Append(button);
+    }
+    pop->list.Children().Append(row);
     pop->rows++;
 }
 
@@ -18909,12 +20087,24 @@ void FitWindow(Popover* pop) {
         dpi = 96;
     double height = 6 + 32 + 4 + 6;  // Padding, search box, spacing.
     if (pop->message.Visibility() == mux::Visibility::Visible) {
-        size_t chars = pop->message.Text().size();
-        height += 4 + 2 + 16.0 * (1 + chars / 40);
+        // About 40 characters a line, plus the line breaks in the text.
+        std::wstring text(pop->message.Text());
+        size_t lines = 0;
+        size_t start = 0;
+        for (;;) {
+            size_t end = text.find(L'\n', start);
+            size_t length =
+                (end == std::wstring::npos ? text.size() : end) - start;
+            lines += 1 + length / 40;
+            if (end == std::wstring::npos)
+                break;
+            start = end + 1;
+        }
+        height += 4 + 2 + 16.0 * lines;
     }
     height += 28.0 * pop->rows + 7.0 * pop->separators;
     // Not taller than this: the list scrolls.
-    height = std::clamp(height, 80.0, 250.0);
+    height = std::clamp(height, 80.0, 280.0);
     int px = MulDiv(static_cast<int>(height), dpi, 96);
     RECT rc;
     GetWindowRect(pop->hWnd, &rc);
@@ -18955,17 +20145,76 @@ void Rebuild(Popover* pop) {
         Row fetch;
         fetch.glyph = L"\xE896";
         fetch.text = L"Fetch";
-        fetch.trailing = L"all remotes";
+        fetch.tooltip =
+            L"Downloads new commits and branches from every remote without "
+            L"changing your files, and removes remote branches that were "
+            L"deleted.";
         fetch.action = [](Popover* pop) {
             StartJob(pop, Job::Fetch, L"fetch --all --prune",
                      L"Fetching\u2026", 120000);
         };
-        AddRow(pop, fetch);
+
+        Branch const* current = nullptr;
+        for (Branch const& b : pop->branches) {
+            if (b.current && !b.remote)
+                current = &b;
+        }
+        Row pull;
+        pull.glyph = L"\xEBD3";  // CloudDownload, if the icon can't load.
+        pull.pullIcon = true;
+        pull.text = L"Pull";
+        if (current && !current->upstream.empty()) {
+            pull.tooltip = L"Fetches " + current->upstream +
+                           L" and merges its new commits into " +
+                           current->name + L" (or rebases, if Git is set up "
+                                           L"to).";
+        } else {
+            pull.tooltip =
+                L"Fetches the branch the current one tracks and merges its "
+                L"new commits into it.";
+        }
+        pull.action = [](Popover* pop) {
+            // --no-edit: a merge commit gets git's message instead of an
+            // editor nobody can see.
+            StartJob(pop, Job::Pull, L"pull --no-edit", L"Pulling\u2026");
+        };
+
+        // Push: only with commits its upstream doesn't have yet.
+        Row push;
+        push.glyph = L"\xE898";  // Upload.
+        push.text = L"Push";
+        bool canPush = current && !current->upstream.empty() &&
+                       !current->gone && current->ahead > 0;
+        if (canPush) {
+            push.highlighted = true;
+            push.tooltip = L"Uploads " + Commits(current->ahead) + L" of " +
+                           current->name + L" to " + current->upstream + L".";
+            std::wstring target = current->upstream;
+            push.action = [target](Popover* pop) {
+                pop->pushTarget = target;
+                StartJob(pop, Job::Push, L"push", L"Pushing\u2026", 120000);
+            };
+        } else {
+            push.disabled = true;
+            push.tooltip = !current ? L"Nothing to push."
+                           : current->upstream.empty()
+                               ? L"Nothing to push: " + current->name +
+                                     L" has no upstream branch."
+                           : current->gone
+                               ? L"Nothing to push: the upstream branch of " +
+                                     current->name + L" was deleted."
+                               : L"Nothing to push: " + current->name +
+                                     L" is up to date with " +
+                                     current->upstream + L".";
+        }
+        // One row: Fetch, Pull, Push.
+        AddActionRow(pop, {fetch, pull, push});
         if (!pop->remoteUrl.empty()) {
             Row open;
             open.glyph = L"\xE8A7";
             open.text = L"Open Remote URL";
             open.trailing = pop->remoteHost;
+            open.tooltip = pop->remoteUrl;
             open.action = [](Popover* pop) {
                 ShellExecuteW(nullptr, L"open", pop->remoteUrl.c_str(),
                               nullptr, nullptr, SW_SHOWNORMAL);
@@ -19003,8 +20252,10 @@ void Rebuild(Popover* pop) {
         for (Branch const* b : items) {
             Row row;
             row.text = b->name;
-            row.trailing = b->track;
-            row.trailingGreen = !b->track.empty() && b->track != L"gone";
+            row.ahead = b->ahead;
+            row.behind = b->behind;
+            row.gone = b->gone;
+            row.trackTip = TrackTooltip(*b);
             if (b->current) {
                 // The current branch: a star, like in IDEs.
                 row.glyph = L"\xE735";
@@ -19028,28 +20279,133 @@ void Rebuild(Popover* pop) {
     FitWindow(pop);
 }
 
-// "[ahead 1, behind 2]" -> "\u21911 \u21932"; "[gone]" -> "gone".
-std::wstring FormatTrack(std::wstring const& track) {
-    if (track.find(L"gone") != std::wstring::npos)
-        return L"gone";
-    std::wstring result;
-    auto number = [&](PCWSTR word) -> std::wstring {
+// "[ahead 1, behind 2]" or "[gone]" into the branch's counts.
+void ParseTrack(std::wstring const& track, Branch* b) {
+    if (track.find(L"gone") != std::wstring::npos) {
+        b->gone = true;
+        return;
+    }
+    auto number = [&](PCWSTR word) {
         size_t pos = track.find(word);
         if (pos == std::wstring::npos)
-            return L"";
-        pos += wcslen(word);
-        size_t end = pos;
-        while (end < track.size() && iswdigit(track[end]))
-            end++;
-        return track.substr(pos, end - pos);
+            return 0;
+        return _wtoi(track.c_str() + pos + wcslen(word));
     };
-    std::wstring ahead = number(L"ahead ");
-    std::wstring behind = number(L"behind ");
-    if (!ahead.empty())
-        result += L"\u2191" + ahead;
-    if (!behind.empty())
-        result += (result.empty() ? L"\u2193" : L" \u2193") + behind;
-    return result;
+    b->ahead = number(L"ahead ");
+    b->behind = number(L"behind ");
+}
+
+std::vector<std::wstring> OutputLines(std::string const& output) {
+    std::wstring text = Utf8ToWide(output);
+    std::vector<std::wstring> lines;
+    size_t start = 0;
+    while (start < text.size()) {
+        size_t end = text.find(L'\n', start);
+        std::wstring line = Trimmed(text.substr(
+            start, end == std::wstring::npos ? std::wstring::npos
+                                             : end - start));
+        start = end == std::wstring::npos ? text.size() : end + 1;
+        if (!line.empty())
+            lines.push_back(std::move(line));
+    }
+    return lines;
+}
+
+// What a successful fetch did: git lists every updated ref as
+// " <old>..<new>  branch -> origin/branch", nothing if there was nothing new.
+std::wstring FetchResult(JobData const* job) {
+    int updated = 0;
+    int pruned = 0;
+    for (std::wstring const& line : OutputLines(job->output)) {
+        if (line.find(L"[deleted]") != std::wstring::npos)
+            pruned++;
+        else if (line.find(L" -> ") != std::wstring::npos)
+            updated++;
+    }
+    if (!updated && !pruned)
+        return L"Fetched: everything is up to date.";
+    std::wstring text = L"Fetched: ";
+    if (updated) {
+        text += std::to_wstring(updated) +
+                (updated == 1 ? L" branch or tag updated"
+                              : L" branches or tags updated");
+    }
+    if (pruned) {
+        text += (updated ? L", " : L"") + std::to_wstring(pruned) +
+                (pruned == 1 ? L" deleted branch removed"
+                             : L" deleted branches removed");
+    }
+    return text + L".";
+}
+
+// What a successful pull did: "Already up to date.", or the diffstat
+// summary ("3 files changed, 10 insertions(+), 2 deletions(-)").
+std::wstring PullResult(JobData const* job) {
+    std::wstring summary;
+    bool rebased = false;
+    for (std::wstring const& line : OutputLines(job->output)) {
+        if (line.find(L"Already up to date") != std::wstring::npos ||
+            line.find(L"is up to date") != std::wstring::npos) {
+            return L"Pulled: already up to date.";
+        }
+        if (line.find(L" changed") != std::wstring::npos &&
+            line.find(L" file") != std::wstring::npos &&
+            iswdigit(line[0])) {
+            summary = line;
+        }
+        if (line.find(L"Successfully rebased") != std::wstring::npos)
+            rebased = true;
+    }
+    std::wstring text = rebased ? L"Pulled and rebased." : L"Pulled.";
+    if (!summary.empty())
+        text += L" " + summary;
+    return text;
+}
+
+std::wstring ErrorText(JobData const* job);
+
+// A successful push: "Everything up-to-date", or the commits went up.
+std::wstring PushResult(JobData const* job, std::wstring const& target) {
+    for (std::wstring const& line : OutputLines(job->output)) {
+        if (line.find(L"Everything up-to-date") != std::wstring::npos)
+            return L"Pushed: everything is up to date.";
+    }
+    return target.empty() ? L"Pushed." : L"Pushed to " + target + L".";
+}
+
+// A failed pull: conflicts get the files and what to do next, other errors
+// git's message.
+std::wstring PullError(JobData const* job) {
+    std::vector<std::wstring> conflicts;
+    bool rebase = false;
+    for (std::wstring const& line : OutputLines(job->output)) {
+        // "CONFLICT (content): Merge conflict in src/a.cpp"
+        if (line.rfind(L"CONFLICT", 0) == 0) {
+            size_t in = line.rfind(L" in ");
+            conflicts.push_back(in != std::wstring::npos ? line.substr(in + 4)
+                                                         : line);
+        }
+        if (line.find(L"git rebase --continue") != std::wstring::npos ||
+            line.find(L"Could not apply") != std::wstring::npos ||
+            line.find(L"could not apply") != std::wstring::npos) {
+            rebase = true;
+        }
+    }
+    if (conflicts.empty())
+        return L"Pull failed: " + ErrorText(job);
+    std::wstring text = L"Pull stopped with conflicts in " +
+                        std::to_wstring(conflicts.size()) +
+                        (conflicts.size() == 1 ? L" file:" : L" files:");
+    for (size_t i = 0; i < conflicts.size() && i < 4; i++)
+        text += L"\n\u2022 " + conflicts[i];
+    if (conflicts.size() > 4)
+        text += L"\n\u2022 \u2026and " + std::to_wstring(conflicts.size() - 4) +
+                L" more";
+    text += rebase ? L"\nResolve them and run git rebase --continue, or "
+                     L"git rebase --abort to undo the pull."
+                   : L"\nResolve them and commit, or run git merge --abort "
+                     L"to undo the pull.";
+    return text;
 }
 
 // The last few lines of git's output, for an error message.
@@ -19090,7 +20446,8 @@ void OnJobDone(Popover* pop, JobData* job) {
                 SetMessage(pop, ErrorText(job), true);
                 break;
             }
-            SetMessage(pop, L"", false);
+            // The result of a fetch or pull stays after the reload.
+            SetMessage(pop, pop->notice, pop->noticeError);
             std::wstring text = Utf8ToWide(job->output);
             size_t start = 0;
             while (start < text.size()) {
@@ -19108,6 +20465,7 @@ void OnJobDone(Popover* pop, JobData* job) {
                                   : line.find(L'\t', tab1 + 1);
                 if (tab2 == std::wstring::npos)
                     continue;
+                size_t tab3 = line.find(L'\t', tab2 + 1);
                 std::wstring ref = line.substr(tab1 + 1, tab2 - tab1 - 1);
                 Branch b;
                 if (ref.rfind(L"refs/heads/", 0) == 0) {
@@ -19124,7 +20482,12 @@ void OnJobDone(Popover* pop, JobData* job) {
                     continue;
                 }
                 b.current = line[0] == L'*';
-                b.track = FormatTrack(line.substr(tab2 + 1));
+                ParseTrack(line.substr(tab2 + 1, tab3 == std::wstring::npos
+                                                     ? std::wstring::npos
+                                                     : tab3 - tab2 - 1),
+                           &b);
+                if (tab3 != std::wstring::npos)
+                    b.upstream = Trimmed(line.substr(tab3 + 1));
                 pop->branches.push_back(std::move(b));
             }
             // The current branch first, then by name.
@@ -19143,18 +20506,46 @@ void OnJobDone(Popover* pop, JobData* job) {
                 Close(pop);
                 return;
             }
-            SetMessage(pop, ErrorText(job), true);
             if (job->job == Job::Create)
                 pop->createMode = false;
+            pop->notice = ErrorText(job);
+            pop->noticeError = true;
             LoadBranches(pop);
-            // Keep the error visible while the list reloads.
-            if (pop->busy)
-                SetMessage(pop, ErrorText(job), true);
+            // Visible while the list reloads, and kept after it.
+            SetMessage(pop, pop->notice, true);
+            break;
+        case Job::Push:
+            if (ok) {
+                pop->notice = PushResult(job, pop->pushTarget);
+            } else {
+                std::wstring output = Utf8ToWide(job->output);
+                pop->notice =
+                    output.find(L"[rejected]") != std::wstring::npos ||
+                            output.find(L"non-fast-forward") !=
+                                std::wstring::npos
+                        ? L"Push rejected: the remote has commits that "
+                          L"aren't here. Pull first, then push again."
+                        : L"Push failed: " + ErrorText(job);
+            }
+            pop->noticeError = !ok;
+            LoadBranches(pop);
+            SetMessage(pop, pop->notice, pop->noticeError);
             break;
         case Job::Fetch:
+        case Job::Pull:
+            if (job->job == Job::Pull) {
+                // The files changed (or a merge is in progress): the bottom
+                // bar reads the branch again.
+                g_gitGeneration++;
+                pop->notice = ok ? PullResult(job) : PullError(job);
+            } else {
+                pop->notice = ok ? FetchResult(job)
+                                 : L"Fetch failed: " + ErrorText(job);
+            }
+            pop->noticeError = !ok;
             LoadBranches(pop);
-            if (!ok)
-                SetMessage(pop, ErrorText(job), true);
+            // Visible while the list reloads, and kept after it.
+            SetMessage(pop, pop->notice, pop->noticeError);
             break;
     }
     Rebuild(pop);
@@ -19255,8 +20646,11 @@ void Build(Popover* pop) {
 
     HWND hWnd = pop->hWnd;
     pop->refresh.Click([hWnd](auto&&, auto&&) {
-        if (Popover* pop = FromWindow(hWnd))
+        Popover* pop = FromWindow(hWnd);
+        if (pop && !pop->busy) {
+            pop->notice.clear();
             LoadBranches(pop);
+        }
     });
     pop->search.TextChanged([hWnd](auto&&, auto&&) {
         Popover* pop = FromWindow(hWnd);
@@ -19901,7 +21295,11 @@ std::wstring ShelfPathAt(int index);
 void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
     switch (hit.kind) {
         case kHitHome:
-            OpenHome(s);
+            // Clicked again while it's open: back to the folder under it.
+            if (s->homeOpen)
+                CloseHome(s);
+            else
+                OpenHome(s);
             break;
         case kHitFavorite:
             if (hit.index < (int)s->favorites.size()) {
@@ -20783,6 +22181,12 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
             return s->collapsed ? L"Expand sidebar (Ctrl+B)"
                                 : L"Collapse sidebar (Ctrl+B)";
         case kHitNav:
+            // On the Home page, back and up return to the folder Home was
+            // opened from.
+            if (s->homeOpen && hit.index == 0)
+                return L"Back (to previous folder)";
+            if (s->homeOpen && hit.index == 2)
+                return L"Up (to previous folder)";
             return hit.index >= 0 && hit.index < 4 ? kNavTooltips[hit.index]
                                                    : L"";
         case kHitGit:
@@ -20875,6 +22279,7 @@ void CreateTooltip(WindowState* s) {
 enum XamlCommand {
     kCmdToggle,
     kCmdSplit,
+    kCmdNav,  // kCmdNav + 0..3: back, forward, up, refresh.
 };
 
 void RunXamlCommand(HWND hWnd, int command) {
@@ -20891,6 +22296,10 @@ void RunXamlCommand(HWND hWnd, int command) {
             // Not from within the click: it adds a tab to the tab row.
             if (s->overlay)
                 PostMessageW(s->overlay, kMsgSplitToggle, 0, 0);
+            break;
+        default:
+            if (command >= kCmdNav && command < kCmdNav + 4)
+                RunNavCommand(s, command - kCmdNav);
             break;
     }
 }
@@ -20938,6 +22347,24 @@ muxc::Button MakeXamlButton(WindowState* s,
         });
     s->xamlClicks.push_back({TryMakeWeak(button), token});
     return button;
+}
+
+// Disabled buttons are dimmed (their glyph has a brush of its own).
+void UpdateTabNavEnabled(WindowState* s) {
+    for (int i = 0; i < 4; i++) {
+        try {
+            auto object = s->tabNavButtons[i].get();
+            auto button = object ? object.try_as<muxc::Button>() : nullptr;
+            if (!button)
+                continue;
+            bool enabled = NavEnabled(s, i);
+            if (button.IsEnabled() != enabled) {
+                button.IsEnabled(enabled);
+                button.Opacity(enabled ? 1.0 : 0.35);
+            }
+        } catch (...) {
+        }
+    }
 }
 
 muxc::FontIcon MakeGlyph(PCWSTR glyph, double size, muxm::Brush const& brush) {
@@ -21177,6 +22604,9 @@ void TeardownXamlSidebar(WindowState* s) {
     ClosePopup(s->homeHeaderPopup);
     s->homeHeaderSize = {};
     ClosePopup(s->togglePopup);
+    ClosePopup(s->tabNavPopup);
+    for (auto& weak : s->tabNavButtons)
+        weak = nullptr;
     ClosePopup(s->rightPopup);
     ClosePopup(s->splitPopup);
     s->splitButton = nullptr;
@@ -21824,7 +23254,8 @@ void UpdateCloneHeader(WindowState* s,
 
 void UpdateXamlSidebar(WindowState* s) {
     if (!s->headerApplied || g_unloading) {
-        if (s->zonePopup || s->togglePopup || s->rightPopup ||
+        if (s->zonePopup || s->togglePopup || s->tabNavPopup ||
+            s->rightPopup ||
             s->splitPopup || s->clonePopup)
             TeardownXamlSidebar(s);
         return;
@@ -21856,9 +23287,10 @@ void UpdateXamlSidebar(WindowState* s) {
         BackdropTintColor tintColor = BackdropTint();
 
         WCHAR key[160];
-        swprintf_s(key, ARRAYSIZE(key), L"%d%d%d%d%d%d%d|%d|%d|%d|%d|%06X",
+        swprintf_s(key, ARRAYSIZE(key), L"%d%d%d%d%d%d%d%d|%d|%d|%d|%d|%06X",
                    zone, favHeader, toggle, toggleInZone, s->collapsed,
-                   NavButtonsInSidebar(s), g_darkMode.load(),
+                   NavButtonsInSidebar(s), NavButtonsInTabs(s),
+                   g_darkMode.load(),
                    (int)dip(s->asideW), (int)zoneHeight,
                    (int)dip(s->clientW - s->panelRight),
                    (int)std::lround(tintColor.alpha * 100),
@@ -21931,6 +23363,36 @@ void UpdateXamlSidebar(WindowState* s) {
                 popup.IsOpen(true);
         } else {
             ClosePopup(s->togglePopup);
+        }
+
+        // The navigation buttons in the tab row, right of it.
+        if (toggle && NavButtonsInTabs(s)) {
+            auto popup = EnsurePopup(s->tabNavPopup, xamlRoot);
+            if (rebuild || !popup.Child()) {
+                muxc::StackPanel row;
+                row.Orientation(muxc::Orientation::Horizontal);
+                double width = dip(Scale(s, kTabNavButtonW));
+                double height = dip(s->tabNavRect.bottom - s->tabNavRect.top);
+                for (int i = 0; i < 4; i++) {
+                    auto button = MakeXamlButton(s, kCmdNav + i, width, height,
+                                                 kNavTooltips[i]);
+                    button.Content(MakeGlyph(
+                        kNavGlyphs[i], 14,
+                        XamlBrush(NeutralColor(), g_darkMode ? 1.0f : 0.9f)));
+                    row.Children().Append(button);
+                    s->tabNavButtons[i] = TryMakeWeak(button);
+                }
+                popup.Child(row);
+            }
+            popup.HorizontalOffset(dip(s->tabNavRect.left - islandRect.left));
+            popup.VerticalOffset(dip(s->tabNavRect.top - islandRect.top));
+            if (!popup.IsOpen())
+                popup.IsOpen(true);
+            UpdateTabNavEnabled(s);
+        } else {
+            ClosePopup(s->tabNavPopup);
+            for (auto& weak : s->tabNavButtons)
+                weak = nullptr;
         }
 
         // The split button left of the caption buttons.
@@ -23109,6 +24571,8 @@ LRESULT CALLBACK KeyboardHookProc(int code, WPARAM wParam, LPARAM lParam) {
 bool InIslandZone(WindowState* s, POINT pt) {
     if (PtInRect(&s->toggleRect, pt))
         return true;
+    if (!s->xamlToggle && NavButtonsInTabs(s) && PtInRect(&s->tabNavRect, pt))
+        return true;
     return pt.y >= s->panelTop && pt.y < s->tabTop && pt.x >= 0 &&
            pt.x < s->asideW;
 }
@@ -23354,6 +24818,8 @@ void HandleDoubleClickUp(const MSG* msg) {
 LRESULT CALLBACK GetMessageHookProc(int code, WPARAM wParam, LPARAM lParam) {
     if (code == HC_ACTION && wParam == PM_REMOVE && !g_unloading) {
         auto* msg = reinterpret_cast<MSG*>(lParam);
+        if (HandleHomeEditInput(msg))
+            return CallNextHookEx(nullptr, code, wParam, lParam);
         HandleSplitButtonInput(msg);
         HandleCustomMenuInput(msg);
         HandleDoubleClickUp(msg);
@@ -23920,6 +25386,21 @@ LRESULT CALLBACK CabinetSubclassProc(HWND hWnd,
             return result;
         }
 
+        case WM_APPCOMMAND:
+            // The mouse's back button and the touchpad swipe on the Home
+            // page: back returns to the folder Home was opened from, like
+            // its back button; forward does nothing there.
+            if (s->homeOpen && !g_unloading) {
+                switch (GET_APPCOMMAND_LPARAM(lParam)) {
+                    case APPCOMMAND_BROWSER_BACKWARD:
+                        CloseHome(s);
+                        return TRUE;
+                    case APPCOMMAND_BROWSER_FORWARD:
+                        return TRUE;
+                }
+            }
+            break;
+
         case WM_SIZE:
         case WM_WINDOWPOSCHANGED: {
             LRESULT result = DefSubclassProc(hWnd, uMsg, wParam, lParam);
@@ -24090,7 +25571,46 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             break;
         }
 
+        case WM_SETCURSOR:
+            if (LOWORD(lParam) == HTCLIENT && s->homeOpen) {
+                POINT pt;
+                GetCursorPos(&pt);
+                ScreenToClient(hWnd, &pt);
+                float x = PxToDip(s, pt.x);
+                float y = PxToDip(s, pt.y);
+                auto const& box = s->homeAddressBox;
+                if (x >= box.left && x < box.right && y >= box.top &&
+                    y < box.bottom) {
+                    SetCursor(LoadCursorW(nullptr, IDC_IBEAM));
+                    return TRUE;
+                }
+            }
+            break;
+
+        case WM_SETFOCUS:
+            if (s->homeEditing)
+                RestartHomeCaret(s);
+            break;
+
+        case WM_KILLFOCUS:
+            if (s->homeEditing) {
+                KillTimer(hWnd, kTimerHomeCaret);
+                // Focus moved elsewhere in the window: typing is cancelled.
+                // Another window activated: kept, for when it comes back.
+                HWND to = reinterpret_cast<HWND>(wParam);
+                if (to && GetAncestor(to, GA_ROOT) == s->hWnd)
+                    EndHomeEdit(s, false);
+                else
+                    InvalidateHomeAddress(s);
+            }
+            break;
+
         case WM_TIMER:
+            if (wParam == kTimerHomeCaret) {
+                s->homeCaretOn = !s->homeCaretOn;
+                InvalidateHomeAddress(s);
+                return 0;
+            }
             if (wParam == kTimerTick)
                 OnTick(s);
             else if (wParam == kTimerCaption)
@@ -24196,12 +25716,28 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 navRect.top != s->headerTopPx) {
                 Relayout(s);
             }
+            if (s->homeOpen && MeasureHomeHeader(s))
+                InvalidateRect(hWnd, nullptr, FALSE);
             UpdateRoundedTabs(s);
             return 0;
         }
 
         case kMsgSideData:
             OnSideData(s, reinterpret_cast<SideData*>(lParam));
+            return 0;
+
+        case kMsgFolderSize:
+            if ((wParam & ~kFolderSizeDone) == s->folderSize.job &&
+                !s->folderSize.done) {
+                s->folderSize.size = static_cast<ULONGLONG>(lParam);
+                if (wParam & kFolderSizeDone) {
+                    s->folderSize.done = true;
+                    s->folderSize.cancel = nullptr;
+                }
+                // The status text is made again with the new size.
+                s->statusKey.time = 0;
+                UpdateViewInfo(s);
+            }
             return 0;
 
         case kMsgFavoritesChanged:
@@ -24400,6 +25936,28 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
         case WM_LBUTTONDOWN:
         case WM_LBUTTONDBLCLK: {
             int hit = HitTest(s, lParam);
+            // The Home page's address bar: start typing, or place the caret.
+            if (s->homeOpen && hit >= 0 &&
+                s->hits[hit].kind == kHitHomeAddress) {
+                if (!s->homeEditing || uMsg == WM_LBUTTONDBLCLK) {
+                    BeginHomeEdit(s);
+                    s->homeEditAnchor = 0;
+                    s->homeEditCaret =
+                        static_cast<int>(s->homeEditText.size());
+                } else {
+                    int index =
+                        HomeEditIndexAt(s, PxToDip(s, GET_X_LPARAM(lParam)));
+                    s->homeEditCaret = index;
+                    if (!(wParam & MK_SHIFT))
+                        s->homeEditAnchor = index;
+                    BeginHomeEdit(s);
+                }
+                InvalidateRect(hWnd, nullptr, FALSE);
+                return 0;
+            }
+            // A click anywhere else cancels typing.
+            if (s->homeEditing)
+                EndHomeEdit(s, false);
             if (uMsg == WM_LBUTTONDBLCLK && hit >= 0 &&
                 s->hits[hit].kind == kHitShelfItem) {
                 std::wstring path = ShelfPathAt(s->hits[hit].index);
@@ -24427,6 +25985,21 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 if (IsWindow(hWnd))
                     InvalidateRect(hWnd, nullptr, FALSE);
                 return 0;
+            }
+            // Like a double-click on empty space in a folder goes up, on the
+            // Home page it goes back to the folder Home was opened from.
+            if (uMsg == WM_LBUTTONDBLCLK && s->homeOpen && hit < 0 &&
+                g_settings.doubleClickUp &&
+                !(wParam & (MK_CONTROL | MK_SHIFT))) {
+                RECT area = HomeRect(s);
+                POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+                if (PtInRect(&area, pt)) {
+                    s->homeMarquee = false;
+                    if (GetCapture() == hWnd)
+                        ReleaseCapture();
+                    CloseHome(s);
+                    return 0;
+                }
             }
             if (s->homeOpen && hit < 0) {
                 float x = PxToDip(s, GET_X_LPARAM(lParam));
@@ -26179,6 +27752,469 @@ bool HookDirectUI() {
 
 bool g_overlayClassRegistered;
 
+////////////////////////////////////////////////////////////////////////////////
+// Touchpad swipe navigation
+//
+// Adapted from Explorer Touchpad Swipe Navigation (by Megz, which adapted the
+// touchpad reading of "Three Finger Drag" by rodrigothomazi). The precision
+// touchpad is read as raw HID input by a hidden window on a thread of the
+// mod's own. A sideways two-finger swipe over one of this process's File
+// Explorer windows sends it the browser Back / Forward command, the same one
+// the mouse's side buttons send (fingers moving right: back). Raw input is
+// registered per process, so the mod doesn't take the touchpad over when
+// something else in File Explorer already reads it.
+
+namespace TouchpadSwipe {
+
+constexpr int kFingers = 2;
+// How far the fingers travel sideways, as a fraction of the touchpad's width.
+constexpr double kDistance = 0.15;
+constexpr int kMaxFingers = 4;
+
+constexpr USAGE kPageGeneric = 0x01;
+constexpr USAGE kUsageX = 0x30;
+constexpr USAGE kUsageY = 0x31;
+constexpr USAGE kPageDigitizer = 0x0D;
+constexpr USAGE kUsageTouchPad = 0x05;
+constexpr USAGE kUsageTipSwitch = 0x42;
+constexpr USAGE kUsageConfidence = 0x47;
+constexpr USAGE kUsageContactId = 0x51;
+constexpr USAGE kUsageContactCount = 0x54;
+
+constexpr WCHAR kClassName[] = L"ExplorerNewLookSwipe_" WH_MOD_ID;
+
+// Guards starting and stopping (settings reloads can run on several
+// threads).
+std::mutex g_mutex;
+HANDLE g_thread;
+DWORD g_threadId;
+HANDLE g_readyEvent;
+
+struct Device {
+    bool valid = false;
+    std::vector<BYTE> preparsed;
+    std::vector<USHORT> fingerCollections;
+    bool hasContactCount = false;
+    USHORT contactCountCollection = 0;
+    bool hasConfidence = false;
+    double rangeX = 0;
+    double rangeY = 0;
+    double physX = 0;
+    double physY = 0;
+};
+
+struct Contact {
+    ULONG id;
+    LONG x;
+    LONG y;
+    bool tip;
+};
+
+// Used by the swipe thread only.
+std::map<HANDLE, Device> g_devices;
+std::vector<Contact> g_frame;
+ULONG g_frameExpected;
+
+void TriggerSwipe(bool fingersMovedRight) {
+    if (g_unloading || !g_settings.touchpadSwipe)
+        return;
+    POINT pt;
+    if (!GetCursorPos(&pt))
+        return;
+    HWND hWnd = WindowFromPoint(pt);
+    HWND root = hWnd ? GetAncestor(hWnd, GA_ROOT) : nullptr;
+    DWORD processId = 0;
+    if (!root || !IsWindowClass(root, L"CabinetWClass") ||
+        !GetWindowThreadProcessId(root, &processId) ||
+        processId != GetCurrentProcessId()) {
+        return;
+    }
+    bool back = fingersMovedRight;
+    Wh_Log(L"Swipe: %s", back ? L"back" : L"forward");
+    // Through the window's own handling (and CabinetSubclassProc's, for the
+    // Home page).
+    PostMessageW(root, WM_APPCOMMAND, reinterpret_cast<WPARAM>(root),
+                 MAKELPARAM(0, back ? APPCOMMAND_BROWSER_BACKWARD
+                                    : APPCOMMAND_BROWSER_FORWARD));
+}
+
+// Positions are fractions of the touchpad's width on both axes.
+void OnFrame(int count, DWORD idsKey, double u, double v) {
+    static bool tracking;
+    static bool fired;
+    static DWORD key;
+    static double startU;
+    static double startV;
+
+    if (count != kFingers) {
+        tracking = false;
+        fired = false;
+        return;
+    }
+    if (!tracking || idsKey != key) {
+        tracking = true;
+        fired = false;
+        key = idsKey;
+        startU = u;
+        startV = v;
+        return;
+    }
+    if (fired)
+        return;
+    double dx = u - startU;
+    double dy = v - startV;
+    if (std::fabs(dx) >= kDistance && std::fabs(dx) > 2 * std::fabs(dy)) {
+        fired = true;
+        TriggerSwipe(dx > 0);
+    }
+}
+
+void ProcessFrame(Device const& dev) {
+    int count = 0;
+    ULONG ids[kMaxFingers]{};
+    double x = 0;
+    double y = 0;
+    for (Contact const& contact : g_frame) {
+        if (!contact.tip)
+            continue;
+        if (count < kMaxFingers)
+            ids[count] = contact.id;
+        x += contact.x;
+        y += contact.y;
+        count++;
+    }
+
+    double u = 0;
+    double v = 0;
+    if (count) {
+        bool physical = dev.physX > 0 && dev.physY > 0;
+        double unitX = physical ? dev.physX / dev.rangeX : 1.0;
+        double unitY = physical ? dev.physY / dev.rangeY : 1.0;
+        double width = physical ? dev.physX : dev.rangeX;
+        u = x / count * unitX / width;
+        v = y / count * unitY / width;
+    }
+
+    int keyed = std::min(count, kMaxFingers);
+    std::sort(ids, ids + keyed);
+    DWORD idsKey = 0;
+    for (int i = 0; i < keyed; i++)
+        idsKey = (idsKey << 6) | (ids[i] & 0x3F);
+    OnFrame(count, idsKey, u, v);
+}
+
+double LogicalRange(HIDP_VALUE_CAPS const& caps) {
+    LONGLONG min = caps.LogicalMin;
+    LONGLONG max = caps.LogicalMax;
+    if (max <= min && caps.BitSize > 0 && caps.BitSize <= 32) {
+        min = 0;
+        max = (1LL << caps.BitSize) - 1;
+    }
+    return static_cast<double>(max - min);
+}
+
+double PhysicalRange(HIDP_VALUE_CAPS const& caps) {
+    LONGLONG range = static_cast<LONGLONG>(caps.PhysicalMax) - caps.PhysicalMin;
+    return range > 0 ? static_cast<double>(range) : 0;
+}
+
+Device const* GetDevice(HANDLE hDevice) {
+    auto it = g_devices.find(hDevice);
+    if (it != g_devices.end())
+        return it->second.valid ? &it->second : nullptr;
+
+    Device& dev = g_devices[hDevice];
+    UINT size = 0;
+    if (GetRawInputDeviceInfoW(hDevice, RIDI_PREPARSEDDATA, nullptr, &size) !=
+            0 ||
+        !size) {
+        return nullptr;
+    }
+    dev.preparsed.resize(size);
+    if (GetRawInputDeviceInfoW(hDevice, RIDI_PREPARSEDDATA,
+                               dev.preparsed.data(), &size) == (UINT)-1) {
+        return nullptr;
+    }
+
+    auto preparsed = reinterpret_cast<PHIDP_PREPARSED_DATA>(dev.preparsed.data());
+    HIDP_CAPS caps;
+    if (HidP_GetCaps(preparsed, &caps) != HIDP_STATUS_SUCCESS)
+        return nullptr;
+
+    USHORT valueCapsCount = caps.NumberInputValueCaps;
+    std::vector<HIDP_VALUE_CAPS> valueCaps(valueCapsCount);
+    if (!valueCapsCount ||
+        HidP_GetValueCaps(HidP_Input, valueCaps.data(), &valueCapsCount,
+                          preparsed) != HIDP_STATUS_SUCCESS) {
+        return nullptr;
+    }
+    for (USHORT i = 0; i < valueCapsCount; i++) {
+        HIDP_VALUE_CAPS const& vc = valueCaps[i];
+        USAGE usage = vc.IsRange ? vc.Range.UsageMin : vc.NotRange.Usage;
+        if (vc.UsagePage == kPageDigitizer && usage == kUsageContactCount) {
+            dev.hasContactCount = true;
+            dev.contactCountCollection = vc.LinkCollection;
+        } else if (vc.UsagePage == kPageGeneric && usage == kUsageX) {
+            if (std::find(dev.fingerCollections.begin(),
+                          dev.fingerCollections.end(),
+                          vc.LinkCollection) == dev.fingerCollections.end()) {
+                dev.fingerCollections.push_back(vc.LinkCollection);
+            }
+            if (!dev.rangeX) {
+                dev.rangeX = LogicalRange(vc);
+                dev.physX = PhysicalRange(vc);
+            }
+        } else if (vc.UsagePage == kPageGeneric && usage == kUsageY) {
+            if (!dev.rangeY) {
+                dev.rangeY = LogicalRange(vc);
+                dev.physY = PhysicalRange(vc);
+            }
+        }
+    }
+
+    // Confidence (palm rejection) is a one-bit usage: in the button caps.
+    // Only used when the device reports it.
+    USHORT buttonCapsCount = caps.NumberInputButtonCaps;
+    std::vector<HIDP_BUTTON_CAPS> buttonCaps(buttonCapsCount);
+    if (buttonCapsCount &&
+        HidP_GetButtonCaps(HidP_Input, buttonCaps.data(), &buttonCapsCount,
+                           preparsed) == HIDP_STATUS_SUCCESS) {
+        for (USHORT i = 0; i < buttonCapsCount; i++) {
+            HIDP_BUTTON_CAPS const& bc = buttonCaps[i];
+            USAGE lo = bc.IsRange ? bc.Range.UsageMin : bc.NotRange.Usage;
+            USAGE hi = bc.IsRange ? bc.Range.UsageMax : bc.NotRange.Usage;
+            if (bc.UsagePage == kPageDigitizer && kUsageConfidence >= lo &&
+                kUsageConfidence <= hi) {
+                dev.hasConfidence = true;
+            }
+        }
+    }
+
+    dev.valid =
+        !dev.fingerCollections.empty() && dev.rangeX > 0 && dev.rangeY > 0;
+    Wh_Log(L"Touchpad %p: valid=%d, slots=%u", hDevice, dev.valid,
+           static_cast<UINT>(dev.fingerCollections.size()));
+    return dev.valid ? &dev : nullptr;
+}
+
+void OnReport(Device const& dev, PCHAR report, ULONG length) {
+    auto preparsed =
+        reinterpret_cast<PHIDP_PREPARSED_DATA>(const_cast<BYTE*>(dev.preparsed.data()));
+
+    if (dev.hasContactCount) {
+        ULONG count = 0;
+        if (HidP_GetUsageValue(HidP_Input, kPageDigitizer,
+                               dev.contactCountCollection, kUsageContactCount,
+                               &count, preparsed, report,
+                               length) == HIDP_STATUS_SUCCESS &&
+            count > 0) {
+            g_frame.clear();
+            g_frameExpected = count;
+        }
+        if (!g_frameExpected)
+            return;
+    }
+
+    for (USHORT collection : dev.fingerCollections) {
+        ULONG x;
+        ULONG y;
+        if (HidP_GetUsageValue(HidP_Input, kPageGeneric, collection, kUsageX,
+                               &x, preparsed, report,
+                               length) != HIDP_STATUS_SUCCESS ||
+            HidP_GetUsageValue(HidP_Input, kPageGeneric, collection, kUsageY,
+                               &y, preparsed, report,
+                               length) != HIDP_STATUS_SUCCESS) {
+            continue;
+        }
+        ULONG id = collection;
+        HidP_GetUsageValue(HidP_Input, kPageDigitizer, collection,
+                           kUsageContactId, &id, preparsed, report, length);
+
+        bool tip = false;
+        USAGE usages[16];
+        ULONG usageCount = ARRAYSIZE(usages);
+        if (HidP_GetUsages(HidP_Input, kPageDigitizer, collection, usages,
+                           &usageCount, preparsed, report,
+                           length) == HIDP_STATUS_SUCCESS) {
+            USAGE* end = usages + usageCount;
+            tip = std::find(usages, end, kUsageTipSwitch) != end;
+            // Palms have Tip Switch set but Confidence cleared.
+            if (tip && dev.hasConfidence)
+                tip = std::find(usages, end, kUsageConfidence) != end;
+        }
+        g_frame.push_back({id, static_cast<LONG>(x), static_cast<LONG>(y), tip});
+    }
+
+    if (!dev.hasContactCount || g_frame.size() >= g_frameExpected) {
+        ProcessFrame(dev);
+        g_frame.clear();
+        g_frameExpected = 0;
+    }
+}
+
+void OnRawInput(HRAWINPUT hRawInput) {
+    UINT size = 0;
+    if (GetRawInputData(hRawInput, RID_INPUT, nullptr, &size,
+                        sizeof(RAWINPUTHEADER)) != 0 ||
+        !size) {
+        return;
+    }
+    static std::vector<BYTE> buffer;
+    buffer.resize(size);
+    if (GetRawInputData(hRawInput, RID_INPUT, buffer.data(), &size,
+                        sizeof(RAWINPUTHEADER)) == (UINT)-1) {
+        return;
+    }
+    auto const* raw = reinterpret_cast<RAWINPUT const*>(buffer.data());
+    if (raw->header.dwType != RIM_TYPEHID)
+        return;
+    Device const* dev = GetDevice(raw->header.hDevice);
+    if (!dev)
+        return;
+    RAWHID const& hid = raw->data.hid;
+    for (DWORD i = 0; i < hid.dwCount; i++) {
+        OnReport(*dev,
+                 reinterpret_cast<PCHAR>(const_cast<BYTE*>(hid.bRawData)) +
+                     i * hid.dwSizeHid,
+                 hid.dwSizeHid);
+    }
+}
+
+LRESULT CALLBACK WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    switch (uMsg) {
+        case WM_INPUT:
+            OnRawInput(reinterpret_cast<HRAWINPUT>(lParam));
+            break;
+        case WM_INPUT_DEVICE_CHANGE:
+            g_devices.erase(reinterpret_cast<HANDLE>(lParam));
+            g_frame.clear();
+            g_frameExpected = 0;
+            return 0;
+    }
+    return DefWindowProcW(hWnd, uMsg, wParam, lParam);
+}
+
+// Whether something in this process already reads the touchpad as raw
+// input: registering it again would take it away.
+bool TouchpadRegisteredElsewhere() {
+    UINT count = 0;
+    if (GetRegisteredRawInputDevices(nullptr, &count,
+                                     sizeof(RAWINPUTDEVICE)) == (UINT)-1 &&
+        GetLastError() != ERROR_INSUFFICIENT_BUFFER) {
+        return false;
+    }
+    if (!count)
+        return false;
+    std::vector<RAWINPUTDEVICE> devices(count);
+    if (GetRegisteredRawInputDevices(devices.data(), &count,
+                                     sizeof(RAWINPUTDEVICE)) == (UINT)-1) {
+        return false;
+    }
+    for (UINT i = 0; i < count; i++) {
+        if (devices[i].usUsagePage == kPageDigitizer &&
+            devices[i].usUsage == kUsageTouchPad) {
+            return true;
+        }
+    }
+    return false;
+}
+
+DWORD WINAPI Thread(LPVOID) {
+    HINSTANCE instance = GetCurrentModuleHandle();
+    WNDCLASSW wc{};
+    wc.lpfnWndProc = WndProc;
+    wc.hInstance = instance;
+    wc.lpszClassName = kClassName;
+    if (!RegisterClassW(&wc)) {
+        Wh_Log(L"RegisterClass failed: %u", GetLastError());
+        SetEvent(g_readyEvent);
+        return 1;
+    }
+    // A hidden top-level window: raw input in the background isn't reliably
+    // delivered to a message-only one.
+    HWND hWnd = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                                kClassName, nullptr, WS_POPUP, 0, 0, 0, 0,
+                                nullptr, nullptr, instance, nullptr);
+    SetEvent(g_readyEvent);
+    if (!hWnd) {
+        Wh_Log(L"CreateWindowEx failed: %u", GetLastError());
+        UnregisterClassW(kClassName, instance);
+        return 1;
+    }
+
+    RAWINPUTDEVICE rid{kPageDigitizer, kUsageTouchPad,
+                       RIDEV_INPUTSINK | RIDEV_DEVNOTIFY, hWnd};
+    if (TouchpadRegisteredElsewhere()) {
+        Wh_Log(L"The touchpad is already read in this process");
+    } else if (RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
+        MSG msg;
+        while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        rid.dwFlags = RIDEV_REMOVE;
+        rid.hwndTarget = nullptr;
+        RegisterRawInputDevices(&rid, 1, sizeof(rid));
+    } else {
+        Wh_Log(L"RegisterRawInputDevices failed: %u", GetLastError());
+    }
+
+    DestroyWindow(hWnd);
+    UnregisterClassW(kClassName, instance);
+    g_devices.clear();
+    g_frame.clear();
+    g_frameExpected = 0;
+    return 0;
+}
+
+void StopLocked() {
+    if (g_thread) {
+        PostThreadMessageW(g_threadId, WM_QUIT, 0, 0);
+        WaitForSingleObject(g_thread, 3000);
+        CloseHandle(g_thread);
+        g_thread = nullptr;
+        g_threadId = 0;
+    }
+    if (g_readyEvent) {
+        CloseHandle(g_readyEvent);
+        g_readyEvent = nullptr;
+    }
+}
+
+void StartLocked() {
+    if (g_thread)
+        return;
+    g_readyEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    if (!g_readyEvent)
+        return;
+    g_thread = CreateThread(nullptr, 0, Thread, nullptr, 0, &g_threadId);
+    if (!g_thread) {
+        Wh_Log(L"CreateThread failed: %u", GetLastError());
+        CloseHandle(g_readyEvent);
+        g_readyEvent = nullptr;
+        return;
+    }
+    // The thread's message queue exists once its window does (Stop posts
+    // WM_QUIT to it).
+    WaitForSingleObject(g_readyEvent, 3000);
+}
+
+void Stop() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    StopLocked();
+}
+
+// Started or stopped to follow the setting.
+void Update() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (g_settings.touchpadSwipe && !g_unloading)
+        StartLocked();
+    else
+        StopLocked();
+}
+
+}  // namespace TouchpadSwipe
+
 BOOL Wh_ModInit() {
     Wh_Log(L">");
 
@@ -26274,6 +28310,7 @@ void Wh_ModAfterInit() {
     if (g_spoofDark >= 0 && (g_spoofDark != 0) != WindowsAppsUseDarkMode())
         BroadcastColorModeChange();
     HookFileExplorerExtensionsIfLoaded(true);
+    TouchpadSwipe::Update();
     for (HWND hWnd : GetExplorerWindows()) {
         RunFromWindowThread(
             hWnd, [](PVOID param) { Attach(static_cast<HWND>(param)); }, hWnd);
@@ -26321,6 +28358,7 @@ void Wh_ModUninit() {
     Wh_Log(L">");
     g_unloading = true;
 
+    TouchpadSwipe::Stop();
     SettingsUi::Unregister();
     XamlEditor::Uninitialize();
     GitPopover::Uninitialize();
@@ -26422,6 +28460,7 @@ void ApplySettingsChange() {
         modeChanged = wasDark != g_darkMode;
         NinePatch::UpdateColors();
     }
+    TouchpadSwipe::Update();
 
     // File Explorer reads the mode again, like after a change in Windows;
     // the windows are refreshed then (WM_SETTINGCHANGE).
