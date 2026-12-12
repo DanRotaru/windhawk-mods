@@ -19743,7 +19743,11 @@ void SetCreateMode(Popover* pop, bool on) {
 struct Row {
     PCWSTR glyph = L"";
     bool pullIcon = false;  // The drawn pull icon instead of the glyph.
+    bool pushIcon = false;  // The drawn up-right arrow instead of the glyph.
     bool disabled = false;
+    // The text keeps its width and `trailing` takes the rest, cut with an
+    // ellipsis (a remote's address); otherwise the text is cut.
+    bool trailingFills = false;
     bool highlighted = false;  // Icon and text in green (push available).
     std::wstring text;
     std::wstring trailing;
@@ -19817,14 +19821,44 @@ mux::FrameworkElement MakePullIcon(double size) {
     return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
 }
 
+// A diagonal arrow: up-right for commits going out (push, ahead), down-left
+// for commits coming in (behind). In `color`, or the text color.
+mux::FrameworkElement MakeArrowIcon(double size,
+                                    bool outgoing,
+                                    Color const* color,
+                                    double thickness = 2.2) {
+    std::wstring brush = L"{ThemeResource TextFillColorPrimaryBrush}";
+    if (color) {
+        WCHAR hex[16];
+        swprintf_s(hex, ARRAYSIZE(hex), L"#%02X%02X%02X%02X", color->A,
+                   color->R, color->G, color->B);
+        brush = hex;
+    }
+    std::wstring s = std::to_wstring(size);
+    std::wstring xaml =
+        L"<Viewbox xmlns='http://schemas.microsoft.com/winfx/2006/xaml/"
+        L"presentation' Width='" + s + L"' Height='" + s +
+        L"'><Canvas Width='24' Height='24'>"
+        L"<Path Stroke='" + brush + L"' StrokeThickness='" +
+        std::to_wstring(thickness) +
+        L"' StrokeStartLineCap='Round' StrokeEndLineCap='Round' "
+        L"StrokeLineJoin='Round' Data='" +
+        (outgoing ? L"M6,18 L18,6 M8.5,6 L18,6 L18,15.5"
+                  : L"M18,6 L6,18 M6,8.5 L6,18 L15.5,18") +
+        L"'/></Canvas></Viewbox>";
+    return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
+}
+
 void AddRow(Popover* pop, Row const& row) {
     bool dark = g_darkMode;
     muxc::Grid grid;
     grid.ColumnSpacing(8);
+    mux::GridLength star{1, mux::GridUnitType::Star};
+    mux::GridLength autoWidth{1, mux::GridUnitType::Auto};
     for (mux::GridLength width :
          {mux::GridLength{16, mux::GridUnitType::Pixel},
-          mux::GridLength{1, mux::GridUnitType::Star},
-          mux::GridLength{1, mux::GridUnitType::Auto}}) {
+          row.trailingFills ? autoWidth : star,
+          row.trailingFills ? star : autoWidth}) {
         muxc::ColumnDefinition column;
         column.Width(width);
         grid.ColumnDefinitions().Append(column);
@@ -19886,35 +19920,49 @@ void AddRow(Popover* pop, Row const& row) {
         // Transparent, not null: the gaps between the parts get the hover
         // for the tooltip too.
         badge.Background(muxm::SolidColorBrush(Color{0, 0, 0, 0}));
-        auto addPart = [&](PCWSTR glyph, std::wstring const& text,
-                           bool colored, double leftMargin) {
-            muxc::FontIcon arrow;
-            arrow.Glyph(glyph);
-            arrow.FontSize(10);
+        // The arrow (drawn, or a glyph) and the count; only the arrow is
+        // colored.
+        auto addPart = [&](int arrowKind, PCWSTR glyph,
+                           std::wstring const& text, bool colored,
+                           double leftMargin) {
+            mux::FrameworkElement arrow{nullptr};
+            if (arrowKind) {
+                try {
+                    arrow = MakeArrowIcon(11, arrowKind > 0,
+                                          colored ? &green : nullptr, 2.6);
+                } catch (...) {
+                }
+            }
+            if (!arrow) {
+                muxc::FontIcon icon;
+                icon.Glyph(glyph);
+                icon.FontSize(10);
+                if (colored)
+                    icon.Foreground(muxm::SolidColorBrush(green));
+                arrow = icon;
+            }
             arrow.VerticalAlignment(mux::VerticalAlignment::Center);
-            arrow.Margin(mux::Thickness{leftMargin, 0, 0, 0});
+            arrow.Margin(mux::Thickness{leftMargin, 0, 2, 0});
+            if (!colored)
+                arrow.Opacity(0.8);
             muxc::TextBlock count;
             count.Text(text);
             count.FontSize(11);
             count.VerticalAlignment(mux::VerticalAlignment::Center);
-            if (colored) {
-                arrow.Foreground(muxm::SolidColorBrush(green));
-                count.Foreground(muxm::SolidColorBrush(green));
-            } else {
-                arrow.Opacity(0.8);
-                count.Opacity(0.8);
-            }
+            count.Opacity(0.8);
             badge.Children().Append(arrow);
             badge.Children().Append(count);
         };
         if (row.gone) {
-            addPart(L"\xE71B", L"gone", false, 0);  // Link.
+            addPart(0, L"\xE71B", L"gone", false, 0);  // Link.
             badge.Opacity(0.7);
         } else {
-            if (row.behind)
-                addPart(L"\xE74B", std::to_wstring(row.behind), true, 0);
+            // Behind: commits to pull, coming in; ahead: to push, going out.
+            if (row.behind) {
+                addPart(-1, L"\xE74B", std::to_wstring(row.behind), true, 0);
+            }
             if (row.ahead) {
-                addPart(L"\xE74A", std::to_wstring(row.ahead), false,
+                addPart(1, L"\xE74A", std::to_wstring(row.ahead), false,
                         row.behind ? 6 : 0);
             }
         }
@@ -19927,6 +19975,11 @@ void AddRow(Popover* pop, Row const& row) {
         muxc::TextBlock trailing;
         trailing.Text(row.trailing);
         trailing.VerticalAlignment(mux::VerticalAlignment::Center);
+        if (row.trailingFills) {
+            trailing.TextTrimming(mux::TextTrimming::CharacterEllipsis);
+            trailing.HorizontalAlignment(mux::HorizontalAlignment::Right);
+            // Only the grid's column spacing before it.
+        }
         trailing.FontSize(11);
         if (row.highlighted)
             trailing.Foreground(muxm::SolidColorBrush(green));
@@ -20000,11 +20053,13 @@ void AddActionRow(Popover* pop, std::vector<Row> const& rows) {
         content.Spacing(8);
         content.HorizontalAlignment(mux::HorizontalAlignment::Center);
         mux::FrameworkElement icon{nullptr};
-        if (item.pullIcon) {
-            try {
+        try {
+            if (item.pullIcon)
                 icon = MakePullIcon(14);
-            } catch (...) {
-            }
+            else if (item.pushIcon)
+                icon = MakeArrowIcon(14, true,
+                                     item.highlighted ? &green : nullptr);
+        } catch (...) {
         }
         if (!icon) {
             muxc::FontIcon glyph;
@@ -20020,8 +20075,6 @@ void AddActionRow(Popover* pop, std::vector<Row> const& rows) {
         text.Text(item.text);
         text.FontSize(13);
         text.VerticalAlignment(mux::VerticalAlignment::Center);
-        if (item.highlighted)
-            text.Foreground(muxm::SolidColorBrush(green));
         content.Children().Append(text);
 
         muxc::Button button;
@@ -20062,6 +20115,56 @@ void AddActionRow(Popover* pop, std::vector<Row> const& rows) {
     }
     pop->list.Children().Append(row);
     pop->rows++;
+}
+
+// A button at the end of the last row (New Branch) which opens the remote's
+// web page; its address in the tooltip. Not added without a remote.
+void AddRemoteButton(Popover* pop) {
+    auto children = pop->list.Children();
+    if (pop->remoteUrl.empty() || !children.Size())
+        return;
+    auto rowElement = children.GetAt(children.Size() - 1)
+                          .try_as<mux::FrameworkElement>();
+    if (!rowElement)
+        return;
+    children.RemoveAt(children.Size() - 1);
+
+    muxc::Grid grid;
+    grid.ColumnSpacing(2);
+    for (mux::GridLength width : {mux::GridLength{1, mux::GridUnitType::Star},
+                                  mux::GridLength{1, mux::GridUnitType::Auto}}) {
+        muxc::ColumnDefinition column;
+        column.Width(width);
+        grid.ColumnDefinitions().Append(column);
+    }
+    grid.Children().Append(rowElement);
+
+    muxc::Button button;
+    muxc::FontIcon glyph;
+    glyph.Glyph(L"\xE8A7");  // OpenInNewWindow.
+    glyph.FontSize(13);
+    button.Content(glyph);
+    button.Width(28);
+    button.Height(28);
+    button.Padding(mux::Thickness{0, 0, 0, 0});
+    button.Background(muxm::SolidColorBrush(Color{0, 0, 0, 0}));
+    button.BorderThickness(mux::Thickness{0, 0, 0, 0});
+    button.CornerRadius(mux::CornerRadius{4, 4, 4, 4});
+    button.VerticalAlignment(mux::VerticalAlignment::Center);
+    muxc::ToolTipService::SetToolTip(button, winrt::box_value(pop->remoteUrl));
+    HWND hWnd = pop->hWnd;
+    button.Click([hWnd](auto&&, auto&&) {
+        Popover* pop = FromWindow(hWnd);
+        if (!pop || pop->remoteUrl.empty())
+            return;
+        ShellExecuteW(nullptr, L"open", pop->remoteUrl.c_str(), nullptr,
+                      nullptr, SW_SHOWNORMAL);
+        Close(pop);
+    });
+
+    muxc::Grid::SetColumn(button, 1);
+    grid.Children().Append(button);
+    children.Append(grid);
 }
 
 void AddSeparator(Popover* pop) {
@@ -20142,6 +20245,7 @@ void Rebuild(Popover* pop) {
         create.text = L"New Branch\u2026";
         create.action = [](Popover* pop) { SetCreateMode(pop, true); };
         AddRow(pop, create);
+        AddRemoteButton(pop);
         Row fetch;
         fetch.glyph = L"\xE896";
         fetch.text = L"Fetch";
@@ -20181,7 +20285,8 @@ void Rebuild(Popover* pop) {
 
         // Push: only with commits its upstream doesn't have yet.
         Row push;
-        push.glyph = L"\xE898";  // Upload.
+        push.glyph = L"\xE898";  // Upload, if the arrow can't load.
+        push.pushIcon = true;
         push.text = L"Push";
         bool canPush = current && !current->upstream.empty() &&
                        !current->gone && current->ahead > 0;
@@ -20209,19 +20314,6 @@ void Rebuild(Popover* pop) {
         }
         // One row: Fetch, Pull, Push.
         AddActionRow(pop, {fetch, pull, push});
-        if (!pop->remoteUrl.empty()) {
-            Row open;
-            open.glyph = L"\xE8A7";
-            open.text = L"Open Remote URL";
-            open.trailing = pop->remoteHost;
-            open.tooltip = pop->remoteUrl;
-            open.action = [](Popover* pop) {
-                ShellExecuteW(nullptr, L"open", pop->remoteUrl.c_str(),
-                              nullptr, nullptr, SW_SHOWNORMAL);
-                Close(pop);
-            };
-            AddRow(pop, open);
-        }
         AddSeparator(pop);
     } else if (!exact && pop->loaded) {
         std::wstring name = Trimmed(std::wstring(pop->search.Text()));
