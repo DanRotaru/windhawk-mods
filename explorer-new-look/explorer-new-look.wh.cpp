@@ -2391,6 +2391,27 @@ void WINAPI ItemRowLayout_SelfLayoutDoLayout_Hook(void* pThis, int cx, int cy) {
 
 winrt::com_ptr<ID2D1Factory> g_d2dFactory;
 winrt::com_ptr<IDWriteFactory> g_dwriteFactory;
+winrt::com_ptr<IDWriteRenderingParams> g_textParams;
+
+// The mod's text is drawn on transparent pixels (over Mica), so without
+// ClearType: grayscale antialiasing. With the default natural rendering the
+// glyphs sit on fractions of a pixel and each stem is spread over two gray
+// pixels, which looked blurry next to File Explorer's ClearType text. GDI
+// classic rendering puts the glyphs and stems on whole pixels.
+void SetCrispText(ID2D1RenderTarget* rt) {
+    rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+    if (!g_textParams && g_dwriteFactory) {
+        winrt::com_ptr<IDWriteRenderingParams> defaults;
+        g_dwriteFactory->CreateRenderingParams(defaults.put());
+        float gamma = defaults ? defaults->GetGamma() : 1.8f;
+        float contrast = defaults ? defaults->GetEnhancedContrast() : 0.5f;
+        g_dwriteFactory->CreateCustomRenderingParams(
+            gamma, contrast, 0.0f, DWRITE_PIXEL_GEOMETRY_FLAT,
+            DWRITE_RENDERING_MODE_GDI_CLASSIC, g_textParams.put());
+    }
+    if (g_textParams)
+        rt->SetTextRenderingParams(g_textParams.get());
+}
 
 struct TextFormats {
     winrt::com_ptr<IDWriteTextFormat> label;     // 13, left
@@ -2497,6 +2518,7 @@ bool InitRendering() {
 
 void UninitRendering() {
     g_text = {};
+    g_textParams = nullptr;
     g_dwriteFactory = nullptr;
     g_d2dFactory = nullptr;
 }
@@ -3219,6 +3241,11 @@ struct WindowState {
     std::vector<std::tuple<winrt::weak_ref<wf::IInspectable>,
                            winrt::event_token, winrt::event_token>>
         tabPointerTokens;
+    // Keeps the tabs' TabContainer border at 0 when a visual state (hover,
+    // selected) sets it back; see WatchTabBorder.
+    std::vector<std::tuple<winrt::weak_ref<wf::IInspectable>,
+                           mux::DependencyProperty, int64_t>>
+        tabBorderCallbacks;
     winrt::weak_ref<wf::IInspectable> tabSelector;
     winrt::event_token tabSelectionToken{};
     bool xamlZone = false;       // The top of the sidebar is XAML.
@@ -6232,6 +6259,35 @@ void HideTabBorders(WindowState* s, muxc::TabViewItem const& item) {
     }
 }
 
+// The tab's visual states (hover, selected) give its TabContainer a border
+// again (1,1,1,0), which moved the tab's content by a pixel until the next
+// UpdateTabBackgrounds set it back to 0: the tabs jumped on hover. It's set
+// back to 0 right when it changes, before the layout.
+void WatchTabBorder(WindowState* s, muxc::TabViewItem const& item) {
+    auto container = FindByName(item, L"TabContainer").try_as<muxc::Grid>();
+    if (!container)
+        return;
+    auto property = muxc::Grid::BorderThicknessProperty();
+    HWND hWnd = s->hWnd;
+    int64_t token = container.RegisterPropertyChangedCallback(
+        property, [hWnd](mux::DependencyObject const& sender,
+                         mux::DependencyProperty const&) {
+            if (g_unloading || !FindWindowState(hWnd))
+                return;
+            auto grid = sender.try_as<muxc::Grid>();
+            if (!grid)
+                return;
+            auto thickness = grid.BorderThickness();
+            if (!thickness.Left && !thickness.Top && !thickness.Right &&
+                !thickness.Bottom) {
+                return;
+            }
+            grid.BorderThickness(mux::Thickness{0, 0, 0, 0});
+        });
+    s->tabBorderCallbacks.push_back(
+        {TryMakeWeak(container), property, token});
+}
+
 void StyleTab(WindowState* s, muxc::TabViewItem const& item) {
     auto root = TabLayoutRoot(item);
     if (!root)
@@ -6258,6 +6314,7 @@ void StyleTab(WindowState* s, muxc::TabViewItem const& item) {
                    winrt::box_value(mux::CornerRadius{8, 8, 8, 8}));
     }
     HideTabBorders(s, item);
+    WatchTabBorder(s, item);
 
     HWND hWnd = s->hWnd;
     void* key = AbiKey(item);
@@ -6369,6 +6426,16 @@ void TeardownRoundedTabs(WindowState* s) {
         }
     }
     s->tabPointerTokens.clear();
+    for (auto& [weak, property, token] : s->tabBorderCallbacks) {
+        try {
+            if (auto object = weak.get()) {
+                if (auto element = object.try_as<mux::DependencyObject>())
+                    element.UnregisterPropertyChangedCallback(property, token);
+            }
+        } catch (...) {
+        }
+    }
+    s->tabBorderCallbacks.clear();
     try {
         if (auto object = s->tabSelector.get()) {
             if (auto list = object.try_as<muxc::Primitives::Selector>())
@@ -11546,7 +11613,7 @@ void RenderDragImage(DragImage* d) {
         SUCCEEDED(rt->BindDC(dc, &bounds)) &&
         SUCCEEDED(rt->CreateSolidColorBrush(D2D1::ColorF(0, 0, 0, 0),
                                             brush.put()))) {
-        rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+        SetCrispText(rt.get());
 
         // Fetched again only when the caption changes.
         int iconPx = static_cast<int>(std::lround(40 * scale));
@@ -11970,7 +12037,7 @@ void Paint(WindowState* s, HDC hdc, RECT const& paintRect) {
 
     if (s->rt && s->brush && SUCCEEDED(s->rt->BindDC(memDc, &dirty))) {
         s->rt->SetDpi(static_cast<float>(s->dpi), static_cast<float>(s->dpi));
-        s->rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+        SetCrispText(s->rt.get());
         s->rt->BeginDraw();
         // The target's origin is the dirty rect's corner; keep drawing in
         // client coordinates.
@@ -20272,7 +20339,84 @@ bool EnsureMenuOwnerClass() {
     return g_menuOwnerClassRegistered;
 }
 
-void ShowShellContextMenu(WindowState* s, PCIDLIST_ABSOLUTE pidl, POINT pt) {
+// The context menu of a folder's entry in Quick access, which has "Unpin from
+// Quick access" (the folder's own menu always offers "Pin to Quick access").
+winrt::com_ptr<IContextMenu> GetQuickAccessEntryMenu(HWND hWnd,
+                                                     std::wstring const& parsing) {
+    PIDLIST_ABSOLUTE folderPidl = nullptr;
+    if (parsing.empty() ||
+        FAILED(SHParseDisplayName(
+            L"shell:::{3936E9E4-D92C-4EEE-A85A-BC16D5EA0819}", nullptr,
+            &folderPidl, 0, nullptr))) {
+        return nullptr;
+    }
+    winrt::com_ptr<IShellFolder> folder;
+    winrt::com_ptr<IEnumIDList> enumerator;
+    if (SUCCEEDED(SHBindToObject(nullptr, folderPidl, nullptr,
+                                 IID_PPV_ARGS(folder.put())))) {
+        folder->EnumObjects(nullptr, SHCONTF_FOLDERS | SHCONTF_NONFOLDERS,
+                            enumerator.put());
+    }
+    winrt::com_ptr<IContextMenu> menu;
+    PITEMID_CHILD child = nullptr;
+    while (enumerator && !menu && enumerator->Next(1, &child, nullptr) == S_OK) {
+        if (PIDLIST_ABSOLUTE pidl = ILCombine(folderPidl, child)) {
+            if (_wcsicmp(GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING).c_str(),
+                         parsing.c_str()) == 0) {
+                PCUITEMID_CHILD constChild = child;
+                folder->GetUIObjectOf(hWnd, 1, &constChild,
+                                      __uuidof(IContextMenu), nullptr,
+                                      menu.put_void());
+            }
+            ILFree(pidl);
+        }
+        CoTaskMemFree(child);
+    }
+    ILFree(folderPidl);
+    return menu;
+}
+
+// The menu item of a verb, by its canonical name, or 0.
+UINT FindVerbCommand(IContextMenu* menu, HMENU popup, UINT first,
+                     PCWSTR verb) {
+    int count = GetMenuItemCount(popup);
+    for (int i = 0; i < count; i++) {
+        UINT id = GetMenuItemID(popup, i);
+        if (id == (UINT)-1 || id < first)
+            continue;
+        WCHAR name[128] = L"";
+        if (SUCCEEDED(menu->GetCommandString(id - first, GCS_VERBW, nullptr,
+                                             reinterpret_cast<LPSTR>(name),
+                                             ARRAYSIZE(name))) &&
+            _wcsicmp(name, verb) == 0) {
+            return id;
+        }
+    }
+    return 0;
+}
+
+bool InvokeVerb(IContextMenu* menu, HWND hWnd, PCSTR verb, PCWSTR verbW) {
+    HMENU popup = CreatePopupMenu();
+    if (popup)
+        menu->QueryContextMenu(popup, 0, 1, 0x7FFF, CMF_NORMAL);
+    CMINVOKECOMMANDINFOEX info{sizeof(info)};
+    info.fMask = CMIC_MASK_UNICODE;
+    info.hwnd = hWnd;
+    info.lpVerb = verb;
+    info.lpVerbW = verbW;
+    info.nShow = SW_SHOWNORMAL;
+    HRESULT hr =
+        menu->InvokeCommand(reinterpret_cast<CMINVOKECOMMANDINFO*>(&info));
+    if (popup)
+        DestroyMenu(popup);
+    return SUCCEEDED(hr);
+}
+
+// pinnedParsing: the item is a pinned favorite (its parsing name). Its menu is
+// the folder's own, with "Pin to Quick access" turned into "Unpin from Quick
+// access" (run on the folder's Quick access entry).
+void ShowShellContextMenu(WindowState* s, PCIDLIST_ABSOLUTE pidl, POINT pt,
+                          std::wstring const& pinnedParsing = {}) {
     winrt::com_ptr<IShellFolder> parent;
     PCUITEMID_CHILD child = nullptr;
     if (!pidl ||
@@ -20290,6 +20434,34 @@ void ShowShellContextMenu(WindowState* s, PCIDLIST_ABSOLUTE pidl, POINT pt) {
     if (!popup)
         return;
     if (SUCCEEDED(menu->QueryContextMenu(popup, 0, 1, 0x7FFF, CMF_NORMAL))) {
+        UINT unpinCommand = 0;
+        winrt::com_ptr<IContextMenu> entryMenu;
+        if (!pinnedParsing.empty()) {
+            unpinCommand = FindVerbCommand(menu.get(), popup, 1, L"pintohome");
+            if (unpinCommand)
+                entryMenu = GetQuickAccessEntryMenu(s->overlay, pinnedParsing);
+            if (!entryMenu)
+                unpinCommand = 0;
+        }
+        if (unpinCommand) {
+            // The entry's own text, so it's in the system's language.
+            std::wstring text = L"Unpin from &Quick access";
+            if (HMENU entryPopup = CreatePopupMenu()) {
+                if (SUCCEEDED(entryMenu->QueryContextMenu(entryPopup, 0, 1,
+                                                          0x7FFF, CMF_NORMAL))) {
+                    if (UINT id = FindVerbCommand(entryMenu.get(), entryPopup, 1,
+                                                  L"unpinfromhome")) {
+                        WCHAR buffer[256] = L"";
+                        if (GetMenuStringW(entryPopup, id, buffer,
+                                           ARRAYSIZE(buffer), MF_BYCOMMAND) > 0)
+                            text = buffer;
+                    }
+                }
+                DestroyMenu(entryPopup);
+            }
+            ModifyMenuW(popup, unpinCommand, MF_BYCOMMAND | MF_STRING,
+                        unpinCommand, text.c_str());
+        }
         // The clicked item is the view's selection, in its parent folder.
         MenuOwnerView view;
         MenuOwnerBrowser browser;
@@ -20338,7 +20510,13 @@ void ShowShellContextMenu(WindowState* s, PCIDLIST_ABSOLUTE pidl, POINT pt) {
         }
         s->menu2 = nullptr;
         s->menu3 = nullptr;
-        if (command) {
+        if (command && command == unpinCommand) {
+            if (!InvokeVerb(entryMenu.get(), s->hWnd, "unpinfromhome",
+                            L"unpinfromhome")) {
+                Wh_Log(L"Unpinning %s failed", pinnedParsing.c_str());
+            }
+            PostToAllOverlays(kMsgFavoritesChanged);
+        } else if (command) {
             CMINVOKECOMMANDINFOEX info{sizeof(info)};
             info.fMask = CMIC_MASK_UNICODE | CMIC_MASK_PTINVOKE;
             info.hwnd = s->hWnd;
@@ -22747,6 +22925,13 @@ LRESULT CALLBACK CustomMenuSubclassProc(HWND hWnd,
                                         UINT_PTR uIdSubclass,
                                         DWORD_PTR dwRefData);
 
+// The file list the custom menu was opened for, and until when File
+// Explorer's own WM_CONTEXTMENU for that click is dropped: it's posted a
+// moment after the button went up, so it came while the custom menu was
+// already open and showed File Explorer's menu too.
+thread_local HWND t_customMenuShownFor = nullptr;
+thread_local ULONGLONG t_customMenuShownUntil = 0;
+
 void DisarmCustomMenu() {
     if (t_customMenuArm.view && IsWindow(t_customMenuArm.view)) {
         RemoveWindowSubclass(t_customMenuArm.view, CustomMenuSubclassProc,
@@ -22759,15 +22944,19 @@ void FireCustomMenu() {
     HWND root = t_customMenuArm.root;
     POINT pt = t_customMenuArm.pt;
     bool windowsMenu = t_customMenuArm.windowsMenu;
+    HWND view = t_customMenuArm.view;
     DisarmCustomMenu();
     if (g_unloading)
         return;
+    t_customMenuShownFor = view;
+    t_customMenuShownUntil = ~0ULL;  // While the menu is open.
     if (WindowState* s = FindWindowState(root)) {
         if (windowsMenu)
             ShowWindowsContextMenu(s, pt);
         else
             ShowCustomMenu(s, pt);
     }
+    t_customMenuShownUntil = GetTickCount64() + 500;
 }
 
 LRESULT CALLBACK CustomMenuSubclassProc(HWND hWnd,
@@ -22784,16 +22973,19 @@ LRESULT CALLBACK CustomMenuSubclassProc(HWND hWnd,
             }
             break;
 
-        case WM_RBUTTONUP: {
-            LRESULT result =
-                DefSubclassProc(hWnd, uMsg, wParam, lParam);
-            // No WM_CONTEXTMENU came while the button went up.
+        case WM_RBUTTONUP:
+            // The file list doesn't get the release: File Explorer's own
+            // (WinUI) menu opens from it without a WM_CONTEXTMENU this
+            // subclass could take, and doesn't block, so both menus showed.
+            // The clicked item was already selected when the button went
+            // down.
             if (t_customMenuArm.view == hWnd) {
-                Wh_Log(L"No WM_CONTEXTMENU after the right button went up");
+                if (GetCapture() == hWnd)
+                    ReleaseCapture();
                 FireCustomMenu();
+                return 0;
             }
-            return result;
-        }
+            break;
 
         case WM_NCDESTROY:
             if (t_customMenuArm.view == hWnd)
@@ -22819,6 +23011,14 @@ bool IsInShellView(HWND hWnd) {
 // takes, just like for Alt+right-click. The file list never sees the middle
 // button, which would open a folder in a new tab.
 void HandleCustomMenuInput(MSG* msg) {
+    if (msg->message == WM_CONTEXTMENU && t_customMenuShownFor &&
+        msg->hwnd == t_customMenuShownFor) {
+        if (GetTickCount64() < t_customMenuShownUntil) {
+            msg->message = WM_NULL;
+            return;
+        }
+        t_customMenuShownFor = nullptr;
+    }
     if (msg->message == WM_MBUTTONUP) {
         if (t_customMenuArm.middle && t_customMenuArm.view == msg->hwnd) {
             msg->message = WM_RBUTTONUP;
@@ -24372,7 +24572,8 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                                     target.kind == kHitShelfClear);
             } else if (target.kind == kHitFavorite &&
                 target.index < (int)s->favorites.size()) {
-                ShowShellContextMenu(s, s->favorites[target.index].pidl, pt);
+                ShowShellContextMenu(s, s->favorites[target.index].pidl, pt,
+                                     s->favorites[target.index].parsing);
             } else if ((target.kind == kHitDrive ||
                         target.kind == kHitHomeDrive) &&
                        target.index < (int)s->drives.size()) {
