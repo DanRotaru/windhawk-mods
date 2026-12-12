@@ -125,7 +125,7 @@ Off by default: turn on **Show the split view button (beta)**. The button in the
 
 ## Settings window
 
-**Settings** in the sidebar opens a Windows 11 (WinUI 3) style settings window with the settings grouped into pages: **Layout**, **Appearance**, **Sidebar**, **File list** and **Custom Context Menu**. Its left pane also has **Import** and **Export** (YAML or JSON files) and **Donate**.
+**Settings** in the sidebar opens a Windows 11 (WinUI 3) style settings window with the settings grouped into pages: **General**, **Appearance**, **Sidebar**, **File list** and **Custom Context Menu**. Its left pane also has **Import** and **Export** (YAML or JSON files) and **Donate**.
 
 The window edits the same settings as Windhawk, so both always show the same configuration. Windhawk stores mod settings in a protected registry key, so **Save** shows an administrator (UAC) prompt, and File Explorer applies the new settings right after. The portable version of Windhawk isn't supported by the window.
 

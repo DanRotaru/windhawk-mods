@@ -41,6 +41,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
 - **Double-click empty space to go up** - opens the parent folder (on the Home page: back to the folder Home was opened from).
 - **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
+- **No change file extension warning** - optionally renames files to another extension without asking first (off by default).
 - **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
@@ -143,7 +144,7 @@ Off by default: turn on **Show the split view button (beta)**. The button in the
 
 ## Settings window
 
-**Settings** in the sidebar opens a Windows 11 (WinUI 3) style settings window with the settings grouped into pages: **Layout**, **Appearance**, **Sidebar**, **File list** and **Custom Context Menu**. Its left pane also has **Import** and **Export** (YAML or JSON files) and **Donate**.
+**Settings** in the sidebar opens a Windows 11 (WinUI 3) style settings window with the settings grouped into pages: **General**, **Appearance**, **Sidebar**, **File list** and **Custom Context Menu**. Its left pane also has **Import** and **Export** (YAML or JSON files) and **Donate**.
 
 The window edits the same settings as Windhawk, so both always show the same configuration. Windhawk stores mod settings in a protected registry key, so **Save** shows an administrator (UAC) prompt, and File Explorer applies the new settings right after. The portable version of Windhawk isn't supported by the window.
 
@@ -470,6 +471,11 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description: >-
     Swipe sideways with two fingers on a precision touchpad over a File
     Explorer window: fingers moving right go back, moving left go forward
+- noExtensionWarning: false
+  $name: Turn off the change file extension warning
+  $description: >-
+    Renaming a file to another extension doesn't ask "If you change a file
+    name extension, the file might become unusable" first
 - defaultFolder: explorer
   $name: Default folder
   $description: >-
@@ -907,6 +913,7 @@ struct Settings {
     bool defaultMenuCtrlAlt = true;
     bool doubleClickUp = true;
     bool touchpadSwipe = true;
+    bool noExtensionWarning = false;
     bool tabsAlignPanel = false;  // The tabs start at the panel's left edge.
     bool singleWindow = false;
     int defaultFolder = 0;  // kDefaultFolder*
@@ -1264,6 +1271,7 @@ void LoadSettings() {
     s.defaultMenuCtrlAlt = Wh_GetIntSetting(L"defaultMenuCtrlAlt") != 0;
     s.doubleClickUp = Wh_GetIntSetting(L"doubleClickUp") != 0;
     s.touchpadSwipe = Wh_GetIntSetting(L"touchpadSwipe") != 0;
+    s.noExtensionWarning = Wh_GetIntSetting(L"noExtensionWarning") != 0;
     PCWSTR tabsAlignment = Wh_GetStringSetting(L"tabsAlignment");
     s.tabsAlignPanel = wcscmp(tabsAlignment, L"panel") == 0;
     Wh_FreeStringSetting(tabsAlignment);
@@ -13376,7 +13384,7 @@ std::vector<std::wstring> InstalledFontFamilies() {
 }
 
 const Field kFields[] = {
-    Page(L"layout", L"Layout",
+    Page(L"layout", L"General",
          L"New windows and tabs, the address bar and the command bar, the "
          L"drive bars of This PC, what is shown at the bottom of the panel "
          L"and the mouse.",
@@ -13469,6 +13477,11 @@ const Field kFields[] = {
          L"Swipe sideways with two fingers on a precision touchpad: fingers "
          L"moving right go back, moving left go forward.",
          L"\xEFA5"),
+    Header(L"Renaming"),
+    Bool(L"noExtensionWarning", L"Turn off the change file extension warning",
+         L"Renaming a file to another extension doesn't ask \"If you change a "
+         L"file name extension, the file might become unusable\" first.",
+         L"\xE8AC"),
 
     Page(L"appearance", L"Appearance",
          L"The backdrop of the window, the content panel and its separators, "
@@ -13727,6 +13740,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"homeStyleDragImage", 1, L""},
     {L"doubleClickUp", 1, L""},
     {L"touchpadSwipe", 1, L""},
+    {L"noExtensionWarning", 0, L""},
     {L"tabsAlignment", 0, L"window"},
     {L"defaultFolder", 0, L"explorer"},
     {L"defaultFolderPath", 0, L""},
@@ -28076,6 +28090,79 @@ bool HookDirectUI() {
 bool g_overlayClassRegistered;
 
 ////////////////////////////////////////////////////////////////////////////////
+// Change file extension warning
+//
+// Like the Turn off change file extension warning mod (by m417z): the
+// confirmation shell32 shows when a rename changes a file's extension is
+// answered Yes right away ("noExtensionWarning"). Shown through
+// ShellMessageBoxW, or ShellMessageBoxInternal in newer builds; both are
+// variadic, so only the first (register) arguments are declared and the call
+// is passed on as a tail call, which keeps the rest on the stack.
+
+bool IsRenameExtensionWarning(HINSTANCE hAppInst,
+                              LPCWSTR lpcText,
+                              LPCWSTR lpcTitle,
+                              UINT fuStyle) {
+    return g_settings.noExtensionWarning && !g_unloading && hAppInst &&
+           lpcText == MAKEINTRESOURCEW(4112) &&
+           lpcTitle == MAKEINTRESOURCEW(4148) &&
+           fuStyle == (MB_ICONEXCLAMATION | MB_YESNO) &&
+           hAppInst == GetModuleHandleW(L"shell32.dll");
+}
+
+using ShellMessageBoxW_t = int(__cdecl*)(HINSTANCE hAppInst,
+                                         HWND hWnd,
+                                         LPCWSTR lpcText,
+                                         LPCWSTR lpcTitle,
+                                         UINT fuStyle);
+ShellMessageBoxW_t ShellMessageBoxW_Original;
+int __cdecl ShellMessageBoxW_Hook(HINSTANCE hAppInst,
+                                  HWND hWnd,
+                                  LPCWSTR lpcText,
+                                  LPCWSTR lpcTitle,
+                                  UINT fuStyle) {
+    if (IsRenameExtensionWarning(hAppInst, lpcText, lpcTitle, fuStyle))
+        return IDYES;
+    [[clang::musttail]] return ShellMessageBoxW_Original(
+        hAppInst, hWnd, lpcText, lpcTitle, fuStyle);
+}
+
+using ShellMessageBoxInternal_t = int(__cdecl*)(HINSTANCE hAppInst,
+                                                HWND hWnd,
+                                                DWORD dwFlags,
+                                                LPCWSTR lpcText,
+                                                LPCWSTR lpcTitle,
+                                                UINT fuStyle);
+ShellMessageBoxInternal_t ShellMessageBoxInternal_Original;
+int __cdecl ShellMessageBoxInternal_Hook(HINSTANCE hAppInst,
+                                         HWND hWnd,
+                                         DWORD dwFlags,
+                                         LPCWSTR lpcText,
+                                         LPCWSTR lpcTitle,
+                                         UINT fuStyle) {
+    if (IsRenameExtensionWarning(hAppInst, lpcText, lpcTitle, fuStyle))
+        return IDYES;
+    [[clang::musttail]] return ShellMessageBoxInternal_Original(
+        hAppInst, hWnd, dwFlags, lpcText, lpcTitle, fuStyle);
+}
+
+void HookExtensionWarning() {
+    Wh_SetFunctionHook(reinterpret_cast<void*>(ShellMessageBoxW),
+                       reinterpret_cast<void*>(ShellMessageBoxW_Hook),
+                       reinterpret_cast<void**>(&ShellMessageBoxW_Original));
+    HMODULE shlwapi = LoadLibraryExW(L"shlwapi.dll", nullptr,
+                                     LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (auto internal = shlwapi ? GetProcAddress(shlwapi,
+                                                 "ShellMessageBoxInternal")
+                                : nullptr) {
+        Wh_SetFunctionHook(
+            reinterpret_cast<void*>(internal),
+            reinterpret_cast<void*>(ShellMessageBoxInternal_Hook),
+            reinterpret_cast<void**>(&ShellMessageBoxInternal_Original));
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // Touchpad swipe navigation
 //
 // Adapted from Explorer Touchpad Swipe Navigation (by Megz, which adapted the
@@ -28608,6 +28695,7 @@ BOOL Wh_ModInit() {
     WindhawkUtils::SetFunctionHook(DoDragDrop, DoDragDrop_Hook,
                                    &DoDragDrop_Original);
 
+    HookExtensionWarning();
     HookDirectUI();
     HookExplorerFrameSymbols();
     HookFileExplorerFrameSymbols();
