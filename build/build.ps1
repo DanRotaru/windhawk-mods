@@ -268,7 +268,8 @@ function Read-YamlBlock([int]$indent) {
     while ($script:yamlPos -lt $lines.Count) {
         $l = $lines[$script:yamlPos]
         if ($l.Indent -ne $indent -or $l.Text.StartsWith('- ')) { break }
-        if ($l.Text -notmatch '^([^:]+?):(?:\s+(.*))?$') { throw "Can't parse settings line: $($l.Text)" }
+        # Localized keys ("$name:ru-RU") have a colon of their own.
+        if ($l.Text -notmatch '^(\$[A-Za-z]+:[a-z]{2}(?:-[A-Za-z]{2})?|[^:]+?):(?:\s+(.*))?$') { throw "Can't parse settings line: $($l.Text)" }
         $key = $Matches[1].Trim('"', "'")
         $value = if ($Matches.Count -gt 2) { $Matches[2] } else { $null }
         $script:yamlPos++
