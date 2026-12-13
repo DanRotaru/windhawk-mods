@@ -50,6 +50,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Double-click empty space to go up** - opens the parent folder (on the Home page: back to the folder Home was opened from).
 - **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
 - **No change file extension warning** - optionally renames files to another extension without asking first (off by default).
+- **Which program is using a file** - when File Explorer says a file or folder is in use, a second window lists the programs using it, with their full paths and the item's path, and can end them and try again, or open Task Manager.
 - **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
@@ -2566,6 +2567,51 @@ The window edits the same settings as Windhawk, so both always show the same con
     Zmiana rozszerzenia pliku przy zmianie nazwy nie wyświetla najpierw
     pytania „Jeśli zmienisz rozszerzenie nazwy pliku, plik może stać się
     bezużyteczny”
+- showFileInUse: true
+  $name: Show the program which is using a file or folder
+  $name:ru-RU: "Показывать программу, которая использует файл или папку"
+  $name:fr-FR: "Afficher le programme qui utilise un fichier ou un dossier"
+  $name:es-ES: "Mostrar el programa que usa un archivo o una carpeta"
+  $name:de-DE: "Programm anzeigen, das eine Datei oder einen Ordner verwendet"
+  $name:ro-RO: "Afișare program care folosește un fișier sau folder"
+  $name:pt-BR: "Mostrar o programa que está usando um arquivo ou pasta"
+  $name:it-IT: "Mostra il programma che sta usando un file o una cartella"
+  $name:pl-PL: "Pokazuj program, który używa pliku lub folderu"
+  $description: >-
+    When File Explorer says a file or folder is in use, a second window shows
+    which programs use it, with their paths, and can end them and try again
+  $description:ru-RU: >-
+    Когда Проводник сообщает, что файл или папка используется, второе окно
+    показывает, какие программы их используют, с их путями, и может завершить
+    их и повторить попытку
+  $description:fr-FR: >-
+    Lorsque l'Explorateur de fichiers indique qu'un fichier ou un dossier est
+    en cours d'utilisation, une seconde fenêtre affiche les programmes qui
+    l'utilisent, avec leurs chemins, et peut les arrêter et réessayer
+  $description:es-ES: >-
+    Cuando el Explorador de archivos indica que un archivo o una carpeta está
+    en uso, una segunda ventana muestra qué programas lo usan, con sus rutas,
+    y puede finalizarlos y volver a intentarlo
+  $description:de-DE: >-
+    Wenn der Datei-Explorer meldet, dass eine Datei oder ein Ordner verwendet
+    wird, zeigt ein zweites Fenster die Programme, die sie verwenden, mit
+    ihren Pfaden, und kann sie beenden und es erneut versuchen
+  $description:ro-RO: >-
+    Când Explorer de fișiere spune că un fișier sau folder este în uz, o a
+    doua fereastră arată ce programe îl folosesc, cu căile lor, și le poate
+    închide și reîncerca
+  $description:pt-BR: >-
+    Quando o Explorador de Arquivos diz que um arquivo ou pasta está em uso,
+    uma segunda janela mostra quais programas o usam, com seus caminhos, e
+    pode encerrá-los e tentar novamente
+  $description:it-IT: >-
+    Quando Esplora file indica che un file o una cartella è in uso, una
+    seconda finestra mostra quali programmi lo usano, con i loro percorsi, e
+    può terminarli e riprovare
+  $description:pl-PL: >-
+    Gdy Eksplorator plików zgłasza, że plik lub folder jest w użyciu, drugie
+    okno pokazuje, które programy go używają, wraz z ich ścieżkami, i może je
+    zakończyć oraz ponowić próbę
 - defaultFolder: explorer
   $name: Default folder
   $name:ru-RU: "Папка по умолчанию"
@@ -3421,6 +3467,10 @@ The window edits the same settings as Windhawk, so both always show the same con
 #include <oleidl.h>
 #include <propsys.h>
 #include <shlobj.h>
+#include <exdisp.h>
+#include <shldisp.h>
+#include <restartmanager.h>
+#include <tlhelp32.h>
 #include <shlwapi.h>
 #include <uxtheme.h>
 #include <vssym32.h>
@@ -3920,6 +3970,7 @@ struct Settings {
     bool doubleClickUp = true;
     bool touchpadSwipe = true;
     bool noExtensionWarning = false;
+    bool showFileInUse = true;
     bool tabsAlignPanel = false;  // The tabs start at the panel's left edge.
     bool singleWindow = false;
     int defaultFolder = 0;  // kDefaultFolder*
@@ -4281,6 +4332,7 @@ void LoadSettings() {
     s.doubleClickUp = Wh_GetIntSetting(L"doubleClickUp") != 0;
     s.touchpadSwipe = Wh_GetIntSetting(L"touchpadSwipe") != 0;
     s.noExtensionWarning = Wh_GetIntSetting(L"noExtensionWarning") != 0;
+    s.showFileInUse = Wh_GetIntSetting(L"showFileInUse") != 0;
     PCWSTR tabsAlignment = Wh_GetStringSetting(L"tabsAlignment");
     s.tabsAlignPanel = wcscmp(tabsAlignment, L"panel") == 0;
     Wh_FreeStringSetting(tabsAlignment);
@@ -16510,11 +16562,17 @@ const Field kFields[] = {
          L"Swipe sideways with two fingers on a precision touchpad: fingers "
          L"moving right go back, moving left go forward.",
          L"\xEFA5"),
-    Header(L"Renaming"),
+    Header(L"File operations"),
     Bool(L"noExtensionWarning", L"Turn off the change file extension warning",
          L"Renaming a file to another extension doesn't ask \"If you change a "
          L"file name extension, the file might become unusable\" first.",
          L"\xE8AC"),
+    Bool(L"showFileInUse", L"Show the program which is using a file or folder",
+         L"When File Explorer says a file or folder is in use, a second window "
+         L"shows which programs use it, with the paths of the programs and of "
+         L"the item. It can end them and try again, only end them, or open "
+         L"Task Manager.",
+         L"\xE7BA"),
     Header(L"Language"),
     Pick(L"language", L"Language",
          L"The language of the mod's sidebar, Home page, menus and this "
@@ -16780,6 +16838,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"doubleClickUp", 1, L""},
     {L"touchpadSwipe", 1, L""},
     {L"noExtensionWarning", 0, L""},
+    {L"showFileInUse", 1, L""},
     {L"tabsAlignment", 0, L"window"},
     {L"defaultFolder", 0, L"explorer"},
     {L"defaultFolderPath", 0, L""},
@@ -30794,6 +30853,11 @@ DWORD WINAPI GetSysColor_Hook(int index) {
     return GetSysColor_Original(index);
 }
 
+namespace FileInUse {
+void Wake();
+void Uninitialize();
+}  // namespace FileInUse
+
 using CreateWindowExW_t = decltype(&CreateWindowExW);
 CreateWindowExW_t CreateWindowExW_Original;
 HWND WINAPI CreateWindowExW_Hook(DWORD dwExStyle,
@@ -30819,6 +30883,11 @@ HWND WINAPI CreateWindowExW_Hook(DWORD dwExStyle,
         RenameBox::TryAttach(hWnd, hWndParent);
     if (hWnd)
         OnWindowCreatedForDrag(hWnd);
+    // A file operation's window: the monitor looks for its in-use prompt.
+    if (hWnd && !g_unloading && !IS_INTRESOURCE(lpClassName) &&
+        _wcsicmp(lpClassName, L"OperationStatusWindow") == 0) {
+        FileInUse::Wake();
+    }
     return hWnd;
 }
 
@@ -31248,6 +31317,2280 @@ void HookExtensionWarning() {
             reinterpret_cast<void*>(internal),
             reinterpret_cast<void*>(ShellMessageBoxInternal_Hook),
             reinterpret_cast<void**>(&ShellMessageBoxInternal_Original));
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// File in use
+//
+// When a file operation stops at File Explorer's "File In Use" or "Folder In
+// Use" prompt, a second window ("showFileInUse") lists the programs which
+// hold the item, with the full paths of the item and of the programs, and can
+// end them, end them and press Try Again, or open Task Manager. The approach
+// follows Unlock "Folder In Use" (by LyricsPortal, MIT), but runs inside
+// File Explorer:
+// - The prompt is found with UI Automation in the operation window
+//   (OperationStatusWindow): its Try Again button has the AutomationId
+//   eltInterruptRetryBtn in every display language. A monitor thread watches
+//   these windows while any exist (CreateWindowExW_Hook wakes it up).
+// - The item: to name the program in the prompt, File Explorer asks the
+//   Restart Manager about the file, so RmRegisterResources is hooked to note
+//   the paths. Otherwise (folders) the name shown in the prompt is looked up
+//   in the folders open in File Explorer and in their selections.
+// - The programs: the Restart Manager, the current folders of processes and
+//   the system handle table. File Explorer processes are left out.
+// - The window is a XAML island on a File Explorer window's thread, like the
+//   properties window, or on a thread of its own if no window is open.
+
+namespace FileInUse {
+
+namespace muxh = winrt::Microsoft::UI::Xaml::Hosting;
+using winrt::Windows::UI::Color;
+
+constexpr WCHAR kClassName[] = L"ExplorerNewLookFileInUse_" WH_MOD_ID;
+constexpr WCHAR kRetryId[] = L"eltInterruptRetryBtn";
+constexpr WCHAR kOperationClass[] = L"OperationStatusWindow";
+constexpr UINT kMsgEndDone = WM_APP + 1;
+constexpr UINT_PTR kTimerShow = 1;
+
+void Log(PCWSTR format, ...) {
+    WCHAR text[1024];
+    va_list args;
+    va_start(args, format);
+    _vsnwprintf_s(text, ARRAYSIZE(text), _TRUNCATE, format, args);
+    va_end(args);
+    Wh_Log(L"%s", text);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Restart Manager
+
+using RmStartSession_t = DWORD(WINAPI*)(DWORD*, DWORD, WCHAR[]);
+using RmRegisterResources_t = DWORD(WINAPI*)(DWORD,
+                                             UINT,
+                                             LPCWSTR[],
+                                             UINT,
+                                             RM_UNIQUE_PROCESS[],
+                                             UINT,
+                                             LPCWSTR[]);
+using RmGetList_t =
+    DWORD(WINAPI*)(DWORD, UINT*, UINT*, RM_PROCESS_INFO[], LPDWORD);
+using RmEndSession_t = DWORD(WINAPI*)(DWORD);
+
+RmStartSession_t g_rmStartSession;
+RmRegisterResources_t g_rmRegisterResources;
+RmGetList_t g_rmGetList;
+RmEndSession_t g_rmEndSession;
+RmRegisterResources_t RmRegisterResources_Original;
+
+// The paths File Explorer asked the Restart Manager about lately.
+struct RecentPath {
+    std::wstring path;
+    ULONGLONG tick;
+};
+std::mutex g_recentMutex;
+std::vector<RecentPath> g_recent;
+// Changes when File Explorer asks: a prompt is probably being shown.
+std::atomic<int> g_rmGeneration;
+HANDLE g_monitorWake;
+// Set while the mod itself asks, so that its own paths aren't noted.
+thread_local bool t_ownQuery;
+
+DWORD WINAPI RmRegisterResources_Hook(DWORD session,
+                                      UINT nFiles,
+                                      LPCWSTR files[],
+                                      UINT nApplications,
+                                      RM_UNIQUE_PROCESS applications[],
+                                      UINT nServices,
+                                      LPCWSTR services[]) {
+    if (nFiles && files && !t_ownQuery && !g_unloading &&
+        g_settings.showFileInUse) {
+        ULONGLONG now = GetTickCount64();
+        std::lock_guard<std::mutex> lock(g_recentMutex);
+        for (UINT i = 0; i < nFiles && i < 64; i++) {
+            if (files[i] && *files[i]) {
+                g_recent.push_back({files[i], now});
+                Log(L"File in use: Restart Manager asked about %s", files[i]);
+            }
+        }
+        if (g_recent.size() > 64)
+            g_recent.erase(g_recent.begin(), g_recent.end() - 64);
+        g_rmGeneration++;
+        if (g_monitorWake)
+            SetEvent(g_monitorWake);
+    }
+    return RmRegisterResources_Original(session, nFiles, files, nApplications,
+                                        applications, nServices, services);
+}
+
+void HookDirectUiPrompt();
+
+void Hook() {
+    HookDirectUiPrompt();
+    HMODULE rm = LoadLibraryExW(L"rstrtmgr.dll", nullptr,
+                                LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!rm)
+        return;
+    g_rmStartSession = reinterpret_cast<RmStartSession_t>(
+        GetProcAddress(rm, "RmStartSession"));
+    g_rmRegisterResources = reinterpret_cast<RmRegisterResources_t>(
+        GetProcAddress(rm, "RmRegisterResources"));
+    g_rmGetList =
+        reinterpret_cast<RmGetList_t>(GetProcAddress(rm, "RmGetList"));
+    g_rmEndSession =
+        reinterpret_cast<RmEndSession_t>(GetProcAddress(rm, "RmEndSession"));
+    if (g_rmRegisterResources) {
+        Wh_SetFunctionHook(
+            reinterpret_cast<void*>(g_rmRegisterResources),
+            reinterpret_cast<void*>(RmRegisterResources_Hook),
+            reinterpret_cast<void**>(&RmRegisterResources_Original));
+    }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The prompt, through DirectUI
+//
+// The operation window is DirectUI (dui70.dll). The prompt's elements have
+// IDs: eltInterruptRetryBtn (Try Again), eltItemName, eltInterruptDescription
+// (the same in every display language). UI Automation can't be used: inside
+// File Explorer it doesn't reach the DirectUI elements. The elements are only
+// touched on the window's own thread.
+
+using StrToID_t = ATOM(WINAPI*)(LPCWSTR);
+using Element_FindDescendent_t = void*(WINAPI*)(void* element, ATOM id);
+using Element_GetBool_t = bool(WINAPI*)(void* element);
+using Element_GetInt_t = int(WINAPI*)(void* element);
+using Element_GetContentString_t = PCWSTR(WINAPI*)(void* element,
+                                                   void** value);
+using HWNDElement_GetHWND_t = HWND(WINAPI*)(void* element);
+using Element_DefaultAction_t = HRESULT(WINAPI*)(void* element);
+
+StrToID_t g_strToId;
+Element_FindDescendent_t g_findDescendent;
+Element_GetBool_t g_getVisible;
+Element_GetInt_t g_getWidth;
+Element_GetContentString_t g_getContentString;
+HWNDElement_GetHWND_t g_hwndElementGetHwnd;
+using Element_GetID_t = ATOM(WINAPI*)(void* element);
+Element_GetID_t g_getId;
+void (*g_valueRelease)(void*);
+// The slot of DefaultAction in DirectUI elements' vtables.
+int g_defaultActionSlot = -1;
+
+void HookDirectUiPrompt() {
+    HMODULE dui = LoadLibraryExW(L"dui70.dll", nullptr,
+                                 LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!dui)
+        return;
+    g_strToId = reinterpret_cast<StrToID_t>(GetProcAddress(dui, "StrToID"));
+    g_findDescendent = reinterpret_cast<Element_FindDescendent_t>(
+        GetProcAddress(dui, "?FindDescendent@Element@DirectUI@@QEAAPEAV12@G@Z"));
+    g_getVisible = reinterpret_cast<Element_GetBool_t>(
+        GetProcAddress(dui, "?GetVisible@Element@DirectUI@@QEAA_NXZ"));
+    g_getWidth = reinterpret_cast<Element_GetInt_t>(
+        GetProcAddress(dui, "?GetWidth@Element@DirectUI@@QEAAHXZ"));
+    g_getContentString = reinterpret_cast<Element_GetContentString_t>(
+        GetProcAddress(dui, "?GetContentString@Element@DirectUI@@QEAAPEBGPEAPEAVValue@2@@Z"));
+    g_hwndElementGetHwnd = reinterpret_cast<HWNDElement_GetHWND_t>(
+        GetProcAddress(dui, "?GetHWND@HWNDElement@DirectUI@@UEAAPEAUHWND__@@XZ"));
+    g_getId = reinterpret_cast<Element_GetID_t>(
+        GetProcAddress(dui, "?GetID@Element@DirectUI@@QEAAGXZ"));
+    g_valueRelease = reinterpret_cast<void (*)(void*)>(
+        GetProcAddress(dui, "?Release@Value@DirectUI@@QEAAXXZ"));
+    // Button::DefaultAction (which clicks) in Button's vtable.
+    auto* vtable = reinterpret_cast<void**>(
+        GetProcAddress(dui, "??_7Button@DirectUI@@6B@"));
+    void* defaultAction = reinterpret_cast<void*>(
+        GetProcAddress(dui, "?DefaultAction@Button@DirectUI@@UEAAJXZ"));
+    if (vtable && defaultAction) {
+        for (int i = 0; i < 400; i++) {
+            if (vtable[i] == defaultAction) {
+                g_defaultActionSlot = i;
+                break;
+            }
+        }
+    }
+    Log(L"File in use: DirectUI %d%d%d%d%d%d, DefaultAction slot %d",
+        g_strToId != nullptr, g_findDescendent != nullptr,
+        g_getVisible != nullptr, g_getWidth != nullptr,
+        g_getContentString != nullptr, g_hwndElementGetHwnd != nullptr,
+        g_defaultActionSlot);
+}
+
+bool IsReadable(void const* p, size_t size) {
+    MEMORY_BASIC_INFORMATION info;
+    if (!p || !VirtualQuery(p, &info, sizeof(info)) ||
+        info.State != MEM_COMMIT ||
+        (info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) ||
+        !(info.Protect & (PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY |
+                          PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE))) {
+        return false;
+    }
+    auto end = reinterpret_cast<BYTE const*>(info.BaseAddress) +
+               info.RegionSize;
+    return reinterpret_cast<BYTE const*>(p) + size <= end;
+}
+
+// The HWNDElement of a DirectUIHWND window, checked: its vtable is in a
+// module and it says it belongs to the window.
+void* RootElement(HWND dui) {
+    if (!g_hwndElementGetHwnd)
+        return nullptr;
+    for (int which = 0; which < 2; which++) {
+        void* p = reinterpret_cast<void*>(
+            which == 0 ? GetWindowLongPtrW(dui, GWLP_USERDATA)
+                       : (GetClassLongPtrW(dui, GCL_CBWNDEXTRA) >= 8
+                              ? GetWindowLongPtrW(dui, 0)
+                              : 0));
+        if (!IsReadable(p, 0x100))
+            continue;
+        void* vtable = *reinterpret_cast<void**>(p);
+        HMODULE module = nullptr;
+        if (!IsReadable(vtable, sizeof(void*)) ||
+            !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                    GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                static_cast<LPCWSTR>(vtable), &module)) {
+            continue;
+        }
+        if (g_hwndElementGetHwnd(p) == dui)
+            return p;
+    }
+    return nullptr;
+}
+
+struct PromptQuery {
+    bool debug = false;
+    bool press = false;
+    bool pressed = false;
+    std::wstring description;  // The prompt's message.
+    bool found = false;
+    std::vector<std::wstring> texts;
+};
+
+thread_local bool t_debugPrompt;
+thread_local int t_walked;
+
+// Depth first through the children (FindDescendent doesn't reach the
+// prompt's elements).
+void* WalkFind(void* element, ATOM atom, int depth) {
+    if (!element || depth > 60 || t_walked > 20000)
+        return nullptr;
+    t_walked++;
+    ATOM elementId = g_getId(element);
+    if (elementId == atom)
+        return element;
+    void* value = nullptr;
+    void* children = Element_GetChildren(element, &value);
+    void* found = nullptr;
+    if (children) {
+        DWORD header = *reinterpret_cast<DWORD*>(children);
+        DWORD count = std::min<DWORD>(header & 0x0FFFFFFF, 10000);
+        void** items =
+            (header & 0x10000000)
+                ? *reinterpret_cast<void***>(static_cast<BYTE*>(children) + 8)
+                : reinterpret_cast<void**>(static_cast<BYTE*>(children) + 8);
+        for (DWORD i = 0; items && i < count && !found; i++)
+            found = WalkFind(items[i], atom, depth + 1);
+    }
+    if (value && Value_Release)
+        Value_Release(value);
+    return found;
+}
+
+void* FindElement(void* root, PCWSTR id) {
+    ATOM atom = g_strToId(id);
+    if (!atom)
+        return nullptr;
+    if (void* element = g_findDescendent(root, atom))
+        return element;
+    if (!g_getId || !Element_GetChildren)
+        return nullptr;
+    t_walked = 0;
+    void* element = WalkFind(root, atom, 0);
+    return element;
+}
+
+std::wstring ContentString(void* element) {
+    if (!element || !g_getContentString)
+        return L"";
+    void* value = nullptr;
+    PCWSTR text = g_getContentString(element, &value);
+    std::wstring result = text ? text : L"";
+    if (value && g_valueRelease)
+        g_valueRelease(value);
+    return result;
+}
+
+// UI Automation on the window's own thread: from other threads of this
+// process it doesn't reach the DirectUI elements.
+winrt::com_ptr<IUIAutomationElement> FindById(IUIAutomation* automation,
+                                              IUIAutomationElement* root,
+                                              PCWSTR id) {
+    VARIANT value;
+    VariantInit(&value);
+    value.vt = VT_BSTR;
+    value.bstrVal = SysAllocString(id);
+    winrt::com_ptr<IUIAutomationCondition> condition;
+    HRESULT hr = automation->CreatePropertyCondition(
+        UIA_AutomationIdPropertyId, value, condition.put());
+    VariantClear(&value);
+    winrt::com_ptr<IUIAutomationElement> element;
+    if (SUCCEEDED(hr))
+        root->FindFirst(TreeScope_Descendants, condition.get(), element.put());
+    return element;
+}
+
+void QueryPromptUiaOnThread(HWND operation, PromptQuery& query) {
+    winrt::com_ptr<IUIAutomation> automation;
+    winrt::com_ptr<IUIAutomationElement> root;
+    if (FAILED(CoCreateInstance(kClsidCUIAutomation, nullptr,
+                                CLSCTX_INPROC_SERVER, __uuidof(IUIAutomation),
+                                automation.put_void())) ||
+        FAILED(automation->ElementFromHandle(operation, root.put())) ||
+        !root) {
+        return;
+    }
+    auto button = FindById(automation.get(), root.get(), kRetryId);
+    BOOL offscreen = TRUE;
+    if (button)
+        button->get_CurrentIsOffscreen(&offscreen);
+    if (!button || offscreen)
+        return;
+    query.found = true;
+    for (PCWSTR id : {L"eltItemName", L"eltInterruptDescription"}) {
+        auto element = FindById(automation.get(), root.get(), id);
+        BSTR name = nullptr;
+        if (element && SUCCEEDED(element->get_CurrentName(&name)) && name) {
+            if (*name) {
+                query.texts.push_back(name);
+                if (wcscmp(id, L"eltInterruptDescription") == 0)
+                    query.description = name;
+            }
+            SysFreeString(name);
+        }
+    }
+    if (query.press) {
+        winrt::com_ptr<IUIAutomationInvokePattern> invoke;
+        HRESULT hr = button->GetCurrentPatternAs(UIA_InvokePatternId,
+                                                 IID_PPV_ARGS(invoke.put()));
+        if (SUCCEEDED(hr) && invoke)
+            hr = invoke->Invoke();
+        Log(L"File in use: Try Again pressed: %08X",
+            static_cast<unsigned>(hr));
+        query.pressed = SUCCEEDED(hr) && invoke;
+    }
+}
+
+// On the window's thread.
+void QueryPromptOnThread(HWND operation, PromptQuery& query) {
+    // UI Automation first; DirectUI's own lookup as a fallback.
+    QueryPromptUiaOnThread(operation, query);
+    if (query.found)
+        return;
+    struct Ctx {
+        PromptQuery* query;
+    } ctx{&query};
+    EnumChildWindows(
+        operation,
+        [](HWND child, LPARAM lParam) -> BOOL {
+            auto& query = *reinterpret_cast<Ctx*>(lParam)->query;
+            if (!IsWindowClass(child, L"DirectUIHWND"))
+                return TRUE;
+            void* root = RootElement(child);
+            if (!root)
+                return TRUE;
+            void* button = FindElement(root, kRetryId);
+            if (!button || !g_getVisible(button) || g_getWidth(button) <= 0)
+                return TRUE;
+            query.found = true;
+            for (PCWSTR id : {L"eltItemName", L"eltInterruptDescription"}) {
+                std::wstring text = ContentString(FindElement(root, id));
+                if (!text.empty()) {
+                    if (wcscmp(id, L"eltInterruptDescription") == 0)
+                        query.description = text;
+                    query.texts.push_back(std::move(text));
+                }
+            }
+            if (query.press && g_defaultActionSlot >= 0) {
+                auto* vtable = *reinterpret_cast<void***>(button);
+                auto action = reinterpret_cast<Element_DefaultAction_t>(
+                    vtable[g_defaultActionSlot]);
+                HRESULT hr = action(button);
+                Log(L"File in use: Try Again pressed: %08X",
+                    static_cast<unsigned>(hr));
+            }
+            return FALSE;
+        },
+        reinterpret_cast<LPARAM>(&ctx));
+}
+
+// Like RunFromWindowThread, but gives up if the thread doesn't answer.
+bool QueryPrompt(HWND operation, PromptQuery& query) {
+    if (!g_strToId || !g_findDescendent || !g_getVisible || !g_getWidth ||
+        !IsWindow(operation)) {
+        return false;
+    }
+    static const UINT message =
+        RegisterWindowMessageW(L"ExplorerNewLookFileInUse_" WH_MOD_ID);
+    struct Param {
+        HWND operation;
+        PromptQuery* query;
+        bool debug;
+    } param{operation, &query, query.debug};
+    DWORD thread = GetWindowThreadProcessId(operation, nullptr);
+    if (!thread)
+        return false;
+    HHOOK hook = SetWindowsHookExW(
+        WH_CALLWNDPROC,
+        [](int code, WPARAM wParam, LPARAM lParam) -> LRESULT {
+            auto* cwp = reinterpret_cast<CWPSTRUCT*>(lParam);
+            if (code == HC_ACTION && cwp->message == message &&
+                cwp->wParam == 0x46495521 /* "FIU!" */) {
+                auto* param = reinterpret_cast<Param*>(cwp->lParam);
+                t_debugPrompt = param->debug;
+                QueryPromptOnThread(param->operation, *param->query);
+                t_debugPrompt = false;
+            }
+            return CallNextHookEx(nullptr, code, wParam, lParam);
+        },
+        nullptr, thread);
+    if (!hook)
+        return false;
+    DWORD_PTR result = 0;
+    bool ok = SendMessageTimeoutW(operation, message, 0x46495521,
+                                  reinterpret_cast<LPARAM>(&param),
+                                  SMTO_ABORTIFHUNG, 3000, &result) != 0;
+    UnhookWindowsHookEx(hook);
+    return ok;
+}
+
+bool IsPromptShown(HWND operation,
+                   std::vector<std::wstring>* texts = nullptr,
+                   std::wstring* description = nullptr) {
+    PromptQuery query;
+    query.debug = texts != nullptr;
+    QueryPrompt(operation, query);
+    if (texts)
+        *texts = std::move(query.texts);
+    if (description)
+        *description = std::move(query.description);
+    return query.found;
+}
+
+void PressRetry(HWND operation) {
+    PromptQuery query;
+    query.press = true;
+    QueryPrompt(operation, query);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The item and the programs using it
+
+struct Blocker {
+    DWORD pid = 0;
+    std::wstring name;  // The app's name, or the program's file name.
+    std::wstring path;  // The program.
+    std::wstring held;  // The file or folder it has open, if known.
+    HANDLE process = nullptr;
+    bool canEnd = false;
+    bool ended = false;
+};
+
+struct Session {
+    HWND operation = nullptr;
+    std::vector<std::wstring> texts;
+    std::wstring description;  // File Explorer's message in the prompt.
+    std::vector<std::wstring> targets;
+    bool folder = false;
+    std::vector<Blocker> blockers;  // Changed on the window's thread only.
+    std::atomic<HWND> ui{nullptr};
+    std::atomic<bool> gone{false};     // The prompt was closed.
+    std::atomic<bool> retried{false};  // Try Again was pressed by the mod.
+    std::atomic<ULONGLONG> retriedAt{0};
+    std::mutex failedMutex;
+    std::vector<std::wstring> failed;  // Couldn't be ended (last attempt).
+
+    ~Session() {
+        for (auto& blocker : blockers) {
+            if (blocker.process)
+                CloseHandle(blocker.process);
+        }
+    }
+};
+
+bool PathStartsWith(std::wstring path, std::wstring root) {
+    while (path.size() > 3 && path.back() == L'\\')
+        path.pop_back();
+    while (root.size() > 3 && root.back() == L'\\')
+        root.pop_back();
+    if (root.empty() || path.size() < root.size() ||
+        _wcsnicmp(path.c_str(), root.c_str(), root.size()) != 0) {
+        return false;
+    }
+    return path.size() == root.size() || path[root.size()] == L'\\' ||
+           root.back() == L'\\';
+}
+
+std::wstring ProcessImagePath(HANDLE process) {
+    WCHAR path[MAX_PATH * 2];
+    DWORD size = ARRAYSIZE(path);
+    if (!process || !QueryFullProcessImageNameW(process, 0, path, &size))
+        return L"";
+    return path;
+}
+
+// The program's description ("Windows PowerShell"), or its file name.
+std::wstring ProgramName(std::wstring const& path, std::wstring fallback) {
+    static const PROPERTYKEY kFileDescription = {
+        {0x0CEF7D53,
+         0xFA64,
+         0x11D1,
+         {0xA2, 0x03, 0x00, 0x00, 0xF8, 0x1F, 0xED, 0xEE}},
+        3};
+    if (!path.empty()) {
+        winrt::com_ptr<IShellItem2> item;
+        PWSTR description = nullptr;
+        if (SUCCEEDED(SHCreateItemFromParsingName(path.c_str(), nullptr,
+                                                  IID_PPV_ARGS(item.put()))) &&
+            SUCCEEDED(item->GetString(kFileDescription, &description)) &&
+            description) {
+            std::wstring result = Trimmed(description);
+            CoTaskMemFree(description);
+            if (!result.empty())
+                return result;
+        }
+        if (fallback.empty())
+            fallback = PathFindFileNameW(path.c_str());
+    }
+    return fallback;
+}
+
+// File Explorer processes (this one included) are never listed: ending them
+// would end the desktop and the taskbar too.
+std::set<DWORD> ExcludedProcesses() {
+    std::set<DWORD> excluded{GetCurrentProcessId()};
+    WCHAR self[MAX_PATH * 2];
+    DWORD selfLength = GetModuleFileNameW(nullptr, self, ARRAYSIZE(self));
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return excluded;
+    PROCESSENTRY32W entry{sizeof(entry)};
+    for (BOOL more = Process32FirstW(snapshot, &entry); more;
+         more = Process32NextW(snapshot, &entry)) {
+        if (_wcsicmp(entry.szExeFile, L"explorer.exe") != 0)
+            continue;
+        HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                                     entry.th32ProcessID);
+        std::wstring path = ProcessImagePath(process);
+        if (process)
+            CloseHandle(process);
+        // Unknown: left out too, to be safe.
+        if (path.empty() || !selfLength || _wcsicmp(path.c_str(), self) == 0)
+            excluded.insert(entry.th32ProcessID);
+    }
+    CloseHandle(snapshot);
+    return excluded;
+}
+
+HANDLE OpenBlocker(DWORD pid, DWORD extra, bool& canEnd) {
+    HANDLE process = OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE |
+                                     PROCESS_QUERY_LIMITED_INFORMATION | extra,
+                                 FALSE, pid);
+    canEnd = process != nullptr;
+    if (!process) {
+        process = OpenProcess(
+            SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | extra, FALSE,
+            pid);
+    }
+    return process;
+}
+
+// Takes `process` (closed if the program is listed already).
+void AddBlocker(std::vector<Blocker>& blockers,
+                DWORD pid,
+                std::wstring const& name,
+                HANDLE process,
+                bool canEnd,
+                std::wstring const& held) {
+    for (auto& blocker : blockers) {
+        if (blocker.pid == pid) {
+            if (blocker.held.empty())
+                blocker.held = held;
+            if (blocker.name.empty())
+                blocker.name = name;
+            if (process)
+                CloseHandle(process);
+            return;
+        }
+    }
+    Blocker blocker;
+    blocker.pid = pid;
+    blocker.name = name;
+    blocker.process = process;
+    blocker.canEnd = canEnd && process;
+    blocker.held = held;
+    blockers.push_back(std::move(blocker));
+}
+
+void CollectFiles(std::wstring const& path,
+                  std::vector<std::wstring>& files,
+                  size_t limit) {
+    DWORD attributes = GetFileAttributesW(path.c_str());
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+        return;
+    files.push_back(path);
+    if (!(attributes & FILE_ATTRIBUTE_DIRECTORY))
+        return;
+    std::vector<std::wstring> stack{path};
+    while (!stack.empty() && files.size() < limit && !g_unloading) {
+        std::wstring folder = stack.back();
+        stack.pop_back();
+        WIN32_FIND_DATAW data;
+        HANDLE find = FindFirstFileExW((folder + L"\\*").c_str(),
+                                       FindExInfoBasic, &data,
+                                       FindExSearchNameMatch, nullptr,
+                                       FIND_FIRST_EX_LARGE_FETCH);
+        if (find == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            if (!wcscmp(data.cFileName, L".") || !wcscmp(data.cFileName, L".."))
+                continue;
+            std::wstring full = folder + L"\\" + data.cFileName;
+            files.push_back(full);
+            if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                !(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                stack.push_back(full);
+            }
+        } while (files.size() < limit && FindNextFileW(find, &data));
+        FindClose(find);
+    }
+}
+
+void FindWithRestartManager(std::vector<std::wstring> const& files,
+                            std::wstring const& held,
+                            std::set<DWORD> const& excluded,
+                            std::vector<Blocker>& blockers) {
+    if (!g_rmStartSession || !g_rmRegisterResources || !g_rmGetList ||
+        !g_rmEndSession || files.empty()) {
+        return;
+    }
+    DWORD session = 0;
+    WCHAR key[CCH_RM_SESSION_KEY + 1] = {};
+    if (g_rmStartSession(&session, 0, key) != ERROR_SUCCESS)
+        return;
+    t_ownQuery = true;
+    for (size_t i = 0; i < files.size(); i += 500) {
+        std::vector<LPCWSTR> batch;
+        for (size_t j = i; j < files.size() && j < i + 500; j++)
+            batch.push_back(files[j].c_str());
+        g_rmRegisterResources(session, static_cast<UINT>(batch.size()),
+                              batch.data(), 0, nullptr, 0, nullptr);
+    }
+    t_ownQuery = false;
+    UINT needed = 0;
+    UINT count = 0;
+    DWORD reasons = 0;
+    std::vector<RM_PROCESS_INFO> info;
+    DWORD result = g_rmGetList(session, &needed, &count, nullptr, &reasons);
+    if (result == ERROR_MORE_DATA && needed) {
+        info.resize(needed);
+        count = needed;
+        result = g_rmGetList(session, &needed, &count, info.data(), &reasons);
+        if (result != ERROR_SUCCESS)
+            count = 0;
+    } else {
+        count = 0;
+    }
+    for (UINT i = 0; i < count; i++) {
+        DWORD pid = info[i].Process.dwProcessId;
+        if (pid <= 4 || excluded.count(pid))
+            continue;
+        bool canEnd = false;
+        HANDLE process = OpenBlocker(pid, 0, canEnd);
+        if (process) {
+            // Not a later process with the same id.
+            FILETIME created, exited, kernel, user;
+            if (!GetProcessTimes(process, &created, &exited, &kernel, &user) ||
+                CompareFileTime(&created, &info[i].Process.ProcessStartTime)) {
+                CloseHandle(process);
+                continue;
+            }
+        }
+        AddBlocker(blockers, pid, info[i].strAppName, process, canEnd, held);
+    }
+    g_rmEndSession(session);
+}
+
+using NtQueryInformationProcess_t =
+    LONG(NTAPI*)(HANDLE, ULONG, PVOID, ULONG, PULONG);
+
+// The current folder of a process, read from its PEB.
+bool ProcessCurrentFolder(HANDLE process, std::wstring& folder) {
+    auto query = reinterpret_cast<NtQueryInformationProcess_t>(GetProcAddress(
+        GetModuleHandleW(L"ntdll.dll"), "NtQueryInformationProcess"));
+    if (!query)
+        return false;
+    auto read = [&](ULONG_PTR address, void* data, SIZE_T size) {
+        return ReadProcessMemory(process, reinterpret_cast<LPCVOID>(address),
+                                 data, size, nullptr) != 0;
+    };
+    BOOL wow64 = FALSE;
+    IsWow64Process(process, &wow64);
+    if (!wow64) {
+        struct {
+            PVOID reserved1;
+            PVOID peb;
+            PVOID reserved2[2];
+            ULONG_PTR pid;
+            PVOID reserved3;
+        } basic{};
+        if (query(process, 0 /* ProcessBasicInformation */, &basic,
+                  sizeof(basic), nullptr) < 0 ||
+            !basic.peb) {
+            return false;
+        }
+        ULONG_PTR parameters = 0;
+        if (!read(reinterpret_cast<ULONG_PTR>(basic.peb) + 0x20, &parameters,
+                  sizeof(parameters)) ||
+            !parameters) {
+            return false;
+        }
+        struct {
+            USHORT length;
+            USHORT maximumLength;
+            ULONG pad;
+            ULONG_PTR buffer;
+        } string{};
+        if (!read(parameters + 0x38, &string, sizeof(string)) ||
+            !string.buffer || !string.length) {
+            return false;
+        }
+        folder.assign(string.length / sizeof(WCHAR), L'\0');
+        return read(string.buffer, folder.data(), string.length);
+    }
+    ULONG_PTR peb32 = 0;
+    if (query(process, 26 /* ProcessWow64Information */, &peb32,
+              sizeof(peb32), nullptr) < 0 ||
+        !peb32) {
+        return false;
+    }
+    ULONG parameters = 0;
+    if (!read(peb32 + 0x10, &parameters, sizeof(parameters)) || !parameters)
+        return false;
+    struct {
+        USHORT length;
+        USHORT maximumLength;
+        ULONG buffer;
+    } string{};
+    if (!read(parameters + 0x24, &string, sizeof(string)) || !string.buffer ||
+        !string.length) {
+        return false;
+    }
+    folder.assign(string.length / sizeof(WCHAR), L'\0');
+    return read(string.buffer, folder.data(), string.length);
+}
+
+void FindByCurrentFolder(std::wstring const& root,
+                         std::set<DWORD> const& excluded,
+                         std::vector<Blocker>& blockers) {
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return;
+    PROCESSENTRY32W entry{sizeof(entry)};
+    for (BOOL more = Process32FirstW(snapshot, &entry); more && !g_unloading;
+         more = Process32NextW(snapshot, &entry)) {
+        DWORD pid = entry.th32ProcessID;
+        if (pid <= 4 || excluded.count(pid))
+            continue;
+        bool canEnd = false;
+        HANDLE process = OpenBlocker(
+            pid, PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, canEnd);
+        if (!process)
+            continue;
+        std::wstring folder;
+        if (ProcessCurrentFolder(process, folder) &&
+            PathStartsWith(folder, root)) {
+            while (folder.size() > 3 && folder.back() == L'\\')
+                folder.pop_back();
+            AddBlocker(blockers, pid, L"", process, canEnd, folder);
+        } else {
+            CloseHandle(process);
+        }
+    }
+    CloseHandle(snapshot);
+}
+
+// The system handle table, on a thread of its own: a file handle can block
+// the calls that read its path (e.g. a synchronous pipe), and then the thread
+// is left behind. It keeps a reference to the module.
+struct HandleScan {
+    std::vector<std::wstring> roots;
+    std::set<DWORD> excluded;
+    std::vector<Blocker> found;
+    std::atomic<bool> cancel{false};
+    HANDLE done = nullptr;
+    ~HandleScan() {
+        for (auto& blocker : found) {
+            if (blocker.process)
+                CloseHandle(blocker.process);
+        }
+        if (done)
+            CloseHandle(done);
+    }
+};
+
+using NtQuerySystemInformation_t = LONG(NTAPI*)(ULONG, PVOID, ULONG, PULONG);
+
+struct HandleEntry {
+    PVOID object;
+    ULONG_PTR pid;
+    ULONG_PTR handle;
+    ULONG access;
+    USHORT backTrace;
+    USHORT type;
+    ULONG attributes;
+    ULONG reserved;
+};
+
+void ScanHandles(HandleScan& job) {
+    auto query = reinterpret_cast<NtQuerySystemInformation_t>(GetProcAddress(
+        GetModuleHandleW(L"ntdll.dll"), "NtQuerySystemInformation"));
+    if (!query)
+        return;
+    std::map<DWORD, std::wstring> names;
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot != INVALID_HANDLE_VALUE) {
+        PROCESSENTRY32W entry{sizeof(entry)};
+        for (BOOL more = Process32FirstW(snapshot, &entry); more;
+             more = Process32NextW(snapshot, &entry)) {
+            names[entry.th32ProcessID] = entry.szExeFile;
+        }
+        CloseHandle(snapshot);
+    }
+
+    // A file handle of this process, to learn the file object type's index.
+    WCHAR self[MAX_PATH];
+    GetModuleFileNameW(nullptr, self, ARRAYSIZE(self));
+    HANDLE probe = CreateFileW(
+        self, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        nullptr, OPEN_EXISTING, 0, nullptr);
+    if (probe == INVALID_HANDLE_VALUE)
+        return;
+    std::vector<BYTE> buffer;
+    ULONG size = 1 << 20;
+    bool ok = false;
+    for (int i = 0; i < 12 && !job.cancel; i++) {
+        buffer.resize(size);
+        ULONG returned = 0;
+        LONG status = query(64 /* SystemExtendedHandleInformation */,
+                            buffer.data(), size, &returned);
+        if (status == static_cast<LONG>(0xC0000004)) {
+            size = std::max<ULONG>(size * 2, returned + (1 << 16));
+            continue;
+        }
+        ok = status >= 0;
+        break;
+    }
+    if (!ok) {
+        CloseHandle(probe);
+        return;
+    }
+    ULONG_PTR count = *reinterpret_cast<ULONG_PTR*>(buffer.data());
+    auto* entries =
+        reinterpret_cast<HandleEntry*>(buffer.data() + 2 * sizeof(ULONG_PTR));
+    DWORD selfPid = GetCurrentProcessId();
+    int fileType = -1;
+    for (ULONG_PTR i = 0; i < count; i++) {
+        if (entries[i].pid == selfPid &&
+            entries[i].handle == reinterpret_cast<ULONG_PTR>(probe)) {
+            fileType = entries[i].type;
+            break;
+        }
+    }
+    CloseHandle(probe);
+    if (fileType < 0)
+        return;
+
+    struct Opened {
+        HANDLE process;
+        bool canEnd;
+    };
+    std::map<DWORD, Opened> opened;
+    std::set<DWORD> failed;
+    std::set<DWORD> found;
+    for (ULONG_PTR i = 0; i < count && !job.cancel; i++) {
+        HandleEntry const& entry = entries[i];
+        DWORD pid = static_cast<DWORD>(entry.pid);
+        if (entry.type != fileType || pid <= 4 || job.excluded.count(pid) ||
+            found.count(pid) || failed.count(pid)) {
+            continue;
+        }
+        // Access masks of synchronous pipes, which can block.
+        if (entry.access == 0x0012019f || entry.access == 0x001a019f ||
+            entry.access == 0x00120189 || entry.access == 0x00100000) {
+            continue;
+        }
+        auto it = opened.find(pid);
+        if (it == opened.end()) {
+            bool canEnd = false;
+            HANDLE process = OpenBlocker(pid, PROCESS_DUP_HANDLE, canEnd);
+            if (!process) {
+                failed.insert(pid);
+                continue;
+            }
+            it = opened.emplace(pid, Opened{process, canEnd}).first;
+        }
+        HANDLE copy = nullptr;
+        if (!DuplicateHandle(it->second.process,
+                             reinterpret_cast<HANDLE>(entry.handle),
+                             GetCurrentProcess(), &copy, 0, FALSE,
+                             DUPLICATE_SAME_ACCESS) ||
+            !copy) {
+            continue;
+        }
+        if (GetFileType(copy) == FILE_TYPE_DISK) {
+            WCHAR path[1024];
+            DWORD length = GetFinalPathNameByHandleW(copy, path, ARRAYSIZE(path),
+                                                     VOLUME_NAME_DOS);
+            if (length > 0 && length < ARRAYSIZE(path)) {
+                std::wstring p = path;
+                if (p.starts_with(L"\\\\?\\UNC\\"))
+                    p = L"\\\\" + p.substr(8);
+                else if (p.starts_with(L"\\\\?\\"))
+                    p = p.substr(4);
+                for (auto const& root : job.roots) {
+                    if (PathStartsWith(p, root)) {
+                        auto name = names.find(pid);
+                        Blocker blocker;
+                        blocker.pid = pid;
+                        blocker.name =
+                            name != names.end() ? name->second : L"";
+                        blocker.process = it->second.process;
+                        blocker.canEnd = it->second.canEnd;
+                        blocker.held = p;
+                        job.found.push_back(std::move(blocker));
+                        opened.erase(it);
+                        found.insert(pid);
+                        break;
+                    }
+                }
+            }
+        }
+        CloseHandle(copy);
+    }
+    for (auto& [pid, process] : opened)
+        CloseHandle(process.process);
+}
+
+DWORD WINAPI HandleScanThread(LPVOID param) {
+    auto* holder = static_cast<std::shared_ptr<HandleScan>*>(param);
+    std::shared_ptr<HandleScan> job = std::move(*holder);
+    delete holder;
+    ScanHandles(*job);
+    SetEvent(job->done);
+    job.reset();
+    FreeLibraryAndExitThread(GetCurrentModuleHandle(), 0);
+}
+
+void FindByHandles(std::vector<std::wstring> const& roots,
+                   std::set<DWORD> const& excluded,
+                   std::vector<Blocker>& blockers) {
+    auto job = std::make_shared<HandleScan>();
+    job->roots = roots;
+    job->excluded = excluded;
+    job->done = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    HMODULE module = nullptr;
+    if (!job->done ||
+        !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
+                            reinterpret_cast<LPCWSTR>(&FindByHandles),
+                            &module)) {
+        return;
+    }
+    auto* holder = new std::shared_ptr<HandleScan>(job);
+    HANDLE thread =
+        CreateThread(nullptr, 0, HandleScanThread, holder, 0, nullptr);
+    if (!thread) {
+        delete holder;
+        FreeLibrary(module);
+        return;
+    }
+    CloseHandle(thread);
+    // Up to 8 seconds; unloading doesn't wait.
+    for (int i = 0; i < 80 && !g_unloading; i++) {
+        if (WaitForSingleObject(job->done, 100) == WAIT_OBJECT_0)
+            break;
+    }
+    if (WaitForSingleObject(job->done, 0) != WAIT_OBJECT_0) {
+        job->cancel = true;
+        Log(L"File in use: the handle scan timed out");
+        return;
+    }
+    for (auto& blocker : job->found) {
+        AddBlocker(blockers, blocker.pid, blocker.name, blocker.process,
+                   blocker.canEnd, blocker.held);
+        blocker.process = nullptr;
+    }
+}
+
+bool IsFileNameText(std::wstring const& text) {
+    return !text.empty() && text.size() < MAX_PATH &&
+           text.find_first_of(L"\\/:*?\"<>|\r\n\t") == std::wstring::npos &&
+           text != L"." && text != L"..";
+}
+
+// The prompt shows the name, without the extension if extensions are hidden.
+bool NameMatches(std::wstring const& path,
+                 std::vector<std::wstring> const& texts) {
+    PCWSTR name = PathFindFileNameW(path.c_str());
+    PCWSTR extension = PathFindExtensionW(name);
+    std::wstring stem(name, extension - name);
+    for (auto const& text : texts) {
+        if (_wcsicmp(text.c_str(), name) == 0 ||
+            (!stem.empty() && _wcsicmp(text.c_str(), stem.c_str()) == 0)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void AddUnique(std::vector<std::wstring>& paths, std::wstring path) {
+    while (path.size() > 3 && path.back() == L'\\')
+        path.pop_back();
+    for (auto const& existing : paths) {
+        if (_wcsicmp(existing.c_str(), path.c_str()) == 0)
+            return;
+    }
+    paths.push_back(std::move(path));
+}
+
+std::wstring FolderItemPath(FolderItem* item) {
+    BSTR path = nullptr;
+    std::wstring result;
+    if (item && SUCCEEDED(item->get_Path(&path)) && path) {
+        result = path;
+        SysFreeString(path);
+    }
+    return result;
+}
+
+// The folders open in File Explorer (and the desktop) and their selections.
+void GetExplorerState(std::vector<std::wstring>& folders,
+                      std::vector<std::wstring>& selected) {
+    winrt::com_ptr<IShellWindows> windows;
+    if (FAILED(CoCreateInstance(CLSID_ShellWindows, nullptr, CLSCTX_ALL,
+                                IID_PPV_ARGS(windows.put())))) {
+        return;
+    }
+    auto add = [&](IDispatch* dispatch) {
+        winrt::com_ptr<IWebBrowser2> browser;
+        winrt::com_ptr<IDispatch> document;
+        winrt::com_ptr<IShellFolderViewDual> view;
+        if (!dispatch ||
+            FAILED(dispatch->QueryInterface(IID_PPV_ARGS(browser.put()))) ||
+            FAILED(browser->get_Document(document.put())) || !document ||
+            FAILED(document->QueryInterface(IID_PPV_ARGS(view.put())))) {
+            return;
+        }
+        winrt::com_ptr<Folder> folder;
+        winrt::com_ptr<Folder2> folder2;
+        winrt::com_ptr<FolderItem> self;
+        if (SUCCEEDED(view->get_Folder(folder.put())) && folder &&
+            SUCCEEDED(folder->QueryInterface(IID_PPV_ARGS(folder2.put()))) &&
+            SUCCEEDED(folder2->get_Self(self.put()))) {
+            std::wstring path = FolderItemPath(self.get());
+            if (path.size() > 2 && path[1] == L':')
+                AddUnique(folders, path);
+            else if (path.starts_with(L"\\\\") && path.find(L"::") == std::wstring::npos)
+                AddUnique(folders, path);
+        }
+        winrt::com_ptr<FolderItems> items;
+        long count = 0;
+        if (FAILED(view->SelectedItems(items.put())) || !items ||
+            FAILED(items->get_Count(&count))) {
+            return;
+        }
+        for (long i = 0; i < count && i < 1000; i++) {
+            VARIANT index;
+            VariantInit(&index);
+            index.vt = VT_I4;
+            index.lVal = i;
+            winrt::com_ptr<FolderItem> item;
+            if (SUCCEEDED(items->Item(index, item.put())) && item) {
+                std::wstring path = FolderItemPath(item.get());
+                if (!path.empty() && path.find(L"::") == std::wstring::npos)
+                    AddUnique(selected, path);
+            }
+        }
+    };
+    long count = 0;
+    windows->get_Count(&count);
+    for (long i = 0; i < count && i < 100; i++) {
+        VARIANT index;
+        VariantInit(&index);
+        index.vt = VT_I4;
+        index.lVal = i;
+        winrt::com_ptr<IDispatch> dispatch;
+        if (SUCCEEDED(windows->Item(index, dispatch.put())) && dispatch)
+            add(dispatch.get());
+    }
+    VARIANT empty;
+    VariantInit(&empty);
+    long hWnd = 0;
+    winrt::com_ptr<IDispatch> desktop;
+    if (SUCCEEDED(windows->FindWindowSW(&empty, &empty, SWC_DESKTOP, &hWnd,
+                                        SWFO_NEEDDISPATCH, desktop.put())) &&
+        desktop) {
+        add(desktop.get());
+    }
+    WCHAR desktopPath[MAX_PATH];
+    if (SUCCEEDED(SHGetFolderPathW(nullptr, CSIDL_DESKTOPDIRECTORY, nullptr, 0,
+                                   desktopPath))) {
+        AddUnique(folders, desktopPath);
+    }
+}
+
+std::vector<std::wstring> ResolveTargets(
+    std::vector<std::wstring> const& texts) {
+    std::vector<std::wstring> targets;
+    std::vector<std::wstring> names;
+    for (auto const& text : texts) {
+        if (IsFileNameText(text))
+            names.push_back(text);
+    }
+    if (names.empty())
+        return targets;
+
+    // What File Explorer asked the Restart Manager about, newest first.
+    {
+        ULONGLONG now = GetTickCount64();
+        std::lock_guard<std::mutex> lock(g_recentMutex);
+        for (auto it = g_recent.rbegin(); it != g_recent.rend(); ++it) {
+            if (now - it->tick < 30000 && NameMatches(it->path, names) &&
+                GetFileAttributesW(it->path.c_str()) !=
+                    INVALID_FILE_ATTRIBUTES) {
+                AddUnique(targets, it->path);
+                break;
+            }
+        }
+    }
+    if (!targets.empty())
+        return targets;
+
+    std::vector<std::wstring> folders;
+    std::vector<std::wstring> selected;
+    GetExplorerState(folders, selected);
+
+    for (auto const& path : selected) {
+        if (NameMatches(path, names))
+            AddUnique(targets, path);
+    }
+    if (!targets.empty())
+        return targets;
+
+    // The name in a folder open in File Explorer (the item may not be
+    // selected any more).
+    for (auto const& folder : folders) {
+        for (auto const& name : names) {
+            std::wstring path = folder + L"\\" + name;
+            if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) {
+                AddUnique(targets, path);
+                continue;
+            }
+            // Without its extension.
+            WIN32_FIND_DATAW data;
+            HANDLE find = FindFirstFileW((path + L".*").c_str(), &data);
+            if (find == INVALID_HANDLE_VALUE)
+                continue;
+            do {
+                std::wstring found = folder + L"\\" + data.cFileName;
+                if (NameMatches(found, {name}))
+                    AddUnique(targets, found);
+            } while (FindNextFileW(find, &data));
+            FindClose(find);
+        }
+    }
+    if (!targets.empty())
+        return targets;
+
+    // Inside the selected folders.
+    for (auto const& path : selected) {
+        DWORD attributes = GetFileAttributesW(path.c_str());
+        if (attributes == INVALID_FILE_ATTRIBUTES ||
+            !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            continue;
+        }
+        std::vector<std::wstring> files;
+        CollectFiles(path, files, 20000);
+        for (auto const& file : files) {
+            if (NameMatches(file, names))
+                AddUnique(targets, file);
+        }
+    }
+    return targets;
+}
+
+void FindBlockers(Session& session) {
+    std::set<DWORD> excluded = ExcludedProcesses();
+    std::vector<Blocker> blockers;
+    for (auto const& target : session.targets) {
+        if (g_unloading)
+            return;
+        std::vector<std::wstring> files;
+        CollectFiles(target, files, 5000);
+        DWORD attributes = GetFileAttributesW(target.c_str());
+        bool folder = attributes != INVALID_FILE_ATTRIBUTES &&
+                      (attributes & FILE_ATTRIBUTE_DIRECTORY);
+        FindWithRestartManager(files, folder ? L"" : target, excluded,
+                               blockers);
+        if (folder)
+            FindByCurrentFolder(target, excluded, blockers);
+    }
+    if (!session.targets.empty() && !g_unloading)
+        FindByHandles(session.targets, excluded, blockers);
+    for (auto& blocker : blockers) {
+        blocker.path = ProcessImagePath(blocker.process);
+        // The Restart Manager gives the app's name; the others give the
+        // file name ("powershell.exe"), and then the description is nicer.
+        if (blocker.name.empty() ||
+            (blocker.name.size() > 4 &&
+             _wcsicmp(blocker.name.c_str() + blocker.name.size() - 4,
+                      L".exe") == 0)) {
+            blocker.name = ProgramName(blocker.path, blocker.name);
+        }
+        if (blocker.name.empty())
+            blocker.name = TrF(L"Process {0}", {std::to_wstring(blocker.pid)});
+    }
+    std::sort(blockers.begin(), blockers.end(),
+              [](Blocker const& a, Blocker const& b) {
+                  return _wcsicmp(a.name.c_str(), b.name.c_str()) < 0;
+              });
+    session.blockers = std::move(blockers);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The window
+
+struct Ui {
+    HWND hWnd = nullptr;
+    std::shared_ptr<Session> session;
+    bool ownThread = false;
+    bool shown = false;
+    bool busy = false;
+    muxh::DesktopWindowXamlSource source{nullptr};
+    mux::FrameworkElement root{nullptr};
+    muxc::StackPanel body{nullptr};
+    mux::FrameworkElement footer{nullptr};
+    muxc::StackPanel list{nullptr};
+    muxc::InfoBar info{nullptr};
+    muxc::Button end{nullptr};
+    muxc::CheckBox continueAfter{nullptr};
+    muxc::Button cancel{nullptr};
+    std::vector<muxc::CheckBox> checks;  // One per blocker.
+    std::vector<mux::FrameworkElement> rows;
+};
+
+std::mutex g_uisMutex;
+std::set<HWND> g_uis;
+bool g_classRegistered = false;
+
+Ui* FromWindow(HWND hWnd) {
+    return IsWindow(hWnd)
+               ? reinterpret_cast<Ui*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA))
+               : nullptr;
+}
+
+mux::FrameworkElement LoadXaml(std::wstring xaml) {
+    TranslateXaml(xaml);
+    try {
+        return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
+    } catch (...) {
+        // Without the accent style, in case the app doesn't have it.
+        PCWSTR accent = L"Style=\"{StaticResource AccentButtonStyle}\"";
+        size_t pos = xaml.find(accent);
+        if (pos == std::wstring::npos)
+            throw;
+        xaml.erase(pos, wcslen(accent));
+        return mux::Markup::XamlReader::Load(xaml).as<mux::FrameworkElement>();
+    }
+}
+
+std::wstring Markup(bool dark) {
+    // Compact: the item, the programs and the buttons; the window's caption
+    // says "File in use".
+    std::wstring xaml = LR"XAML(
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      RequestedTheme="THEME">
+  <Grid.RowDefinitions>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel x:Name="Body" Padding="16,12,16,12" Spacing="8">
+      <Border x:Name="ItemCard" CornerRadius="8" Padding="12,10"
+              BorderThickness="1"
+              Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="40"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Grid Width="40" Height="40" VerticalAlignment="Center">
+            <Image x:Name="ItemImage" Width="40" Height="40"/>
+            <FontIcon x:Name="ItemGlyph" FontSize="32"
+                      Visibility="Collapsed"/>
+            <!-- A lock badge: the item is locked by a program. -->
+            <Border Width="18" Height="18" CornerRadius="9"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,-4,-4"
+                    Background="{ThemeResource SystemFillColorCautionBrush}">
+              <FontIcon Glyph="&#xE72E;" FontSize="10" Foreground="Black"/>
+            </Border>
+          </Grid>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock x:Name="ItemName" FontSize="15" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis"
+                       IsTextSelectionEnabled="True"/>
+            <TextBlock x:Name="ItemDetails" FontSize="12" Opacity="0.75"
+                       TextTrimming="CharacterEllipsis"
+                       IsTextSelectionEnabled="True"/>
+            <TextBlock x:Name="ItemPath" FontSize="12" Opacity="0.6"
+                       TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBlock x:Name="Message" FontSize="12" Opacity="0.8"
+                 TextWrapping="Wrap" Visibility="Collapsed"/>
+      <Grid x:Name="ListHeader" Margin="0,4,0,0">
+        <TextBlock x:Name="ListTitle" Text="Programs using it" FontSize="12"
+                   Opacity="0.8" VerticalAlignment="Center"/>
+        <HyperlinkButton x:Name="TaskManager" HorizontalAlignment="Right"
+                         Padding="4,2" FontSize="12">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <FontIcon Glyph="&#xE9D9;" FontSize="12"/>
+            <TextBlock Text="Task Manager"/>
+          </StackPanel>
+        </HyperlinkButton>
+      </Grid>
+      <StackPanel x:Name="List" Spacing="4"/>
+      <InfoBar x:Name="Info" IsClosable="False" IsOpen="False"
+               Severity="Error"/>
+      <TextBlock x:Name="Note" FontSize="12" Opacity="0.65"
+                 TextWrapping="Wrap"
+                 Text="Ending a program closes it right away. Unsaved work in it is lost."/>
+    </StackPanel>
+  </ScrollViewer>
+  <Grid x:Name="Footer" Grid.Row="1" Padding="16,12" ColumnSpacing="8"
+        Background="FOOTER">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+    <CheckBox x:Name="Continue" IsChecked="True" MinWidth="0"
+              VerticalAlignment="Center"
+              Content="Continue after ending"/>
+    <Button x:Name="End" Grid.Column="2" MinWidth="96"
+            Content="End processes" ACCENT/>
+    <Button x:Name="Cancel" Grid.Column="3" MinWidth="80" Content="Cancel"/>
+  </Grid>
+</Grid>)XAML";
+    auto replace = [&](std::wstring const& from, std::wstring const& to) {
+        size_t pos = xaml.find(from);
+        if (pos != std::wstring::npos)
+            xaml.replace(pos, from.size(), to);
+    };
+    replace(L"THEME", dark ? L"Dark" : L"Light");
+    replace(L"FOOTER", dark ? L"#33000000" : L"#66FFFFFF");
+    replace(L"ACCENT", L"Style=\"{StaticResource AccentButtonStyle}\"");
+    return xaml;
+}
+
+constexpr WCHAR kRowMarkup[] = LR"XAML(
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        CornerRadius="6" Padding="8,6,4,6" BorderThickness="1"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
+  <Grid ColumnSpacing="8">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="24"/>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
+    </Grid.ColumnDefinitions>
+    <CheckBox x:Name="Check" MinWidth="0" Padding="0" IsChecked="True"
+              VerticalAlignment="Center"/>
+    <Image x:Name="Icon" Grid.Column="1" Width="24" Height="24"
+           VerticalAlignment="Center"/>
+    <FontIcon x:Name="Glyph" Grid.Column="1" Glyph="&#xECAA;" FontSize="18"
+              Visibility="Collapsed"/>
+    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock x:Name="Name" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis"
+                   IsTextSelectionEnabled="True"/>
+        <TextBlock x:Name="Pid" FontSize="12" Opacity="0.6"
+                   IsTextSelectionEnabled="True"
+                   VerticalAlignment="Bottom" Margin="0,0,0,1"/>
+      </StackPanel>
+      <TextBlock x:Name="Path" FontSize="12" Opacity="0.65"
+                 TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+      <TextBlock x:Name="Info" FontSize="12" Opacity="0.65"
+                 TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                 Visibility="Collapsed"/>
+    </StackPanel>
+    <Button x:Name="Open" Grid.Column="3" VerticalAlignment="Center"
+            Padding="6" Background="Transparent" BorderThickness="0"
+            ToolTipService.ToolTip="Open file location">
+      <FontIcon Glyph="&#xE838;" FontSize="14"/>
+    </Button>
+  </Grid>
+</Border>)XAML";
+
+// "TXT File · 6 bytes · Modified 13.12.2026 00:46", like File Explorer's
+// prompt (no size for folders).
+std::wstring ItemDetails(std::wstring const& path) {
+    std::wstring details;
+    auto add = [&](std::wstring const& part) {
+        if (!part.empty())
+            details += (details.empty() ? L"" : L" \u00B7 ") + part;
+    };
+    SHFILEINFOW info{};
+    if (SHGetFileInfoW(path.c_str(), 0, &info, sizeof(info),
+                       SHGFI_TYPENAME)) {
+        add(info.szTypeName);
+    }
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    if (GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) {
+        if (!(data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            WCHAR size[64];
+            ULONGLONG bytes =
+                (static_cast<ULONGLONG>(data.nFileSizeHigh) << 32) |
+                data.nFileSizeLow;
+            if (StrFormatByteSizeW(static_cast<LONGLONG>(bytes), size,
+                                   ARRAYSIZE(size))) {
+                add(size);
+            }
+        }
+        FILETIME local;
+        SYSTEMTIME time;
+        WCHAR date[64];
+        WCHAR clock[64];
+        if (FileTimeToLocalFileTime(&data.ftLastWriteTime, &local) &&
+            FileTimeToSystemTime(&local, &time) &&
+            GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, DATE_SHORTDATE, &time,
+                            nullptr, date, ARRAYSIZE(date), nullptr) &&
+            GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &time,
+                            nullptr, clock, ARRAYSIZE(clock))) {
+            add(TrF(L"Modified {0}",
+                    {std::wstring(date) + L" " + clock}));
+        }
+    }
+    return details;
+}
+
+muxm::ImageSource IconImage(HWND hWnd,
+                            std::wstring const& path,
+                            int size = 32) {
+    if (path.empty())
+        return nullptr;
+    HomeItem item;
+    item.kind = HomeKind::File;
+    item.target = path;
+    UINT dpi = GetDpiForWindow(hWnd);
+    try {
+        return XamlEditor::MakeItemImage(item,
+                                         MulDiv(size, dpi ? dpi : 96, 96));
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+void UpdateButtons(Ui* ui) {
+    bool any = false;
+    for (size_t i = 0; i < ui->checks.size(); i++) {
+        auto checked = ui->checks[i].IsChecked();
+        if (!ui->session->blockers[i].ended && checked && checked.Value())
+            any = true;
+    }
+    ui->end.IsEnabled(any && !ui->busy);
+}
+
+struct EndJob {
+    std::shared_ptr<Session> session;
+    std::vector<size_t> indexes;
+    bool retry = false;
+    HWND ui = nullptr;
+};
+
+// Ends the chosen programs, waits for them to exit, and presses Try Again
+// if all of them ended.
+DWORD WINAPI EndThread(LPVOID param) {
+    std::unique_ptr<EndJob> job(static_cast<EndJob*>(param));
+    Session& session = *job->session;
+    std::vector<HANDLE> waits;
+    std::vector<std::wstring> failed;
+    for (size_t index : job->indexes) {
+        Blocker const& blocker = session.blockers[index];
+        if (!blocker.process || !blocker.canEnd ||
+            !TerminateProcess(blocker.process, 1)) {
+            if (blocker.process &&
+                WaitForSingleObject(blocker.process, 0) == WAIT_OBJECT_0) {
+                continue;  // Exited by itself.
+            }
+            failed.push_back(blocker.name + L" (PID " +
+                             std::to_wstring(blocker.pid) + L")");
+            continue;
+        }
+        if (waits.size() < MAXIMUM_WAIT_OBJECTS)
+            waits.push_back(blocker.process);
+    }
+    if (!waits.empty()) {
+        WaitForMultipleObjects(static_cast<DWORD>(waits.size()), waits.data(),
+                               TRUE, 3000);
+    }
+    if (job->retry && failed.empty() && !g_unloading && !session.gone) {
+        // The file system lets go of the handles a moment later.
+        Sleep(300);
+        session.retriedAt = GetTickCount64();
+        session.retried = true;
+        PressRetry(session.operation);
+    }
+    {
+        std::lock_guard<std::mutex> lock(session.failedMutex);
+        session.failed = std::move(failed);
+    }
+    PostMessageW(job->ui, kMsgEndDone, 0, 0);
+    return 0;
+}
+
+void End(Ui* ui, bool retry) {
+    if (ui->busy)
+        return;
+    auto job = std::make_unique<EndJob>();
+    job->session = ui->session;
+    job->retry = retry;
+    job->ui = ui->hWnd;
+    for (size_t i = 0; i < ui->checks.size(); i++) {
+        auto checked = ui->checks[i].IsChecked();
+        if (!ui->session->blockers[i].ended && checked && checked.Value())
+            job->indexes.push_back(i);
+    }
+    if (job->indexes.empty())
+        return;
+    ui->busy = true;
+    ui->info.IsOpen(false);
+    UpdateButtons(ui);
+    if (StartWorkerThread(EndThread, job.get())) {
+        job.release();
+    } else {
+        ui->busy = false;
+        UpdateButtons(ui);
+    }
+}
+
+void OnEndDone(Ui* ui) {
+    ui->busy = false;
+    std::vector<std::wstring> failed;
+    {
+        std::lock_guard<std::mutex> lock(ui->session->failedMutex);
+        failed = ui->session->failed;
+    }
+    // The ended ones leave the list.
+    auto& blockers = ui->session->blockers;
+    for (size_t i = 0; i < blockers.size(); i++) {
+        if (!blockers[i].ended && blockers[i].process &&
+            WaitForSingleObject(blockers[i].process, 0) == WAIT_OBJECT_0) {
+            blockers[i].ended = true;
+            ui->rows[i].Visibility(mux::Visibility::Collapsed);
+        }
+    }
+    if (failed.empty()) {
+        PostMessageW(ui->hWnd, WM_CLOSE, 0, 0);
+        return;
+    }
+    std::wstring names;
+    for (auto const& name : failed)
+        names += (names.empty() ? L"" : L", ") + name;
+    ui->info.Title(Tr(L"Some programs couldn't be ended"));
+    ui->info.Message(TrF(L"{0}. They may be running as administrator.",
+                         {names}));
+    ui->info.IsOpen(true);
+    UpdateButtons(ui);
+}
+
+void OpenTaskManager() {
+    SHELLEXECUTEINFOW info{sizeof(info)};
+    info.lpFile = L"taskmgr.exe";
+    info.nShow = SW_SHOWNORMAL;
+    ShellExecuteExW(&info);
+}
+
+// The window's height follows its content (up to most of the screen).
+void FitHeight(Ui* ui) {
+    if (!ui->body || !ui->footer)
+        return;
+    double content = ui->body.ActualHeight() + ui->footer.ActualHeight();
+    if (content <= 0)
+        return;
+    UINT dpi = GetDpiForWindow(ui->hWnd);
+    if (!dpi)
+        dpi = 96;
+    RECT window;
+    GetWindowRect(ui->hWnd, &window);
+    RECT client;
+    GetClientRect(ui->hWnd, &client);
+    int frame = (window.bottom - window.top) - client.bottom;
+    int height = static_cast<int>(std::ceil(content * dpi / 96.0)) + frame;
+    MONITORINFO monitor{sizeof(monitor)};
+    GetMonitorInfoW(MonitorFromWindow(ui->hWnd, MONITOR_DEFAULTTONEAREST),
+                    &monitor);
+    int maxHeight = (monitor.rcWork.bottom - monitor.rcWork.top) * 85 / 100;
+    height = std::min(height, maxHeight);
+    if (std::abs(height - (window.bottom - window.top)) > 1) {
+        int top = window.top;
+        if (top + height > monitor.rcWork.bottom)
+            top = std::max<int>(monitor.rcWork.top, monitor.rcWork.bottom - height);
+        SetWindowPos(ui->hWnd, nullptr, window.left, top,
+                     window.right - window.left, height,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+    if (!ui->shown) {
+        ui->shown = true;
+        KillTimer(ui->hWnd, kTimerShow);
+        ShowWindow(ui->hWnd, SW_SHOWNORMAL);
+        SetForegroundWindow(ui->hWnd);
+    }
+}
+
+void Build(Ui* ui) {
+    Session& session = *ui->session;
+    bool dark = g_darkMode;
+    auto root = LoadXaml(Markup(dark));
+    ui->root = root;
+    auto find = [&](PCWSTR name) { return root.FindName(name); };
+    ui->body = find(L"Body").as<muxc::StackPanel>();
+    ui->footer = find(L"Footer").as<mux::FrameworkElement>();
+    ui->list = find(L"List").as<muxc::StackPanel>();
+    ui->info = find(L"Info").as<muxc::InfoBar>();
+    ui->end = find(L"End").as<muxc::Button>();
+    ui->continueAfter = find(L"Continue").as<muxc::CheckBox>();
+    ui->cancel = find(L"Cancel").as<muxc::Button>();
+    HWND hWnd = ui->hWnd;
+
+    std::wstring target =
+        session.targets.empty() ? std::wstring() : session.targets[0];
+    size_t count = session.blockers.size();
+    // Only shown when there's nothing to end.
+    std::wstring message;
+    if (!count && !target.empty()) {
+        message = Tr(L"No program using it was found. It may be held by File "
+                     L"Explorer itself (the preview pane or thumbnails), by "
+                     L"the system, or by a program running as "
+                     L"administrator.");
+    } else if (!count) {
+        message = Tr(L"The item couldn't be found, so the programs using it "
+                     L"are unknown. Task Manager shows the running "
+                     L"programs.");
+    }
+    if (!message.empty()) {
+        auto messageText = find(L"Message").as<muxc::TextBlock>();
+        messageText.Text(message);
+        messageText.Visibility(mux::Visibility::Visible);
+    }
+
+
+    // The item.
+    if (target.empty()) {
+        find(L"ItemCard").as<mux::UIElement>().Visibility(
+            mux::Visibility::Collapsed);
+    } else {
+        find(L"ItemName").as<muxc::TextBlock>().Text(
+            PathFindFileNameW(target.c_str()));
+        std::wstring paths;
+        for (auto const& path : session.targets)
+            paths += (paths.empty() ? L"" : L"\n") + path;
+        find(L"ItemPath").as<muxc::TextBlock>().Text(paths);
+        find(L"ItemDetails").as<muxc::TextBlock>().Text(ItemDetails(target));
+        auto image = IconImage(hWnd, target, 40);
+        auto itemImage = find(L"ItemImage").as<muxc::Image>();
+        auto itemGlyph = find(L"ItemGlyph").as<muxc::FontIcon>();
+        if (image) {
+            itemImage.Source(image);
+        } else {
+            itemImage.Visibility(mux::Visibility::Collapsed);
+            itemGlyph.Glyph(session.folder ? L"\xE8B7" : L"\xE7C3");
+            itemGlyph.Visibility(mux::Visibility::Visible);
+        }
+    }
+
+    // The programs.
+    if (!count) {
+        find(L"ListTitle").as<mux::UIElement>().Visibility(
+            mux::Visibility::Collapsed);
+        ui->end.Visibility(mux::Visibility::Collapsed);
+        ui->continueAfter.Visibility(mux::Visibility::Collapsed);
+        find(L"Note").as<mux::UIElement>().Visibility(
+            mux::Visibility::Collapsed);
+        ui->cancel.Content(winrt::box_value(winrt::hstring(Tr(L"Close"))));
+    }
+    for (size_t i = 0; i < count; i++) {
+        Blocker const& blocker = session.blockers[i];
+        auto row = LoadXaml(kRowMarkup);
+        auto rowFind = [&](PCWSTR name) { return row.FindName(name); };
+        auto check = rowFind(L"Check").as<muxc::CheckBox>();
+        rowFind(L"Name").as<muxc::TextBlock>().Text(blocker.name);
+        rowFind(L"Path").as<muxc::TextBlock>().Text(
+            blocker.path.empty() ? std::wstring(Tr(L"The program's path is unknown"))
+                                 : blocker.path);
+        rowFind(L"Pid").as<muxc::TextBlock>().Text(
+            TrF(L"PID {0}", {std::to_wstring(blocker.pid)}));
+        // Only what isn't obvious: another file it holds, or no rights.
+        std::wstring info;
+        if (!blocker.held.empty() &&
+            (target.empty() || _wcsicmp(blocker.held.c_str(), target.c_str()))) {
+            info = TrF(L"Uses {0}", {blocker.held});
+        }
+        if (!blocker.canEnd) {
+            info += (info.empty() ? L"" : L" · ") +
+                    std::wstring(Tr(L"Needs administrator rights"));
+        }
+        if (!info.empty()) {
+            auto infoText = rowFind(L"Info").as<muxc::TextBlock>();
+            infoText.Text(info);
+            infoText.Visibility(mux::Visibility::Visible);
+        }
+        auto image = IconImage(hWnd, blocker.path);
+        if (image) {
+            rowFind(L"Icon").as<muxc::Image>().Source(image);
+        } else {
+            rowFind(L"Icon").as<mux::UIElement>().Visibility(
+                mux::Visibility::Collapsed);
+            rowFind(L"Glyph").as<mux::UIElement>().Visibility(
+                mux::Visibility::Visible);
+        }
+        auto open = rowFind(L"Open").as<muxc::Button>();
+        if (blocker.path.empty()) {
+            open.Visibility(mux::Visibility::Collapsed);
+        } else {
+            std::wstring path = blocker.path;
+            open.Click([path](auto&&, auto&&) { ShowInFolder(path.c_str()); });
+        }
+        if (!blocker.canEnd) {
+            check.IsChecked(false);
+            check.IsEnabled(false);
+        }
+        // Nothing to choose with one program.
+        if (count == 1)
+            check.Visibility(mux::Visibility::Collapsed);
+        auto changed = [hWnd](auto&&, auto&&) {
+            if (Ui* ui = FromWindow(hWnd))
+                UpdateButtons(ui);
+        };
+        check.Checked(changed);
+        check.Unchecked(changed);
+        ui->checks.push_back(check);
+        ui->rows.push_back(row);
+        ui->list.Children().Append(row);
+    }
+
+    auto onClick = [&](PCWSTR name, std::function<void(Ui*)> action) {
+        find(name).as<muxc::Primitives::ButtonBase>().Click(
+            [hWnd, action](auto&&, auto&&) {
+                if (Ui* ui = FromWindow(hWnd))
+                    action(ui);
+            });
+    };
+    // Try Again is pressed after ending if "Continue" is checked.
+    onClick(L"End", [](Ui* ui) {
+        auto checked = ui->continueAfter.IsChecked();
+        End(ui, checked && checked.Value());
+    });
+    onClick(L"Cancel",
+            [](Ui* ui) { PostMessageW(ui->hWnd, WM_CLOSE, 0, 0); });
+    onClick(L"TaskManager", [](Ui*) { OpenTaskManager(); });
+    UpdateButtons(ui);
+
+    root.KeyDown([hWnd](auto&&, mux::Input::KeyRoutedEventArgs const& args) {
+        if (args.Key() == winrt::Windows::System::VirtualKey::Escape) {
+            args.Handled(true);
+            PostMessageW(hWnd, WM_CLOSE, 0, 0);
+        }
+    });
+    ui->body.SizeChanged([hWnd](auto&&, auto&&) {
+        if (Ui* ui = FromWindow(hWnd))
+            FitHeight(ui);
+    });
+    root.Loaded([hWnd](auto&&, auto&&) {
+        if (Ui* ui = FromWindow(hWnd)) {
+            auto focus = ui->end.IsEnabled()
+                             ? ui->end
+                             : ui->cancel;
+            focus.Focus(mux::FocusState::Programmatic);
+        }
+    });
+
+    ui->source = muxh::DesktopWindowXamlSource();
+    ui->source.Initialize(
+        winrt::Microsoft::UI::WindowId{reinterpret_cast<uint64_t>(hWnd)});
+    // A solid background: see XamlEditor::Build.
+    root.as<muxc::Panel>().Background(
+        muxm::SolidColorBrush(dark ? Color{255, 32, 32, 32}
+                                   : Color{255, 243, 243, 243}));
+    ui->source.Content(root);
+    RECT client;
+    GetClientRect(hWnd, &client);
+    ui->source.SiteBridge().MoveAndResize({0, 0, client.right, client.bottom});
+    ui->source.SiteBridge().Show();
+}
+
+LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    Ui* ui = FromWindow(hWnd);
+    switch (msg) {
+        case WM_TIMER:
+            if (wParam == kTimerShow && ui && !ui->shown) {
+                // In case the content's size never came.
+                ui->shown = true;
+                KillTimer(hWnd, kTimerShow);
+                ShowWindow(hWnd, SW_SHOWNORMAL);
+                SetForegroundWindow(hWnd);
+            }
+            return 0;
+        case WM_ERASEBKGND: {
+            RECT rc;
+            GetClientRect(hWnd, &rc);
+            FillRect(reinterpret_cast<HDC>(wParam), &rc,
+                     static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+            return 1;
+        }
+        case WM_SIZE:
+            if (ui && ui->source) {
+                try {
+                    ui->source.SiteBridge().MoveAndResize(
+                        {0, 0, LOWORD(lParam), HIWORD(lParam)});
+                } catch (...) {
+                }
+            }
+            return 0;
+        case WM_SETFOCUS:
+            if (HWND child = GetWindow(hWnd, GW_CHILD))
+                SetFocus(child);
+            return 0;
+        case kMsgEndDone:
+            if (ui)
+                OnEndDone(ui);
+            return 0;
+        case WM_CLOSE:
+            DestroyWindow(hWnd);
+            return 0;
+        case WM_DESTROY:
+            if (ui && ui->source) {
+                try {
+                    ui->source.Close();
+                } catch (...) {
+                }
+                ui->source = nullptr;
+            }
+            return 0;
+        case WM_NCDESTROY: {
+            SetWindowLongPtrW(hWnd, GWLP_USERDATA, 0);
+            {
+                std::lock_guard<std::mutex> lock(g_uisMutex);
+                g_uis.erase(hWnd);
+            }
+            if (ui) {
+                ui->session->ui = nullptr;
+                if (ui->ownThread)
+                    PostQuitMessage(0);
+                delete ui;
+            }
+            break;
+        }
+    }
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
+}
+
+void Register() {
+    WNDCLASSEXW wc{sizeof(wc)};
+    wc.lpfnWndProc = WndProc;
+    wc.hInstance = GetCurrentModuleHandle();
+    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.lpszClassName = kClassName;
+    g_classRegistered = RegisterClassExW(&wc) != 0;
+    if (!g_classRegistered) {
+        Wh_Log(L"RegisterClassEx failed for %s: %u", kClassName,
+               GetLastError());
+    }
+}
+
+// Opens the window on the current thread (which has XAML).
+bool Open(std::shared_ptr<Session> const& session, bool ownThread) {
+    if (!g_classRegistered || g_unloading || session->gone)
+        return false;
+    HWND operation = session->operation;
+    UINT dpi = GetDpiForWindow(operation);
+    if (!dpi)
+        dpi = 96;
+    DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN;
+    RECT frame{0, 0, MulDiv(480, dpi, 96), MulDiv(220, dpi, 96)};
+    AdjustWindowRectExForDpi(&frame, style, FALSE, WS_EX_DLGMODALFRAME, dpi);
+    int width = frame.right - frame.left;
+    int height = frame.bottom - frame.top;
+
+    // Beside the operation window if there's room, else over it.
+    RECT anchor{};
+    GetWindowRect(operation, &anchor);
+    MONITORINFO monitor{sizeof(monitor)};
+    GetMonitorInfoW(MonitorFromWindow(operation, MONITOR_DEFAULTTONEAREST),
+                    &monitor);
+    RECT work = monitor.rcWork;
+    int gap = MulDiv(8, dpi, 96);
+    int x;
+    if (anchor.right + gap + width <= work.right)
+        x = anchor.right + gap;
+    else if (anchor.left - gap - width >= work.left)
+        x = anchor.left - gap - width;
+    else
+        x = (anchor.left + anchor.right - width) / 2;
+    int y = anchor.top;
+    x = std::clamp<int>(x, work.left, std::max<int>(work.left, work.right - width));
+    y = std::clamp<int>(y, work.top, std::max<int>(work.top, work.bottom - height));
+
+    auto* ui = new Ui;
+    ui->session = session;
+    ui->ownThread = ownThread;
+    // "File locked by Windows PowerShell 5.1".
+    std::wstring title =
+        session->folder ? Tr(L"Folder in use") : Tr(L"File in use");
+    auto const& blockers = session->blockers;
+    int more = static_cast<int>(blockers.size()) - 1;
+    if (more == 0) {
+        title = session->folder
+                    ? TrF(L"Folder locked by {0}", {blockers[0].name})
+                    : TrF(L"File locked by {0}", {blockers[0].name});
+    } else if (more > 0) {
+        title = session->folder
+                    ? TrN(L"Folder locked by {1} and {0} more program|Folder "
+                          L"locked by {1} and {0} more programs",
+                          more, {blockers[0].name})
+                    : TrN(L"File locked by {1} and {0} more program|File "
+                          L"locked by {1} and {0} more programs",
+                          more, {blockers[0].name});
+    }
+    HWND hWnd = CreateWindowExW(WS_EX_DLGMODALFRAME, kClassName, title.c_str(),
+                                style, x, y, width, height, nullptr, nullptr,
+                                GetCurrentModuleHandle(), nullptr);
+    if (!hWnd) {
+        delete ui;
+        return false;
+    }
+    ui->hWnd = hWnd;
+    SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(ui));
+
+    BOOL dark = g_darkMode;
+    DwmSetWindowAttribute_Original(hWnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */,
+                                   &dark, sizeof(dark));
+    int backdrop = 2;  // DWMSBT_MAINWINDOW: Mica.
+    DwmSetWindowAttribute_Original(hWnd, 38 /* DWMWA_SYSTEMBACKDROP_TYPE */,
+                                   &backdrop, sizeof(backdrop));
+
+    try {
+        Build(ui);
+    } catch (winrt::hresult_error const& e) {
+        Log(L"File in use window failed: %08X %s",
+               static_cast<unsigned>(e.code()), e.message().c_str());
+        ui->ownThread = false;
+        DestroyWindow(hWnd);
+        return false;
+    } catch (...) {
+        Log(L"File in use window failed");
+        ui->ownThread = false;
+        DestroyWindow(hWnd);
+        return false;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_uisMutex);
+        g_uis.insert(hWnd);
+    }
+    session->ui = hWnd;
+    // Shown once the content has its size (FitHeight), or after a moment.
+    SetTimer(hWnd, kTimerShow, 600, nullptr);
+    if (g_unloading || session->gone)
+        DestroyWindow(hWnd);  // Handled: not opened elsewhere either.
+    return true;
+}
+
+// A thread of the window's own, when no File Explorer window (whose thread
+// has XAML) is open.
+DWORD WINAPI UiThread(LPVOID param) {
+    auto* holder = static_cast<std::shared_ptr<Session>*>(param);
+    std::shared_ptr<Session> session = std::move(*holder);
+    delete holder;
+    if (FAILED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED)))
+        return 0;
+    {
+        winrt::Microsoft::UI::Dispatching::DispatcherQueueController
+            controller{nullptr};
+        muxh::WindowsXamlManager manager{nullptr};
+        try {
+            controller = winrt::Microsoft::UI::Dispatching::
+                DispatcherQueueController::CreateOnCurrentThread();
+            manager = muxh::WindowsXamlManager::InitializeForCurrentThread();
+        } catch (winrt::hresult_error const& e) {
+            Log(L"File in use: no XAML on a new thread: %08X %s",
+                   static_cast<unsigned>(e.code()), e.message().c_str());
+        } catch (...) {
+            Log(L"File in use: no XAML on a new thread");
+        }
+        if (manager && Open(session, true)) {
+            MSG msg;
+            while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+        }
+        try {
+            if (manager)
+                manager.Close();
+            if (controller)
+                controller.ShutdownQueue();
+        } catch (...) {
+        }
+    }
+    session.reset();
+    CoUninitialize();
+    return 0;
+}
+
+void Show(std::shared_ptr<Session> const& session) {
+    // On the thread of a File Explorer window, preferably the one in front.
+    HWND host = nullptr;
+    for (HWND hWnd : GetExplorerWindows()) {
+        if (IsWindowVisible(hWnd) && !IsHungAppWindow(hWnd)) {
+            host = hWnd;
+            break;
+        }
+    }
+    Log(L"File in use: showing the window on %p's thread", host);
+    if (host) {
+        struct Param {
+            std::shared_ptr<Session> const* session;
+            bool opened;
+        } param{&session, false};
+        RunFromWindowThread(
+            host,
+            [](PVOID p) {
+                auto* param = static_cast<Param*>(p);
+                param->opened = Open(*param->session, false);
+            },
+            &param);
+        Log(L"File in use: opened %d", param.opened ? 1 : 0);
+        if (param.opened)
+            return;
+    }
+    auto* holder = new std::shared_ptr<Session>(session);
+    if (!StartWorkerThread(UiThread, holder))
+        delete holder;
+}
+
+DWORD WINAPI ScanThread(LPVOID param) {
+    auto* holder = static_cast<std::shared_ptr<Session>*>(param);
+    std::shared_ptr<Session> session = std::move(*holder);
+    delete holder;
+    if (SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) {
+        session->targets = ResolveTargets(session->texts);
+        if (!session->targets.empty()) {
+            DWORD attributes = GetFileAttributesW(session->targets[0].c_str());
+            session->folder = attributes != INVALID_FILE_ATTRIBUTES &&
+                              (attributes & FILE_ATTRIBUTE_DIRECTORY);
+        }
+        FindBlockers(*session);
+        CoUninitialize();
+    }
+    Log(L"File in use: %d item(s) (%s), %d program(s)",
+           static_cast<int>(session->targets.size()),
+           session->targets.empty() ? L"-" : session->targets[0].c_str(),
+           static_cast<int>(session->blockers.size()));
+    if (!g_unloading && !session->gone && g_settings.showFileInUse)
+        Show(session);
+    return 0;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The monitor
+
+std::atomic<bool> g_monitorRunning;
+
+struct Watched {
+    std::wstring title;
+    bool visible = false;
+    int generation = -1;
+    ULONGLONG checked = 0;
+    std::shared_ptr<Session> session;  // While the prompt is shown.
+};
+
+void EndSession(Watched& watched) {
+    if (!watched.session)
+        return;
+    watched.session->gone = true;
+    if (HWND ui = watched.session->ui)
+        PostMessageW(ui, WM_CLOSE, 0, 0);
+    watched.session = nullptr;
+}
+
+void Check(HWND hWnd, Watched& watched) {
+    WCHAR title[256] = {};
+    // Doesn't send a message (the window's thread may be busy).
+    InternalGetWindowText(hWnd, title, ARRAYSIZE(title));
+    if (auto& session = watched.session) {
+        if (session->retried) {
+            // Pressed by the mod: the prompt takes a moment to go, then the
+            // next one (if any) is a new prompt.
+            if (GetTickCount64() - session->retriedAt < 1500)
+                return;
+            EndSession(watched);
+            watched.title.clear();
+            return;
+        }
+        if (IsPromptShown(hWnd)) {
+            watched.title = title;
+            return;
+        }
+        Log(L"File in use: prompt in %p closed", hWnd);
+        EndSession(watched);
+        watched.title.clear();
+        return;
+    }
+    // Checked when the title changes with the prompt ("File In Use"), when
+    // the window is shown (it's hidden and reused, keeping its title), when
+    // File Explorer asks the Restart Manager, and every 2 seconds.
+    bool visible = IsWindowVisible(hWnd);
+    int generation = g_rmGeneration;
+    ULONGLONG now = GetTickCount64();
+    bool changed = watched.title != title || watched.visible != visible ||
+                   watched.generation != generation;
+    if (!changed && (!visible || now - watched.checked < 2000))
+        return;
+    watched.title = title;
+    watched.visible = visible;
+    watched.generation = generation;
+    watched.checked = now;
+    std::vector<std::wstring> texts;
+    std::wstring description;
+    bool prompt = IsPromptShown(hWnd, changed ? &texts : nullptr,
+                                changed ? &description : nullptr);
+    if (prompt && !changed)
+        IsPromptShown(hWnd, &texts, &description);
+    if (changed || prompt) {
+        Log(L"File in use: %p title \"%s\", visible %d, prompt %d", hWnd,
+            title, visible ? 1 : 0, prompt ? 1 : 0);
+    }
+    if (!prompt)
+        return;
+    auto session = std::make_shared<Session>();
+    session->operation = hWnd;
+    session->texts = std::move(texts);
+    session->description = std::move(description);
+    watched.session = session;
+    for (auto const& text : session->texts)
+        Log(L"File in use:   text \"%s\"", text.c_str());
+    auto* holder = new std::shared_ptr<Session>(session);
+    if (!StartWorkerThread(ScanThread, holder))
+        delete holder;
+}
+
+std::vector<HWND> OperationWindows() {
+    std::vector<HWND> result;
+    EnumWindows(
+        [](HWND hWnd, LPARAM lParam) -> BOOL {
+            DWORD pid = 0;
+            GetWindowThreadProcessId(hWnd, &pid);
+            if (pid == GetCurrentProcessId() &&
+                IsWindowClass(hWnd, kOperationClass)) {
+                reinterpret_cast<std::vector<HWND>*>(lParam)->push_back(hWnd);
+            }
+            return TRUE;
+        },
+        reinterpret_cast<LPARAM>(&result));
+    return result;
+}
+
+// Runs while operation windows exist (and a few seconds after).
+DWORD WINAPI MonitorThread(LPVOID) {
+    if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) {
+        g_monitorRunning = false;
+        return 0;
+    }
+    {
+        std::map<HWND, Watched> watched;
+        size_t lastCount = static_cast<size_t>(-1);
+        Log(L"File in use: monitor started");
+        while (!g_unloading && g_settings.showFileInUse) {
+            auto windows = OperationWindows();
+            for (auto it = watched.begin(); it != watched.end();) {
+                if (std::find(windows.begin(), windows.end(), it->first) ==
+                    windows.end()) {
+                    EndSession(it->second);
+                    it = watched.erase(it);
+                } else {
+                    ++it;
+                }
+            }
+            if (windows.size() != lastCount) {
+                Log(L"File in use: %d operation window(s)",
+                    static_cast<int>(windows.size()));
+                lastCount = windows.size();
+            }
+            for (HWND hWnd : windows)
+                Check(hWnd, watched[hWnd]);
+            WaitForSingleObject(g_monitorWake, windows.empty() ? 500 : 300);
+        }
+        for (auto& [hWnd, w] : watched)
+            EndSession(w);
+        Log(L"File in use: monitor stopped");
+        if (g_unloading || !g_settings.showFileInUse)
+            g_monitorRunning = false;
+    }
+    CoUninitialize();
+    return 0;
+}
+
+}  // namespace FileInUse
+
+void FileInUse::Wake() {
+    if (g_unloading || !g_settings.showFileInUse)
+        return;
+    if (!g_monitorWake)
+        g_monitorWake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    if (g_monitorRunning.exchange(true)) {
+        if (g_monitorWake)
+            SetEvent(g_monitorWake);
+        return;
+    }
+    if (!StartWorkerThread(MonitorThread, nullptr))
+        g_monitorRunning = false;
+}
+
+// Closes the windows (on their threads) and unregisters the class. The
+// monitor and the other threads stop with g_unloading.
+void FileInUse::Uninitialize() {
+    std::vector<HWND> uis;
+    {
+        std::lock_guard<std::mutex> lock(g_uisMutex);
+        uis.assign(g_uis.begin(), g_uis.end());
+    }
+    for (HWND hWnd : uis) {
+        if (IsWindow(hWnd))
+            SendMessageW(hWnd, WM_CLOSE, 0, 0);
+    }
+    if (g_monitorWake)
+        SetEvent(g_monitorWake);
+    if (g_classRegistered) {
+        UnregisterClassW(kClassName, GetCurrentModuleHandle());
+        g_classRegistered = false;
     }
 }
 
@@ -31745,6 +34088,7 @@ BOOL Wh_ModInit() {
     g_overlayClassRegistered = true;
     SettingsUi::Register();
     XamlEditor::Register();
+    FileInUse::Register();
     GitPopover::Register();
     RegisterMenuOwnerClass();
     RegisterDragImageClass();
@@ -31785,6 +34129,7 @@ BOOL Wh_ModInit() {
                                    &DoDragDrop_Original);
 
     HookExtensionWarning();
+    FileInUse::Hook();
     HookDirectUI();
     HookExplorerFrameSymbols();
     HookFileExplorerFrameSymbols();
@@ -31811,6 +34156,7 @@ void Wh_ModAfterInit() {
         BroadcastColorModeChange();
     HookFileExplorerExtensionsIfLoaded(true);
     TouchpadSwipe::Update();
+    FileInUse::Wake();
     for (HWND hWnd : GetExplorerWindows()) {
         RunFromWindowThread(
             hWnd, [](PVOID param) { Attach(static_cast<HWND>(param)); }, hWnd);
@@ -31861,6 +34207,7 @@ void Wh_ModUninit() {
     TouchpadSwipe::Stop();
     SettingsUi::Unregister();
     XamlEditor::Uninitialize();
+    FileInUse::Uninitialize();
     GitPopover::Uninitialize();
     HomeEditor::Uninitialize();
     EndAllMerges();
@@ -31996,6 +34343,7 @@ void ApplySettingsChange() {
 void Wh_ModSettingsChanged() {
     Wh_Log(L">");
     ApplySettingsChange();
+    FileInUse::Wake();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -34255,6 +36603,150 @@ const Translation kTranslations[] = {
       L"Nenhum item (adicione-os nas configurações do mod)",
       L"Nessun elemento (aggiungili nelle impostazioni della mod)",
       L"Brak elementów (dodaj je w ustawieniach moda)"}},
+    {L"Process {0}",
+     {L"Процесс {0}",
+      L"Processus {0}",
+      L"Proceso {0}",
+      L"Prozess {0}",
+      L"Procesul {0}",
+      L"Processo {0}",
+      L"Processo {0}",
+      L"Proces {0}"}},
+    {L"Modified {0}",
+     {L"Изменён {0}",
+      L"Modifié le {0}",
+      L"Modificado {0}",
+      L"Geändert {0}",
+      L"Modificat {0}",
+      L"Modificado em {0}",
+      L"Modificato il {0}",
+      L"Zmodyfikowano {0}"}},
+    {L"Some programs couldn't be ended",
+     {L"Не удалось завершить некоторые программы",
+      L"Certains programmes n'ont pas pu être arrêtés",
+      L"No se pudieron finalizar algunos programas",
+      L"Einige Programme konnten nicht beendet werden",
+      L"Unele programe nu au putut fi închise",
+      L"Não foi possível encerrar alguns programas",
+      L"Impossibile terminare alcuni programmi",
+      L"Nie udało się zakończyć niektórych programów"}},
+    {L"{0}. They may be running as administrator.",
+     {L"{0}. Возможно, они запущены от имени администратора.",
+      L"{0}. Ils sont peut-être exécutés en tant qu'administrateur.",
+      L"{0}. Puede que se estén ejecutando como administrador.",
+      L"{0}. Sie laufen möglicherweise als Administrator.",
+      L"{0}. Este posibil să ruleze ca administrator.",
+      L"{0}. Eles podem estar sendo executados como administrador.",
+      L"{0}. Potrebbero essere in esecuzione come amministratore.",
+      L"{0}. Mogą być uruchomione jako administrator."}},
+    {L"No program using it was found. It may be held by File Explorer itself (the preview pane or thumbnails), by the system, or by a program running as administrator.",
+     {L"Программа, которая его использует, не найдена. Возможно, его удерживает сам Проводник (область просмотра или эскизы), система или программа, запущенная от имени администратора.",
+      L"Aucun programme qui l'utilise n'a été trouvé. Il est peut-être retenu par l'Explorateur de fichiers lui-même (le volet de visualisation ou les miniatures), par le système ou par un programme exécuté en tant qu'administrateur.",
+      L"No se encontró ningún programa que lo use. Puede que lo retenga el propio Explorador de archivos (el panel de vista previa o las miniaturas), el sistema o un programa que se ejecuta como administrador.",
+      L"Es wurde kein Programm gefunden, das es verwendet. Möglicherweise wird es vom Datei-Explorer selbst (Vorschaufenster oder Miniaturansichten), vom System oder von einem als Administrator ausgeführten Programm gehalten.",
+      L"Nu a fost găsit niciun program care îl folosește. Poate fi ținut de Explorer de fișiere însuși (panoul de examinare sau miniaturile), de sistem sau de un program care rulează ca administrator.",
+      L"Nenhum programa que o use foi encontrado. Ele pode estar sendo retido pelo próprio Explorador de Arquivos (o painel de visualização ou as miniaturas), pelo sistema ou por um programa executado como administrador.",
+      L"Non è stato trovato nessun programma che lo usa. Potrebbe essere bloccato da Esplora file stesso (il riquadro di anteprima o le miniature), dal sistema o da un programma in esecuzione come amministratore.",
+      L"Nie znaleziono programu, który go używa. Może go blokować sam Eksplorator plików (okienko podglądu lub miniatury), system albo program uruchomiony jako administrator."}},
+    {L"The item couldn't be found, so the programs using it are unknown. Task Manager shows the running programs.",
+     {L"Элемент не найден, поэтому неизвестно, какие программы его используют. Диспетчер задач показывает запущенные программы.",
+      L"L'élément est introuvable, les programmes qui l'utilisent sont donc inconnus. Le Gestionnaire des tâches affiche les programmes en cours d'exécution.",
+      L"No se encontró el elemento, así que no se sabe qué programas lo usan. El Administrador de tareas muestra los programas en ejecución.",
+      L"Das Element wurde nicht gefunden, daher sind die Programme, die es verwenden, unbekannt. Der Task-Manager zeigt die laufenden Programme.",
+      L"Elementul nu a putut fi găsit, deci programele care îl folosesc nu sunt cunoscute. Managerul de activități arată programele care rulează.",
+      L"O item não foi encontrado, então os programas que o usam são desconhecidos. O Gerenciador de Tarefas mostra os programas em execução.",
+      L"Impossibile trovare l'elemento, quindi i programmi che lo usano sono sconosciuti. Gestione attività mostra i programmi in esecuzione.",
+      L"Nie znaleziono elementu, więc programy, które go używają, są nieznane. Menedżer zadań pokazuje uruchomione programy."}},
+    {L"Close",
+     {L"Закрыть",
+      L"Fermer",
+      L"Cerrar",
+      L"Schließen",
+      L"Închidere",
+      L"Fechar",
+      L"Chiudi",
+      L"Zamknij"}},
+    {L"The program's path is unknown",
+     {L"Путь к программе неизвестен",
+      L"Le chemin du programme est inconnu",
+      L"Se desconoce la ruta del programa",
+      L"Der Pfad des Programms ist unbekannt",
+      L"Calea programului nu este cunoscută",
+      L"O caminho do programa é desconhecido",
+      L"Il percorso del programma è sconosciuto",
+      L"Ścieżka programu jest nieznana"}},
+    {L"Uses {0}",
+     {L"Использует {0}",
+      L"Utilise {0}",
+      L"Usa {0}",
+      L"Verwendet {0}",
+      L"Folosește {0}",
+      L"Usa {0}",
+      L"Usa {0}",
+      L"Używa {0}"}},
+    {L"Needs administrator rights",
+     {L"Нужны права администратора",
+      L"Nécessite les droits d'administrateur",
+      L"Requiere permisos de administrador",
+      L"Erfordert Administratorrechte",
+      L"Necesită drepturi de administrator",
+      L"Requer direitos de administrador",
+      L"Richiede i diritti di amministratore",
+      L"Wymaga uprawnień administratora"}},
+    {L"Folder in use",
+     {L"Папка используется",
+      L"Dossier en cours d'utilisation",
+      L"Carpeta en uso",
+      L"Ordner wird verwendet",
+      L"Folder în uz",
+      L"Pasta em uso",
+      L"Cartella in uso",
+      L"Folder w użyciu"}},
+    {L"File in use",
+     {L"Файл используется",
+      L"Fichier en cours d'utilisation",
+      L"Archivo en uso",
+      L"Datei wird verwendet",
+      L"Fișier în uz",
+      L"Arquivo em uso",
+      L"File in uso",
+      L"Plik w użyciu"}},
+    {L"Folder locked by {0}",
+     {L"Папка заблокирована программой {0}",
+      L"Dossier verrouillé par {0}",
+      L"Carpeta bloqueada por {0}",
+      L"Ordner gesperrt von {0}",
+      L"Folder blocat de {0}",
+      L"Pasta bloqueada por {0}",
+      L"Cartella bloccata da {0}",
+      L"Folder zablokowany przez {0}"}},
+    {L"File locked by {0}",
+     {L"Файл заблокирован программой {0}",
+      L"Fichier verrouillé par {0}",
+      L"Archivo bloqueado por {0}",
+      L"Datei gesperrt von {0}",
+      L"Fișier blocat de {0}",
+      L"Arquivo bloqueado por {0}",
+      L"File bloccato da {0}",
+      L"Plik zablokowany przez {0}"}},
+    {L"Folder locked by {1} and {0} more program|Folder locked by {1} and {0} more programs",
+     {L"Папка заблокирована программой {1} и ещё {0} программой|Папка заблокирована программой {1} и ещё {0} программами|Папка заблокирована программой {1} и ещё {0} программами",
+      L"Dossier verrouillé par {1} et {0} autre programme|Dossier verrouillé par {1} et {0} autres programmes",
+      L"Carpeta bloqueada por {1} y {0} programa más|Carpeta bloqueada por {1} y {0} programas más",
+      L"Ordner gesperrt von {1} und {0} weiteren Programm|Ordner gesperrt von {1} und {0} weiteren Programmen",
+      L"Folder blocat de {1} și încă {0} program|Folder blocat de {1} și încă {0} programe|Folder blocat de {1} și încă {0} de programe",
+      L"Pasta bloqueada por {1} e mais {0} programa|Pasta bloqueada por {1} e mais {0} programas",
+      L"Cartella bloccata da {1} e da {0} altro programma|Cartella bloccata da {1} e da altri {0} programmi",
+      L"Folder zablokowany przez {1} i {0} inny program|Folder zablokowany przez {1} i {0} inne programy|Folder zablokowany przez {1} i {0} innych programów"}},
+    {L"File locked by {1} and {0} more program|File locked by {1} and {0} more programs",
+     {L"Файл заблокирован программой {1} и ещё {0} программой|Файл заблокирован программой {1} и ещё {0} программами|Файл заблокирован программой {1} и ещё {0} программами",
+      L"Fichier verrouillé par {1} et {0} autre programme|Fichier verrouillé par {1} et {0} autres programmes",
+      L"Archivo bloqueado por {1} y {0} programa más|Archivo bloqueado por {1} y {0} programas más",
+      L"Datei gesperrt von {1} und {0} weiteren Programm|Datei gesperrt von {1} und {0} weiteren Programmen",
+      L"Fișier blocat de {1} și încă {0} program|Fișier blocat de {1} și încă {0} programe|Fișier blocat de {1} și încă {0} de programe",
+      L"Arquivo bloqueado por {1} e mais {0} programa|Arquivo bloqueado por {1} e mais {0} programas",
+      L"File bloccato da {1} e da {0} altro programma|File bloccato da {1} e da altri {0} programmi",
+      L"Plik zablokowany przez {1} i {0} inny program|Plik zablokowany przez {1} i {0} inne programy|Plik zablokowany przez {1} i {0} innych programów"}},
     {L"General",
      {L"Общие",
       L"Général",
@@ -34669,15 +37161,15 @@ const Translation kTranslations[] = {
       L"Deslize para os lados com dois dedos em um touchpad de precisão: dedos indo para a direita voltam, indo para a esquerda avançam.",
       L"Scorri lateralmente con due dita su un touchpad di precisione: le dita verso destra tornano indietro, verso sinistra vanno avanti.",
       L"Przesuń dwoma palcami w bok na precyzyjnym touchpadzie: ruch palców w prawo cofa, w lewo przechodzi dalej."}},
-    {L"Renaming",
-     {L"Переименование",
-      L"Renommage",
-      L"Cambio de nombre",
-      L"Umbenennen",
-      L"Redenumire",
-      L"Renomeação",
-      L"Ridenominazione",
-      L"Zmienianie nazw"}},
+    {L"File operations",
+     {L"Операции с файлами",
+      L"Opérations sur les fichiers",
+      L"Operaciones con archivos",
+      L"Dateivorgänge",
+      L"Operații cu fișiere",
+      L"Operações com arquivos",
+      L"Operazioni sui file",
+      L"Operacje na plikach"}},
     {L"Turn off the change file extension warning",
      {L"Отключить предупреждение о смене расширения",
       L"Désactiver l'avertissement de changement d'extension",
@@ -34696,6 +37188,24 @@ const Translation kTranslations[] = {
       L"Renomear um arquivo para outra extensão não pergunta antes \"Se você alterar a extensão do nome de um arquivo, ele poderá ficar inutilizável\".",
       L"Rinominare un file con un'altra estensione non chiede prima \"Se si modifica l'estensione di un nome di file, il file potrebbe diventare inutilizzabile\".",
       L"Zmiana rozszerzenia pliku przy zmianie nazwy nie wyświetla najpierw pytania „Jeśli zmienisz rozszerzenie nazwy pliku, plik może stać się bezużyteczny”."}},
+    {L"Show the program which is using a file or folder",
+     {L"Показывать программу, которая использует файл или папку",
+      L"Afficher le programme qui utilise un fichier ou un dossier",
+      L"Mostrar el programa que usa un archivo o una carpeta",
+      L"Programm anzeigen, das eine Datei oder einen Ordner verwendet",
+      L"Afișare program care folosește un fișier sau folder",
+      L"Mostrar o programa que está usando um arquivo ou pasta",
+      L"Mostra il programma che sta usando un file o una cartella",
+      L"Pokazuj program, który używa pliku lub folderu"}},
+    {L"When File Explorer says a file or folder is in use, a second window shows which programs use it, with the paths of the programs and of the item. It can end them and try again, only end them, or open Task Manager.",
+     {L"Когда Проводник сообщает, что файл или папка используется, второе окно показывает, какие программы их используют, с путями к программам и к элементу. Оно может завершить их и повторить попытку, только завершить их или открыть диспетчер задач.",
+      L"Lorsque l'Explorateur de fichiers indique qu'un fichier ou un dossier est en cours d'utilisation, une seconde fenêtre affiche les programmes qui l'utilisent, avec les chemins des programmes et de l'élément. Elle peut les arrêter et réessayer, seulement les arrêter, ou ouvrir le Gestionnaire des tâches.",
+      L"Cuando el Explorador de archivos indica que un archivo o una carpeta está en uso, una segunda ventana muestra qué programas lo usan, con las rutas de los programas y del elemento. Puede finalizarlos y volver a intentarlo, solo finalizarlos o abrir el Administrador de tareas.",
+      L"Wenn der Datei-Explorer meldet, dass eine Datei oder ein Ordner verwendet wird, zeigt ein zweites Fenster die Programme, die sie verwenden, mit den Pfaden der Programme und des Elements. Es kann sie beenden und es erneut versuchen, sie nur beenden oder den Task-Manager öffnen.",
+      L"Când Explorer de fișiere spune că un fișier sau folder este în uz, o a doua fereastră arată ce programe îl folosesc, cu căile programelor și ale elementului. Le poate închide și reîncerca, doar le poate închide sau poate deschide Managerul de activități.",
+      L"Quando o Explorador de Arquivos diz que um arquivo ou pasta está em uso, uma segunda janela mostra quais programas o usam, com os caminhos dos programas e do item. Ela pode encerrá-los e tentar novamente, apenas encerrá-los ou abrir o Gerenciador de Tarefas.",
+      L"Quando Esplora file indica che un file o una cartella è in uso, una seconda finestra mostra quali programmi lo usano, con i percorsi dei programmi e dell'elemento. Può terminarli e riprovare, solo terminarli o aprire Gestione attività.",
+      L"Gdy Eksplorator plików zgłasza, że plik lub folder jest w użyciu, drugie okno pokazuje, które programy go używają, wraz ze ścieżkami programów i elementu. Może je zakończyć i ponowić próbę, tylko je zakończyć albo otworzyć Menedżera zadań."}},
     {L"Language",
      {L"Язык",
       L"Langue",
@@ -36091,6 +38601,60 @@ const Translation kTranslations[] = {
       L"Executar",
       L"Esegui",
       L"Uruchom"}},
+    {L"Programs using it",
+     {L"Программы, которые его используют",
+      L"Programmes qui l'utilisent",
+      L"Programas que lo usan",
+      L"Programme, die es verwenden",
+      L"Programe care îl folosesc",
+      L"Programas que o usam",
+      L"Programmi che lo usano",
+      L"Programy, które go używają"}},
+    {L"Task Manager",
+     {L"Диспетчер задач",
+      L"Gestionnaire des tâches",
+      L"Administrador de tareas",
+      L"Task-Manager",
+      L"Manager de activități",
+      L"Gerenciador de Tarefas",
+      L"Gestione attività",
+      L"Menedżer zadań"}},
+    {L"Ending a program closes it right away. Unsaved work in it is lost.",
+     {L"Завершение программы сразу закрывает её. Несохранённые данные в ней будут потеряны.",
+      L"Arrêter un programme le ferme immédiatement. Le travail non enregistré est perdu.",
+      L"Finalizar un programa lo cierra de inmediato. Se pierde el trabajo no guardado.",
+      L"Das Beenden eines Programms schließt es sofort. Nicht gespeicherte Arbeit darin geht verloren.",
+      L"Închiderea unui program îl oprește imediat. Lucrul nesalvat din el se pierde.",
+      L"Encerrar um programa o fecha imediatamente. O trabalho não salvo nele é perdido.",
+      L"Terminare un programma lo chiude subito. Il lavoro non salvato va perso.",
+      L"Zakończenie programu natychmiast go zamyka. Niezapisana praca zostanie utracona."}},
+    {L"Continue after ending",
+     {L"Затем продолжить",
+      L"Puis continuer",
+      L"Después continuar",
+      L"Danach fortfahren",
+      L"Apoi continuă",
+      L"Depois continuar",
+      L"Poi continua",
+      L"Następnie kontynuuj"}},
+    {L"End processes",
+     {L"Завершить процессы",
+      L"Arrêter les processus",
+      L"Finalizar procesos",
+      L"Prozesse beenden",
+      L"Închide procesele",
+      L"Encerrar processos",
+      L"Termina i processi",
+      L"Zakończ procesy"}},
+    {L"Open file location",
+     {L"Открыть расположение файла",
+      L"Ouvrir l'emplacement du fichier",
+      L"Abrir la ubicación del archivo",
+      L"Dateispeicherort öffnen",
+      L"Deschidere locație fișier",
+      L"Abrir local do arquivo",
+      L"Apri percorso file",
+      L"Otwórz lokalizację pliku"}},
     {L"Windows display language",
      {L"Язык интерфейса Windows",
       L"Langue d'affichage de Windows",
