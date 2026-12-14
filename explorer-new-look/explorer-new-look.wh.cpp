@@ -54,6 +54,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
+- **Terminal** - a terminal in the current folder below the file list (Command Prompt, PowerShell, PowerShell 7, WSL or Git Bash).
 - **Settings window** - a Windows 11 (WinUI 3) style settings window, opened from the sidebar, with import / export of your settings.
 - **Languages** - the sidebar, Home page, menus and settings in English, German, Spanish, French, Italian, Polish, Portuguese, Romanian or Russian, or in the Windows display language (**Language** on the General page). Windhawk's settings page for the mod follows Windhawk's language.
 
@@ -145,6 +146,10 @@ When Git is installed and the current folder is in a Git repository (local drive
 ![Git branches](https://raw.githubusercontent.com/DanRotaru/windhawk-mods/master/explorer-new-look/screenshots/git-branches.gif)
 
 ---
+
+## Terminal
+
+Off by default: turn on **Show the terminal button (beta)**. The terminal button in the bottom right corner of the panel (or **Ctrl+`**) opens a terminal in the current folder, between the file list and the bottom bar. It starts with the shell chosen in **Terminal shell** (Command Prompt by default); with **Use Windows Terminal's settings in the terminal** on, it takes the font, font size and colors of the matching Windows Terminal profile. Click the shell's name in the terminal's header to switch to Windows PowerShell, PowerShell 7, WSL or Git Bash (the ones that aren't installed are grayed out), or to restart it in the current folder. Drag the header to resize the terminal, or double-click it to give it its default height back. The button (or the chevron in the header) hides the terminal and keeps the shell running; the X closes it, and so does typing `exit`.
 
 ## Split view (beta)
 
@@ -1436,6 +1441,26 @@ The window edits the same settings as Windhawk, so both always show the same con
   $description:pl-PL: >-
     Przycisk w prawym dolnym rogu panelu, który pokazuje dwa foldery obok
     siebie. Wciąż w fazie testów.
+- showTerminalButton: false
+  $name: Show the terminal button (beta)
+  $description: >-
+    A button in the bottom right corner of the panel which opens a terminal in
+    the current folder, below the file list (Ctrl+`). Still in testing.
+- terminalShell: cmd
+  $name: Terminal shell
+  $description: >-
+    The shell the terminal starts with. Another one can be picked from the
+    terminal's header.
+  $options:
+  - cmd: Command Prompt
+  - powershell: Windows PowerShell
+  - pwsh: PowerShell 7
+  - wsl: WSL
+  - gitbash: Git Bash
+- terminalUseWtSettings: true
+  $name: Use Windows Terminal's settings in the terminal
+  $description: >-
+    The font, font size and colors of the matching Windows Terminal profile
 - navButtonsPosition: panel
   $name: Navigation buttons position
   $name:ru-RU: "Расположение кнопок навигации"
@@ -1927,6 +1952,40 @@ The window edits the same settings as Windhawk, so both always show the same con
     $name:pt-BR: "Mostrar a prateleira"
     $name:it-IT: "Mostra la mensola"
     $name:pl-PL: "Pokaż półkę"
+  - shelfAtBottom: false
+    $name: Show the shelf at the bottom
+    $name:ru-RU: "Показывать полку внизу"
+    $name:fr-FR: "Afficher l'étagère en bas"
+    $name:es-ES: "Mostrar el estante abajo"
+    $name:de-DE: "Ablage unten anzeigen"
+    $name:ro-RO: "Afișare raft în partea de jos"
+    $name:pt-BR: "Mostrar a prateleira embaixo"
+    $name:it-IT: "Mostra la mensola in basso"
+    $name:pl-PL: "Pokaż półkę na dole"
+    $description: >-
+      Pin the shelf to the bottom of the sidebar, above the Settings button.
+    $description:ru-RU: >-
+      Закрепить полку внизу боковой панели, над кнопкой "Параметры".
+    $description:fr-FR: >-
+      Épingler l'étagère en bas de la barre latérale, au-dessus du bouton
+      Paramètres.
+    $description:es-ES: >-
+      Fijar el estante en la parte inferior de la barra lateral, encima del
+      botón Configuración.
+    $description:de-DE: >-
+      Die Ablage unten in der Seitenleiste anheften, über der Schaltfläche
+      „Einstellungen“.
+    $description:ro-RO: >-
+      Fixează raftul în partea de jos a barei laterale, deasupra butonului
+      Setări.
+    $description:pt-BR: >-
+      Fixar a prateleira na parte inferior da barra lateral, acima do botão
+      Configurações.
+    $description:it-IT: >-
+      Fissa la mensola in fondo alla barra laterale, sopra il pulsante
+      Impostazioni.
+    $description:pl-PL: >-
+      Przypnij półkę na dole paska bocznego, nad przyciskiem Ustawienia.
   - clearShelfAfterMove: true
     $name: Clear moved files from the shelf
     $name:ru-RU: "Убирать перемещенные файлы с полки"
@@ -3462,6 +3521,7 @@ The window edits the same settings as Windhawk, so both always show the same con
 #include <d2d1.h>
 #include <dwmapi.h>
 #include <dwrite_2.h>
+#include <dwrite_3.h>
 #include <hidusage.h>
 #include <hidpi.h>
 #include <oleidl.h>
@@ -3922,6 +3982,9 @@ struct Settings {
     bool showGitBranch = true;
     bool showViewButtons = true;
     bool showSplitButton = false;
+    bool showTerminalButton = false;
+    int terminalShell = 0;  // TerminalShell
+    bool terminalUseWtSettings = true;
     bool navButtonsInSidebar = false;
     bool navButtonsInTabs = false;
     int navButtonGap = -10;
@@ -3938,6 +4001,7 @@ struct Settings {
     bool showNetwork = false;
     bool showOtherDevices = false;
     bool showShelf = true;
+    bool shelfAtBottom = false;
     bool clearShelfAfterMove = true;
     // The letters (A-Z) of the drives hidden in the sidebar's This PC.
     std::wstring hiddenDrives;
@@ -4240,6 +4304,20 @@ void LoadSettings() {
     s.showGitBranch = Wh_GetIntSetting(L"showGitBranch") != 0;
     s.showViewButtons = Wh_GetIntSetting(L"showViewButtons") != 0;
     s.showSplitButton = Wh_GetIntSetting(L"showSplitButton") != 0;
+    s.showTerminalButton = Wh_GetIntSetting(L"showTerminalButton") != 0;
+    s.terminalUseWtSettings =
+        Wh_GetIntSetting(L"terminalUseWtSettings") != 0;
+    {
+        PCWSTR shell = Wh_GetStringSetting(L"terminalShell");
+        static PCWSTR const names[] = {L"cmd", L"powershell", L"pwsh", L"wsl",
+                                       L"gitbash"};
+        s.terminalShell = 0;
+        for (int i = 0; i < (int)ARRAYSIZE(names); i++) {
+            if (wcscmp(shell, names[i]) == 0)
+                s.terminalShell = i;
+        }
+        Wh_FreeStringSetting(shell);
+    }
     PCWSTR navPosition = Wh_GetStringSetting(L"navButtonsPosition");
     if (wcscmp(navPosition, L"sidebar") == 0) {
         s.navButtonsInSidebar = true;
@@ -4269,6 +4347,7 @@ void LoadSettings() {
     s.showNetwork = Wh_GetIntSetting(L"sidebar.showNetwork") != 0;
     s.showOtherDevices = Wh_GetIntSetting(L"sidebar.showOtherDevices") != 0;
     s.showShelf = Wh_GetIntSetting(L"sidebar.showShelf") != 0;
+    s.shelfAtBottom = Wh_GetIntSetting(L"sidebar.shelfAtBottom") != 0;
     s.clearShelfAfterMove =
         Wh_GetIntSetting(L"sidebar.clearShelfAfterMove") != 0;
     PCWSTR hiddenDrives = Wh_GetStringSetting(L"sidebar.hiddenDrives");
@@ -6422,6 +6501,9 @@ enum HitKind {
     kHitGit,  // The git branch in the bottom bar: opens the branch popover.
     kHitHomeAddress,  // The Home page's address bar: type a path.
     kHitThisPcOpen,   // The button on the This PC header: opens This PC.
+    // The terminal: 0 the bottom bar's button, 1 the shell picker, 2 hide,
+    // 3 close.
+    kHitTerminal,
 };
 
 struct Hit {
@@ -6712,6 +6794,45 @@ struct WindowState {
     RECT viewButtonsRect{};
     // The git branch in the status bar (clickable), in client pixels.
     RECT gitRect{};
+    // The terminal (see "Terminal"): shown below the file list, above the
+    // bottom bar. The session keeps running while the pane is hidden.
+    bool termOpen = false;
+    int termPx = 0;  // The pane's height, header included.
+    HWND termHost = nullptr;
+    HWND termConsole = nullptr;
+    HANDLE termJob = nullptr;
+    HANDLE termProcess = nullptr;
+    DWORD termPid = 0;
+    int termShell = 0;
+    ULONGLONG termStart = 0;
+    // The Windows Terminal look was applied (or given up on), and tries left.
+    bool termStyled = false;
+    int termStyleTries = 0;
+    COLORREF termBack = RGB(0, 0, 0);
+    // In client pixels: the whole pane, its header, and the bottom bar's
+    // button.
+    RECT termRect{};
+    RECT termHeaderRect{};
+    RECT termButtonRect{};
+    bool termDragging = false;
+    // Mouse input of a press over the console is being passed on to it.
+    bool termForwarding = false;
+    // A left press over the console, held back until it's a drag.
+    bool termPressHeld = false;
+    POINT termPressPoint{};
+    LPARAM termPressParam = 0;
+    WPARAM termPressKeys = 0;
+    // The shell attached to the console (for the console API).
+    DWORD termClientPid = 0;
+    // conhost's (hidden) vertical scroll bar: its width, its state, and the
+    // pane's thin scroll bar (track in client pixels) being dragged.
+    int termScrollBarPx = 0;
+    SCROLLINFO termScroll{};
+    RECT termTrackRect{};
+    bool termScrollDragging = false;
+    int termScrollGrab = 0;
+    int termDragY = 0;
+    int termDragH = 0;
     struct {
         int count = -1;
         int selected = -1;
@@ -6801,6 +6922,10 @@ struct WindowState {
     bool trackingMouse = false;
     float scrollY = 0;
     float maxScroll = 0;
+    // The shelf pinned to the bottom (shelfAtBottom) scrolls on its own.
+    float shelfScrollY = 0;
+    float shelfMaxScroll = 0;
+    D2D1_RECT_F shelfListZone{};
     bool favoritesExpanded = true;
     bool drivesExpanded = true;
     bool shelfExpanded = true;
@@ -10136,10 +10261,15 @@ HWND FindVisibleDescendant(HWND parent, PCWSTR className) {
 
 int BarHeight(WindowState* s) {
     return g_settings.showStatusBar || g_settings.showGitBranch ||
-                   g_settings.showViewButtons || g_settings.showSplitButton
+                   g_settings.showViewButtons || g_settings.showSplitButton ||
+                   g_settings.showTerminalButton
                ? Scale(s, 30)
                                     : Scale(s, g_settings.panelRadius);
 }
+
+// The terminal (see "Terminal").
+int TerminalPanePx(WindowState* s);
+void LayoutTerminal(WindowState* s);
 
 // Split view: the pane a tab window is shown in, or -1.
 int SplitPaneOf(WindowState* s, HWND tab) {
@@ -10187,7 +10317,8 @@ RECT AdjustTabRect(WindowState* s, HWND tab, RECT r) {
     adjusted.right = std::max<LONG>(r.right - Scale(s, g_settings.panelGap),
                                     adjusted.left + 1);
     adjusted.bottom = std::max<LONG>(
-        r.bottom - Scale(s, g_settings.panelGap) - BarHeight(s) + s->statusH,
+        r.bottom - Scale(s, g_settings.panelGap) - BarHeight(s) - s->termPx +
+            s->statusH,
         adjusted.top + 1);
 
     // A pane's window: the native navigation pane stays left of the visible
@@ -10749,7 +10880,9 @@ void RelayoutNow(WindowState* s) {
     s->tabTop = intended.top;
     s->panelRight = std::max<int>(intended.right - gap, s->asideW + 1);
     s->panelBottom = std::max<int>(intended.bottom - gap, s->tabTop + 1);
-    s->contentBottom = std::max(s->panelBottom - BarHeight(s), s->tabTop);
+    s->termPx = TerminalPanePx(s);
+    s->contentBottom =
+        std::max(s->panelBottom - BarHeight(s) - s->termPx, s->tabTop);
     s->splitBase = intended;
     UpdateSplit(s, activeTab);
     if (activeTab != s->lastActiveTab) {
@@ -10813,6 +10946,9 @@ void RelayoutNow(WindowState* s) {
     bool raise = false;
     for (HWND child = GetWindow(s->hWnd, GW_CHILD);
          child && child != s->overlay; child = GetWindow(child, GW_HWNDNEXT)) {
+        // The terminal stays above the overlay.
+        if (child == s->termHost)
+            continue;
         if (IsWindowVisible(child)) {
             raise = true;
             break;
@@ -10827,6 +10963,7 @@ void RelayoutNow(WindowState* s) {
                          (raise ? 0 : SWP_NOZORDER));
     }
     UpdateRegion(s);
+    LayoutTerminal(s);
 
     // Anything drawn depends on these; a partial repaint after they change
     // leaves stale pixels, which show through the file list too.
@@ -12579,10 +12716,12 @@ struct ShelfDropTarget final : public IDropTarget {
         }
         if (!hasFiles && folders.empty())
             return kNone;
-        if (g_settings.showFavorites && InRect(s->favoritesZone, x, y))
-            return folders.empty() ? kNone : kFavorites;
+        // The shelf first: pinned at the bottom, the scrolled favorites can
+        // lie under it.
         if (g_settings.showShelf && InRect(s->shelfZone, x, y))
             return hasFiles ? kShelf : kNone;
+        if (g_settings.showFavorites && InRect(s->favoritesZone, x, y))
+            return folders.empty() ? kNone : kFavorites;
         return kNone;
     }
 
@@ -14036,6 +14175,27 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
         scrollBottom = r.top - 4;
     }
 
+    // The shelf pinned above the Settings button: the header and up to 40%
+    // of the sidebar's height for its items, which scroll on their own.
+    std::vector<std::wstring> shelf;
+    if (g_settings.showShelf)
+        shelf = GetShelf();
+    bool shelfPinned = g_settings.showShelf && g_settings.shelfAtBottom;
+    float shelfTop = 0;
+    float shelfListHeight = 0;
+    float shelfListShown = 0;
+    s->shelfListZone = {};
+    s->shelfMaxScroll = 0;
+    if (shelfPinned) {
+        if (s->shelfExpanded)
+            shelfListHeight = shelf.empty() ? 30.0f : shelf.size() * 29.0f;
+        shelfListShown = std::min(
+            shelfListHeight, std::max(30.0f, (scrollBottom - top) * 0.4f));
+        float separator = g_settings.separatorAfterShelf ? 7.0f : 0.0f;
+        shelfTop = scrollBottom - (33 + shelfListShown + 8 + separator);
+        scrollBottom = shelfTop - 4;
+    }
+
     p.rt->PushAxisAlignedClip({0, top, width, scrollBottom},
                               D2D1_ANTIALIAS_MODE_ALIASED);
     size_t firstHit = s->hits.size();
@@ -14276,9 +14436,9 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             y += 4;
     }
 
-    if (g_settings.showShelf) {
+    // pinned: at the bottom (shelfAtBottom), its items clipped and scrolled.
+    auto paintShelf = [&](bool pinned) {
         float zoneTop = y;
-        auto shelf = GetShelf();
         // A trash button which clears the shelf, shown while the header is
         // hovered. Its hit comes first so that it wins over the header's.
         int clearHit = -1;
@@ -14293,6 +14453,18 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             p.Text(L"\uE74D", g_text.icon14.get(), trash,
                    s->hover == clearHit ? p.palette.text
                                         : p.palette.textSecondary);
+        }
+        float listTop = y;
+        size_t firstItemHit = s->hits.size();
+        if (pinned) {
+            s->shelfMaxScroll =
+                std::max(0.0f, shelfListHeight - shelfListShown);
+            s->shelfScrollY =
+                std::clamp(s->shelfScrollY, 0.0f, s->shelfMaxScroll);
+            p.rt->PushAxisAlignedClip(
+                {0, listTop, width, listTop + shelfListShown},
+                D2D1_ANTIALIAS_MODE_ALIASED);
+            y -= s->shelfScrollY;
         }
         if (s->shelfExpanded) {
             if (shelf.empty()) {
@@ -14310,6 +14482,12 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
                 }
             }
         }
+        if (pinned) {
+            p.rt->PopAxisAlignedClip();
+            ClipHits(s, firstItemHit, listTop, listTop + shelfListShown);
+            y = listTop + shelfListShown;
+            s->shelfListZone = {x0, listTop, x1, y};
+        }
         // In painted (scrolled) coordinates, like the mouse position.
         D2D1_RECT_F zone{x0, zoneTop, x1, y + 4};
         s->shelfZone = zone;
@@ -14322,16 +14500,24 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
             p.Fill({x0 + 6, y, x1 - 6, y + 1}, p.palette.separator, 0);
             y += 7;
         }
-    }
+    };
+    if (g_settings.showShelf && !shelfPinned)
+        paintShelf(false);
 
     p.rt->PopAxisAlignedClip();
-    PaintFavoriteDragGhost(p);
 
     float contentHeight = y + s->scrollY - top;
     s->maxScroll = std::max(0.0f, contentHeight - (scrollBottom - top));
     if (s->scrollY > s->maxScroll)
         s->scrollY = s->maxScroll;
     ClipHits(s, firstHit, top, scrollBottom);
+
+    // After ClipHits, which would clip its hits to the scroll area.
+    if (shelfPinned) {
+        y = shelfTop;
+        paintShelf(true);
+    }
+    PaintFavoriteDragGhost(p);
 }
 
 // The collapsed sidebar: a column of icon buttons.
@@ -14350,6 +14536,25 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
         p.ItemBackground(hit, r, false, radius);
         p.Text(L"\uE9E9", g_text.icon16.get(), r, p.palette.text);
         scrollBottom = r.top - 4;
+    }
+
+    auto paintShelfButton = [&](D2D1_RECT_F r) {
+        int hit = p.AddHit(r, kHitShelfHeader, 0);
+        p.ItemBackground(hit, r, false, radius);
+        p.Text(L"\uE7B8", g_text.icon16.get(), r, p.palette.text);
+        s->shelfZone = r;
+        if (s->dropHover) {
+            p.Fill(r, p.palette.dropFill, radius);
+            p.Stroke(r, p.palette.dropBorder, radius);
+        }
+    };
+    s->shelfListZone = {};
+    s->shelfMaxScroll = 0;
+    // Pinned above the Settings button.
+    bool shelfPinned = g_settings.showShelf && g_settings.shelfAtBottom;
+    if (shelfPinned) {
+        paintShelfButton({x0, scrollBottom - size, x1, scrollBottom});
+        scrollBottom -= size + 4;
     }
 
     p.rt->PushAxisAlignedClip({0, top, width, scrollBottom},
@@ -14450,16 +14655,8 @@ void PaintSidebarRail(Painter& p, float width, float top, float bottom) {
             separator();
     }
 
-    if (g_settings.showShelf) {
-        D2D1_RECT_F r{x0, y, x1, y + size};
-        int hit = p.AddHit(r, kHitShelfHeader, 0);
-        p.ItemBackground(hit, r, false, radius);
-        p.Text(L"\uE7B8", g_text.icon16.get(), r, p.palette.text);
-        s->shelfZone = r;
-        if (s->dropHover) {
-            p.Fill(r, p.palette.dropFill, radius);
-            p.Stroke(r, p.palette.dropBorder, radius);
-        }
+    if (g_settings.showShelf && !shelfPinned) {
+        paintShelfButton({x0, y, x1, y + size});
         y += size + 2;
     }
 
@@ -14727,8 +14924,10 @@ void PaintStatusBar(Painter& p) {
     RECT span = PanelShape(s, s->splitOn ? s->activePane : 0);
     float left = PxToDip(s, span.left);
     float right = PxToDip(s, span.right);
-    float top = PxToDip(s, s->contentBottom);
+    // Below the terminal, when it's open.
+    float top = PxToDip(s, s->contentBottom + s->termPx);
     float bottom = PxToDip(s, s->panelBottom);
+    s->termButtonRect = {};
     if (bottom <= top || right <= left)
         return;
 
@@ -14812,6 +15011,31 @@ void PaintStatusBar(Painter& p) {
         }
     }
 
+    // The terminal button, left of the view buttons.
+    if (g_settings.showTerminalButton) {
+        bool others = splitButton ||
+                      (g_settings.showViewButtons && !s->homeOpen &&
+                       s->viewMode >= 0);
+        float edge = others ? textRight + 8 - 4 : right - margin;
+        const float width = 26;
+        const float height = 24;
+        float y = std::round((top + bottom - height) / 2);
+        D2D1_RECT_F r{edge - width, y, edge, y + height};
+        int hit = p.AddHit(r, kHitTerminal, 0);
+        D2D1_COLOR_F color = p.palette.text;
+        if (s->termOpen) {
+            color.a = 1.0f;
+        } else if (hit == s->hover) {
+            color.a = hit == s->pressed ? 0.5f : 0.7f;
+        } else {
+            color.a = 0.4f;
+        }
+        p.Text(L"\uE756", g_text.icon14.get(), r, color);
+        s->termButtonRect = {DipToPx(s, r.left), DipToPx(s, r.top),
+                             DipToPx(s, r.right), DipToPx(s, r.bottom)};
+        textRight = r.left - 8;
+    }
+
     float textLeft = left + 14;
     if (g_settings.showGitBranch && !s->homeOpen && !s->gitBranch.empty()) {
         textLeft = PaintGitBranch(p, textLeft, top, bottom, textRight);
@@ -14826,6 +15050,1639 @@ void PaintStatusBar(Painter& p) {
                {textLeft, top, std::max(textLeft, textRight), bottom},
                p.palette.textSecondary);
     }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Terminal
+//
+// The bottom bar's terminal button (or Ctrl+`) opens a pane between the file
+// list and the bottom bar with a shell in the current folder. The shell runs
+// in a classic console window: conhost.exe is started directly, so that the
+// console isn't handed over to Windows Terminal, and its window is made a
+// child of a window of the mod. The header above it (drawn by the sidebar
+// window) picks the shell, hides the pane or closes the session; dragging the
+// header resizes the pane. The session lives in a job object, so closing it
+// (or the window, or unloading the mod) ends the shell and what it started.
+
+constexpr WCHAR kTerminalClassName[] = L"ExplorerNewLookTerminal_" WH_MOD_ID;
+bool g_terminalClassRegistered = false;
+constexpr UINT_PTR kTimerTermFind = 1;
+constexpr UINT_PTR kTimerTermWatch = 2;
+constexpr UINT_PTR kTimerTermRefit = 3;
+// Follows conhost's scroll bar for the pane's own (see TerminalScrollBarPx).
+constexpr UINT_PTR kTimerTermScroll = 4;
+constexpr int kTermHeaderDip = 34;
+constexpr int kTermDefaultDip = 150;
+constexpr int kTermMinDip = 80;
+// The pane's height in DIPs, shared by the windows and kept across restarts.
+int g_termHeightDip = -1;
+
+enum TerminalShell {
+    kShellCmd,
+    kShellPowerShell,
+    kShellPwsh,
+    kShellWsl,
+    kShellGitBash,
+    kShellCount,
+};
+
+PCWSTR TerminalShellName(int shell) {
+    switch (shell) {
+        case kShellPowerShell:
+            return L"Windows PowerShell";
+        case kShellPwsh:
+            return L"PowerShell 7";
+        case kShellWsl:
+            return L"WSL";
+        case kShellGitBash:
+            return L"Git Bash";
+        default:
+            return Tr(L"Command Prompt");
+    }
+}
+
+int TerminalHeightDip() {
+    if (g_termHeightDip < 0) {
+        g_termHeightDip = std::clamp(
+            Wh_GetIntValue(L"terminalHeight", kTermDefaultDip), kTermMinDip,
+            4000);
+    }
+    return g_termHeightDip;
+}
+
+bool TermFileExists(std::wstring const& path) {
+    DWORD attributes = GetFileAttributesW(path.c_str());
+    return attributes != INVALID_FILE_ATTRIBUTES &&
+           !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+std::wstring TermExpand(PCWSTR path) {
+    WCHAR buffer[MAX_PATH];
+    DWORD length = ExpandEnvironmentStringsW(path, buffer, ARRAYSIZE(buffer));
+    return length && length <= ARRAYSIZE(buffer) ? buffer : L"";
+}
+
+// An executable in the PATH entries (not the current directory).
+std::wstring TermFindOnPath(PCWSTR exe) {
+    DWORD size = GetEnvironmentVariableW(L"PATH", nullptr, 0);
+    if (!size)
+        return L"";
+    std::wstring pathVar(size, L'\0');
+    DWORD length = GetEnvironmentVariableW(L"PATH", pathVar.data(), size);
+    if (!length || length >= size)
+        return L"";
+    WCHAR found[MAX_PATH];
+    if (!SearchPathW(pathVar.c_str(), exe, nullptr, ARRAYSIZE(found), found,
+                     nullptr)) {
+        return L"";
+    }
+    return found;
+}
+
+std::wstring TermSystemDir() {
+    WCHAR buffer[MAX_PATH];
+    UINT length = GetSystemDirectoryW(buffer, ARRAYSIZE(buffer));
+    return length && length < ARRAYSIZE(buffer) ? buffer : L"C:\\Windows\\System32";
+}
+
+// Git for Windows' bash.exe, from the git.exe found for the git branch or
+// the usual install folders.
+std::wstring FindGitBash() {
+    std::vector<std::wstring> candidates;
+    if (IsGitInstalled()) {
+        // <root>\cmd\git.exe, <root>\bin\git.exe or <root>\mingw64\bin\git.exe
+        std::wstring git = GetGitExe();
+        for (int up = 2; up <= 3; up++) {
+            std::wstring root = git;
+            for (int i = 0; i < up; i++) {
+                size_t slash = root.find_last_of(L'\\');
+                if (slash == std::wstring::npos) {
+                    root.clear();
+                    break;
+                }
+                root.resize(slash);
+            }
+            if (!root.empty())
+                candidates.push_back(root + L"\\bin\\bash.exe");
+        }
+    }
+    for (PCWSTR path : {L"%ProgramFiles%\\Git\\bin\\bash.exe",
+                        L"%ProgramFiles(x86)%\\Git\\bin\\bash.exe",
+                        L"%LOCALAPPDATA%\\Programs\\Git\\bin\\bash.exe",
+                        L"%USERPROFILE%\\scoop\\apps\\git\\current\\bin\\bash.exe"}) {
+        candidates.push_back(TermExpand(path));
+    }
+    for (auto const& candidate : candidates) {
+        if (!candidate.empty() && TermFileExists(candidate))
+            return candidate;
+    }
+    return L"";
+}
+
+// The command line of a shell, empty when it isn't installed.
+std::wstring TerminalShellCommand(int shell) {
+    auto quote = [](std::wstring const& path) {
+        return L"\"" + path + L"\"";
+    };
+    std::wstring system = TermSystemDir();
+    switch (shell) {
+        case kShellPowerShell: {
+            std::wstring path =
+                system + L"\\WindowsPowerShell\\v1.0\\powershell.exe";
+            return TermFileExists(path) ? quote(path) + L" -NoLogo" : L"";
+        }
+        case kShellPwsh: {
+            std::wstring path = TermFindOnPath(L"pwsh.exe");
+            if (path.empty()) {
+                for (PCWSTR candidate :
+                     {L"%ProgramFiles%\\PowerShell\\7\\pwsh.exe",
+                      L"%LOCALAPPDATA%\\Microsoft\\WindowsApps\\pwsh.exe"}) {
+                    std::wstring expanded = TermExpand(candidate);
+                    if (!expanded.empty() &&
+                        GetFileAttributesW(expanded.c_str()) !=
+                            INVALID_FILE_ATTRIBUTES) {
+                        path = expanded;
+                        break;
+                    }
+                }
+            }
+            return path.empty() ? L"" : quote(path) + L" -NoLogo";
+        }
+        case kShellWsl: {
+            std::wstring path = system + L"\\wsl.exe";
+            return TermFileExists(path) ? quote(path) : L"";
+        }
+        case kShellGitBash: {
+            std::wstring path = FindGitBash();
+            return path.empty() ? L"" : quote(path) + L" --login -i";
+        }
+        default:
+            return quote(system + L"\\cmd.exe");
+    }
+}
+
+// The folder the shell starts in: the current folder, or the user's profile
+// for virtual folders (Home, This PC, ...).
+std::wstring TerminalFolder(WindowState* s) {
+    std::wstring const& path = s->currentParsing;
+    if (!s->homeOpen && path.size() >= 2 && path[0] != L':' &&
+        PathIsDirectoryW(path.c_str())) {
+        return path;
+    }
+    std::wstring profile = TermExpand(L"%USERPROFILE%");
+    return profile.empty() ? L"C:\\" : profile;
+}
+
+// Git Bash's login profile changes to the home folder unless CHERE_INVOKING
+// is set (as git-bash.exe does).
+std::vector<WCHAR> GitBashEnvironment() {
+    std::vector<WCHAR> block;
+    LPWCH strings = GetEnvironmentStringsW();
+    if (strings) {
+        for (LPWCH entry = strings; *entry; entry += wcslen(entry) + 1) {
+            if (_wcsnicmp(entry, L"CHERE_INVOKING=", 15) == 0 ||
+                _wcsnicmp(entry, L"MSYSTEM=", 8) == 0) {
+                continue;
+            }
+            block.insert(block.end(), entry, entry + wcslen(entry) + 1);
+        }
+        FreeEnvironmentStringsW(strings);
+    }
+    for (PCWSTR extra : {L"CHERE_INVOKING=1", L"MSYSTEM=MINGW64"})
+        block.insert(block.end(), extra, extra + wcslen(extra) + 1);
+    block.push_back(L'\0');
+    return block;
+}
+
+namespace wj = winrt::Windows::Data::Json;
+
+void FitTerminalConsole(WindowState* s, bool nudge);
+
+// The look of the matching Windows Terminal profile (settings.json): font,
+// size and color scheme. Missing values are left as conhost has them.
+struct TermLook {
+    std::wstring face;
+    double size = 0;  // Points.
+    bool haveTable = false;
+    COLORREF table[16] = {};  // Console order (0 black, 1 blue, 2 green...).
+    bool haveForeground = false;
+    COLORREF foreground = 0;
+    bool haveBackground = false;
+    COLORREF background = 0;
+    // The cursor as a DECSCUSR sequence (Windows Terminal's default: a bar).
+    PCWSTR cursor = L"\x1b[5 q";
+};
+
+// JSON with comments and trailing commas, as Windows Terminal accepts, made
+// strict for Windows.Data.Json.
+std::wstring StrictJson(std::wstring const& text) {
+    std::wstring out;
+    out.reserve(text.size());
+    size_t n = text.size();
+    for (size_t i = 0; i < n; i++) {
+        wchar_t c = text[i];
+        if (c == L'"') {
+            size_t j = i + 1;
+            while (j < n && text[j] != L'"')
+                j += text[j] == L'\\' ? 2 : 1;
+            out.append(text, i, std::min(j, n - 1) - i + 1);
+            i = j;
+            continue;
+        }
+        if (c == L'/' && i + 1 < n && text[i + 1] == L'/') {
+            while (i < n && text[i] != L'\n')
+                i++;
+            continue;
+        }
+        if (c == L'/' && i + 1 < n && text[i + 1] == L'*') {
+            size_t end = text.find(L"*/", i + 2);
+            i = end == std::wstring::npos ? n : end + 1;
+            continue;
+        }
+        if (c == L'}' || c == L']') {
+            // Drop a comma before the closing bracket.
+            size_t k = out.size();
+            while (k > 0 && iswspace(out[k - 1]))
+                k--;
+            if (k > 0 && out[k - 1] == L',')
+                out.erase(k - 1, 1);
+        }
+        out += c;
+    }
+    return out;
+}
+
+wj::JsonObject JsonChildObject(wj::JsonObject const& o, PCWSTR key) {
+    if (o && o.HasKey(key) &&
+        o.GetNamedValue(key).ValueType() == wj::JsonValueType::Object) {
+        return o.GetNamedObject(key);
+    }
+    return nullptr;
+}
+
+std::wstring JsonChildString(wj::JsonObject const& o, PCWSTR key) {
+    if (o && o.HasKey(key) &&
+        o.GetNamedValue(key).ValueType() == wj::JsonValueType::String) {
+        return std::wstring(o.GetNamedString(key));
+    }
+    return L"";
+}
+
+double JsonChildNumber(wj::JsonObject const& o, PCWSTR key) {
+    if (o && o.HasKey(key) &&
+        o.GetNamedValue(key).ValueType() == wj::JsonValueType::Number) {
+        return o.GetNamedNumber(key);
+    }
+    return 0;
+}
+
+bool ParseHexColor(std::wstring const& text, COLORREF* color) {
+    if (text.size() != 7 || text[0] != L'#')
+        return false;
+    wchar_t* end = nullptr;
+    unsigned long value = wcstoul(text.c_str() + 1, &end, 16);
+    if (!end || *end)
+        return false;
+    *color = RGB((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+    return true;
+}
+
+std::wstring TermLower(std::wstring text) {
+    for (auto& c : text)
+        c = towlower(c);
+    return text;
+}
+
+bool TerminalProfileMatches(wj::JsonObject const& profile, int shell) {
+    std::wstring guid = TermLower(JsonChildString(profile, L"guid"));
+    std::wstring source = JsonChildString(profile, L"source");
+    std::wstring name = TermLower(JsonChildString(profile, L"name"));
+    std::wstring command = TermLower(JsonChildString(profile, L"commandline"));
+    auto has = [&](PCWSTR part) {
+        return command.find(part) != std::wstring::npos;
+    };
+    switch (shell) {
+        case kShellPowerShell:
+            return guid == L"{61c54bbd-c2c6-5271-96e7-009a87ff44bf}" ||
+                   has(L"powershell.exe");
+        case kShellPwsh:
+            return source == L"Windows.Terminal.PowershellCore" ||
+                   has(L"pwsh.exe");
+        case kShellWsl:
+            return source == L"Windows.Terminal.Wsl" ||
+                   source == L"Microsoft.WSL" || has(L"wsl.exe");
+        case kShellGitBash:
+            return source == L"Git" ||
+                   name.find(L"git bash") != std::wstring::npos ||
+                   has(L"bash.exe");
+        default:
+            return guid == L"{0caa0dad-35be-5f56-a8ff-afceeeaa6101}" ||
+                   has(L"cmd.exe");
+    }
+}
+
+bool ReadTerminalLook(int shell, TermLook* look) {
+    std::wstring text;
+    for (PCWSTR candidate :
+         {L"%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminal_8wekyb3d8bbwe"
+          L"\\LocalState\\settings.json",
+          L"%LOCALAPPDATA%\\Packages\\Microsoft.WindowsTerminalPreview_"
+          L"8wekyb3d8bbwe\\LocalState\\settings.json",
+          L"%LOCALAPPDATA%\\Microsoft\\Windows Terminal\\settings.json"}) {
+        std::wstring path = TermExpand(candidate);
+        HANDLE file = CreateFileW(path.c_str(), GENERIC_READ,
+                                  FILE_SHARE_READ | FILE_SHARE_WRITE |
+                                      FILE_SHARE_DELETE,
+                                  nullptr, OPEN_EXISTING, 0, nullptr);
+        if (file == INVALID_HANDLE_VALUE)
+            continue;
+        LARGE_INTEGER size{};
+        std::string bytes;
+        if (GetFileSizeEx(file, &size) && size.QuadPart > 0 &&
+            size.QuadPart < 8 * 1024 * 1024) {
+            bytes.resize(static_cast<size_t>(size.QuadPart));
+            DWORD read = 0;
+            if (!ReadFile(file, bytes.data(), (DWORD)bytes.size(), &read,
+                          nullptr)) {
+                read = 0;
+            }
+            bytes.resize(read);
+        }
+        CloseHandle(file);
+        if (bytes.size() >= 3 && bytes.compare(0, 3, "\xEF\xBB\xBF") == 0)
+            bytes.erase(0, 3);
+        int length = MultiByteToWideChar(CP_UTF8, 0, bytes.data(),
+                                         (int)bytes.size(), nullptr, 0);
+        if (length > 0) {
+            text.resize(length);
+            MultiByteToWideChar(CP_UTF8, 0, bytes.data(), (int)bytes.size(),
+                                text.data(), length);
+            break;
+        }
+    }
+    if (text.empty())
+        return false;
+
+    wj::JsonObject root{nullptr};
+    try {
+        if (!wj::JsonObject::TryParse(winrt::hstring(StrictJson(text)), root))
+            root = nullptr;
+    } catch (...) {
+        root = nullptr;
+    }
+    if (!root) {
+        Wh_Log(L"Terminal: Windows Terminal's settings couldn't be read");
+        return false;
+    }
+
+    wj::JsonObject defaults{nullptr};
+    wj::JsonObject profile{nullptr};
+    try {
+        wj::JsonArray list{nullptr};
+        if (root.HasKey(L"profiles")) {
+            auto value = root.GetNamedValue(L"profiles");
+            if (value.ValueType() == wj::JsonValueType::Object) {
+                auto profiles = value.GetObject();
+                defaults = JsonChildObject(profiles, L"defaults");
+                if (profiles.HasKey(L"list") &&
+                    profiles.GetNamedValue(L"list").ValueType() ==
+                        wj::JsonValueType::Array) {
+                    list = profiles.GetNamedArray(L"list");
+                }
+            } else if (value.ValueType() == wj::JsonValueType::Array) {
+                list = value.GetArray();
+            }
+        }
+        if (list) {
+            for (auto const& item : list) {
+                if (item.ValueType() != wj::JsonValueType::Object)
+                    continue;
+                auto candidate = item.GetObject();
+                if (TerminalProfileMatches(candidate, shell)) {
+                    profile = candidate;
+                    break;
+                }
+            }
+        }
+
+        // The profile's values, else the defaults'.
+        auto lookup = [&](auto get) {
+            auto value = get(profile);
+            return value == decltype(value){} ? get(defaults) : value;
+        };
+        std::wstring cursorShape = lookup([](wj::JsonObject const& o) {
+            return JsonChildString(o, L"cursorShape");
+        });
+        if (cursorShape == L"underscore" || cursorShape == L"doubleUnderscore")
+            look->cursor = L"\x1b[3 q";
+        else if (cursorShape == L"filledBox")
+            look->cursor = L"\x1b[1 q";
+        else if (cursorShape == L"vintage" || cursorShape == L"emptyBox")
+            look->cursor = nullptr;  // No sequence: conhost's own.
+        look->face = lookup([](wj::JsonObject const& o) {
+            std::wstring face = JsonChildString(JsonChildObject(o, L"font"),
+                                                L"face");
+            return face.empty() ? JsonChildString(o, L"fontFace") : face;
+        });
+        look->size = lookup([](wj::JsonObject const& o) {
+            double size =
+                JsonChildNumber(JsonChildObject(o, L"font"), L"size");
+            return size ? size : JsonChildNumber(o, L"fontSize");
+        });
+        // A comma separated fallback list: conhost takes one face.
+        if (size_t comma = look->face.find(L','); comma != std::wstring::npos)
+            look->face.resize(comma);
+
+        std::wstring schemeName = lookup([](wj::JsonObject const& o) {
+            if (!o || !o.HasKey(L"colorScheme"))
+                return std::wstring();
+            auto value = o.GetNamedValue(L"colorScheme");
+            if (value.ValueType() == wj::JsonValueType::String)
+                return std::wstring(value.GetString());
+            if (value.ValueType() == wj::JsonValueType::Object) {
+                return JsonChildString(value.GetObject(),
+                                       g_darkMode ? L"dark" : L"light");
+            }
+            return std::wstring();
+        });
+        if (schemeName.empty())
+            schemeName = L"Campbell";
+        wj::JsonObject scheme{nullptr};
+        if (root.HasKey(L"schemes") &&
+            root.GetNamedValue(L"schemes").ValueType() ==
+                wj::JsonValueType::Array) {
+            for (auto const& item : root.GetNamedArray(L"schemes")) {
+                if (item.ValueType() == wj::JsonValueType::Object &&
+                    JsonChildString(item.GetObject(), L"name") == schemeName) {
+                    scheme = item.GetObject();
+                    break;
+                }
+            }
+        }
+        if (scheme) {
+            static PCWSTR const names[16] = {
+                L"black",       L"blue",         L"green",
+                L"cyan",        L"red",          L"purple",
+                L"yellow",      L"white",        L"brightBlack",
+                L"brightBlue",  L"brightGreen",  L"brightCyan",
+                L"brightRed",   L"brightPurple", L"brightYellow",
+                L"brightWhite"};
+            look->haveTable = true;
+            for (int i = 0; i < 16; i++) {
+                if (!ParseHexColor(JsonChildString(scheme, names[i]),
+                                   &look->table[i])) {
+                    look->haveTable = false;
+                }
+            }
+            look->haveForeground = ParseHexColor(
+                JsonChildString(scheme, L"foreground"), &look->foreground);
+            look->haveBackground = ParseHexColor(
+                JsonChildString(scheme, L"background"), &look->background);
+        }
+        COLORREF color;
+        if (ParseHexColor(lookup([](wj::JsonObject const& o) {
+                              return JsonChildString(o, L"foreground");
+                          }),
+                          &color)) {
+            look->haveForeground = true;
+            look->foreground = color;
+        }
+        if (ParseHexColor(lookup([](wj::JsonObject const& o) {
+                              return JsonChildString(o, L"background");
+                          }),
+                          &color)) {
+            look->haveBackground = true;
+            look->background = color;
+        }
+    } catch (...) {
+        Wh_Log(L"Terminal: Windows Terminal's settings couldn't be read");
+        return false;
+    }
+    Wh_Log(L"Terminal: Windows Terminal look: %s %g, colors %d",
+           look->face.c_str(), look->size, look->haveTable);
+    return true;
+}
+
+// Windows Terminal names fonts by their DirectWrite (typographic) family,
+// e.g. "CaskaydiaCove Nerd Font", which GDI and so conhost know by another
+// name ("CaskaydiaCove NF"). Finds the GDI name, and the cell height in
+// pixels at 96 DPI that gives the font Windows Terminal's size in points
+// (conhost's size is the cell height, Windows Terminal's the em size).
+bool ResolveTerminalFont(std::wstring const& family,
+                         double points,
+                         bool preferMono,
+                         std::wstring* gdiFace,
+                         int* cellPx) {
+    if (!g_dwriteFactory || family.empty())
+        return false;
+    auto find = [](std::wstring const& name) {
+        winrt::com_ptr<IDWriteFontFace> face;
+        // The typographic family through the font set (Windows 10 1703+)...
+        if (auto factory3 = g_dwriteFactory.try_as<IDWriteFactory3>()) {
+            winrt::com_ptr<IDWriteFontSet> all;
+            winrt::com_ptr<IDWriteFontSet> matching;
+            winrt::com_ptr<IDWriteFontFaceReference> reference;
+            winrt::com_ptr<IDWriteFontFace3> face3;
+            if (SUCCEEDED(factory3->GetSystemFontSet(all.put())) &&
+                // GetMatchingFonts_: MinGW's name of the family overload.
+                SUCCEEDED(all->GetMatchingFonts_(
+                    name.c_str(), DWRITE_FONT_WEIGHT_NORMAL,
+                    DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL,
+                    matching.put())) &&
+                matching->GetFontCount() > 0 &&
+                SUCCEEDED(matching->GetFontFaceReference(0, reference.put())) &&
+                SUCCEEDED(reference->CreateFontFace(face3.put()))) {
+                face = face3.as<IDWriteFontFace>();
+            }
+        }
+        // ...or the family of the system collection.
+        if (!face) {
+            winrt::com_ptr<IDWriteFontCollection> collection;
+            winrt::com_ptr<IDWriteFontFamily> fontFamily;
+            winrt::com_ptr<IDWriteFont> font;
+            UINT32 index = 0;
+            BOOL exists = FALSE;
+            if (SUCCEEDED(g_dwriteFactory->GetSystemFontCollection(
+                    collection.put())) &&
+                SUCCEEDED(collection->FindFamilyName(name.c_str(), &index,
+                                                     &exists)) &&
+                exists &&
+                SUCCEEDED(collection->GetFontFamily(index, fontFamily.put())) &&
+                SUCCEEDED(fontFamily->GetFirstMatchingFont(
+                    DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
+                    DWRITE_FONT_STYLE_NORMAL, font.put()))) {
+                font->CreateFontFace(face.put());
+            }
+        }
+        return face;
+    };
+    // conhost only takes fonts it sees as monospaced, and lays the text out
+    // in cells of one width. Nerd Fonts' "NF" variant (wider icons) isn't:
+    // conhost fell back to its default font (icons as boxes) and drew the
+    // cursor in the wrong place. Their "Mono" variant fits each icon in a
+    // cell, as do other fonts' "Mono" variants.
+    winrt::com_ptr<IDWriteFontFace> face;
+    if (preferMono && !family.ends_with(L" Mono"))
+        face = find(family + L" Mono");
+    if (!face)
+        face = find(family);
+    if (!face)
+        return false;
+    winrt::com_ptr<IDWriteGdiInterop> interop;
+    LOGFONTW logFont{};
+    if (FAILED(g_dwriteFactory->GetGdiInterop(interop.put())) ||
+        FAILED(interop->ConvertFontFaceToLOGFONT(face.get(), &logFont)) ||
+        !logFont.lfFaceName[0]) {
+        return false;
+    }
+    *gdiFace = logFont.lfFaceName;
+    DWRITE_FONT_METRICS metrics{};
+    face->GetMetrics(&metrics);
+    double em = (points > 0 ? points : 12) * 96 / 72;
+    double lines = metrics.designUnitsPerEm
+                       ? double(metrics.ascent + metrics.descent +
+                                metrics.lineGap) /
+                             metrics.designUnitsPerEm
+                       : 1.2;
+    *cellPx = std::max(6, (int)std::lround(em * lines));
+    return true;
+}
+
+// The shell started by conhost.exe, which is attached to its console.
+DWORD FindConsoleClient(DWORD conhostPid) {
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        return 0;
+    PROCESSENTRY32W entry{sizeof(entry)};
+    DWORD found = 0;
+    if (Process32FirstW(snapshot, &entry)) {
+        do {
+            if (entry.th32ParentProcessID == conhostPid) {
+                found = entry.th32ProcessID;
+                break;
+            }
+        } while (Process32NextW(snapshot, &entry));
+    }
+    CloseHandle(snapshot);
+    return found;
+}
+
+// Over the glass panel (dark mode) the terminal's background is see-through:
+// the pane's window is layered with the console's background color as its
+// color key, so those pixels show the panel drawn below it by the sidebar
+// window (with the panel's darkening and tint, which a console drawn
+// straight onto the glass wouldn't get). The mouse input that falls through
+// them is passed on to the console (HandleTerminalMouse). Otherwise the
+// window is opaque.
+bool TerminalTransparent(WindowState* s) {
+    return s->translucent;
+}
+
+COLORREF TerminalTransparentBack(WindowState* s) {
+    return GlassPanelColor(s->viewKey ? s->viewKey : g_viewKey.load());
+}
+
+void UpdateTerminalSurface(WindowState* s) {
+    if (!s->termHost)
+        return;
+    if (TerminalTransparent(s))
+        SetLayeredWindowAttributes(s->termHost, s->termBack, 0, LWA_COLORKEY);
+    else
+        SetLayeredWindowAttributes(s->termHost, 0, 255, LWA_ALPHA);
+}
+
+// Gives the console the Windows Terminal profile's font and colors, and the
+// panel's background: the console API only works from a process attached to
+// the console, so the mod attaches for a moment. Returns false to be tried
+// again (the shell isn't running yet).
+bool ApplyTerminalLook(WindowState* s) {
+    DWORD client = FindConsoleClient(s->termPid);
+    if (!client)
+        return false;
+    s->termClientPid = client;
+    TermLook look;
+    if (g_settings.terminalUseWtSettings)
+        ReadTerminalLook(s->termShell, &look);
+
+    COLORREF back;
+    if (TerminalTransparent(s)) {
+        back = TerminalTransparentBack(s);
+    } else if (look.haveBackground) {
+        back = look.background;
+    } else {
+        back = look.haveTable ? look.table[0] : RGB(0x0C, 0x0C, 0x0C);
+    }
+    s->termBack = back;
+    UpdateTerminalSurface(s);
+
+    static std::mutex s_attachMutex;
+    std::lock_guard<std::mutex> lock(s_attachMutex);
+    if (GetConsoleWindow())
+        return true;  // Explorer has a console of its own: left alone.
+    HANDLE stdIn = GetStdHandle(STD_INPUT_HANDLE);
+    HANDLE stdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    HANDLE stdErr = GetStdHandle(STD_ERROR_HANDLE);
+    if (!AttachConsole(client)) {
+        DWORD error = GetLastError();
+        Wh_Log(L"Terminal: AttachConsole failed: %u", error);
+        return error != ERROR_INVALID_HANDLE && error != ERROR_GEN_FAILURE;
+    }
+    // Ctrl+C typed meanwhile mustn't end File Explorer.
+    SetConsoleCtrlHandler(nullptr, TRUE);
+    HANDLE out = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                             OPEN_EXISTING, 0, nullptr);
+    if (out != INVALID_HANDLE_VALUE) {
+        if (!look.face.empty() || look.size > 0) {
+            // Windows Terminal's default font when the profile has none.
+            std::wstring family =
+                look.face.empty() ? L"Cascadia Mono" : look.face;
+            std::wstring gdiFace;
+            int cellPx = 0;
+            if (!ResolveTerminalFont(family, look.size, true, &gdiFace,
+                                     &cellPx)) {
+                Wh_Log(L"Terminal: font %s not found", family.c_str());
+                gdiFace.clear();
+                cellPx = static_cast<int>(std::lround(
+                    (look.size > 0 ? look.size : 12) * 96 / 72 * 1.2));
+            }
+            CONSOLE_FONT_INFOEX font{sizeof(font)};
+            if (GetCurrentConsoleFontEx(out, FALSE, &font)) {
+                if (!gdiFace.empty()) {
+                    wcsncpy_s(font.FaceName, gdiFace.c_str(), _TRUNCATE);
+                    font.FontFamily = FF_MODERN | FIXED_PITCH;
+                    font.FontWeight = FW_NORMAL;
+                }
+                font.dwFontSize.X = 0;
+                font.dwFontSize.Y = static_cast<SHORT>(cellPx);
+                if (!SetCurrentConsoleFontEx(out, FALSE, &font)) {
+                    Wh_Log(L"Terminal: SetCurrentConsoleFontEx failed: %u",
+                           GetLastError());
+                }
+                CONSOLE_FONT_INFOEX applied{sizeof(applied)};
+                // Not taken: the other variant (the font itself, or its
+                // Mono variant if the font was asked for by that name).
+                std::wstring otherFace;
+                int otherPx = 0;
+                if (!gdiFace.empty() &&
+                    GetCurrentConsoleFontEx(out, FALSE, &applied) &&
+                    _wcsicmp(applied.FaceName, gdiFace.c_str()) != 0 &&
+                    ResolveTerminalFont(family, look.size, false, &otherFace,
+                                        &otherPx) &&
+                    otherFace != gdiFace) {
+                    Wh_Log(L"Terminal: conhost didn't take %s, trying %s",
+                           gdiFace.c_str(), otherFace.c_str());
+                    wcsncpy_s(font.FaceName, otherFace.c_str(), _TRUNCATE);
+                    font.dwFontSize.Y = static_cast<SHORT>(otherPx);
+                    SetCurrentConsoleFontEx(out, FALSE, &font);
+                    gdiFace = otherFace;
+                    cellPx = otherPx;
+                }
+                if (GetCurrentConsoleFontEx(out, FALSE, &applied)) {
+                    Wh_Log(L"Terminal: font %s -> %s %d px, conhost has %s "
+                           L"%d px",
+                           family.c_str(), gdiFace.c_str(), cellPx,
+                           applied.FaceName, applied.dwFontSize.Y);
+                }
+            }
+        }
+        // The cursor's shape has no console API; conhost takes the escape
+        // sequence (written with virtual terminal processing on for it).
+        if (look.cursor) {
+            DWORD mode = 0;
+            if (GetConsoleMode(out, &mode)) {
+                SetConsoleMode(out, mode | ENABLE_PROCESSED_OUTPUT |
+                                        ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+                DWORD written = 0;
+                WriteConsoleW(out, look.cursor, (DWORD)wcslen(look.cursor),
+                              &written, nullptr);
+                SetConsoleMode(out, mode);
+            }
+        }
+        CONSOLE_SCREEN_BUFFER_INFOEX info{sizeof(info)};
+        if (GetConsoleScreenBufferInfoEx(out, &info)) {
+            if (look.haveTable)
+                memcpy(info.ColorTable, look.table, sizeof(look.table));
+            // The default colors are white (7) on black (0).
+            info.ColorTable[0] = back;
+            if (look.haveForeground)
+                info.ColorTable[7] = look.foreground;
+            // Set...Ex takes the window's size exclusive, Get... inclusive.
+            info.srWindow.Right++;
+            info.srWindow.Bottom++;
+            if (!SetConsoleScreenBufferInfoEx(out, &info))
+                Wh_Log(L"Terminal: SetConsoleScreenBufferInfoEx failed: %u",
+                       GetLastError());
+        }
+        CloseHandle(out);
+    }
+    FreeConsole();
+    SetConsoleCtrlHandler(nullptr, FALSE);
+    SetStdHandle(STD_INPUT_HANDLE, stdIn);
+    SetStdHandle(STD_OUTPUT_HANDLE, stdOut);
+    SetStdHandle(STD_ERROR_HANDLE, stdErr);
+
+    // conhost fits its window to the new font: fitted to the pane again.
+    if (s->termHost) {
+        InvalidateRect(s->termHost, nullptr, TRUE);
+        FitTerminalConsole(s, true);
+        SetTimer(s->termHost, kTimerTermRefit, 250, nullptr);
+    }
+    return true;
+}
+
+bool StartTerminalSession(WindowState* s, int shell) {
+    std::wstring command = TerminalShellCommand(shell);
+    if (command.empty()) {
+        Wh_Log(L"Terminal: shell %d isn't installed, using cmd", shell);
+        shell = kShellCmd;
+        command = TerminalShellCommand(shell);
+    }
+    std::wstring line = L"\"" + TermSystemDir() + L"\\conhost.exe\" " + command;
+    std::wstring folder = TerminalFolder(s);
+
+    // Hidden until it's moved into the pane. Not off screen: conhost took
+    // that for minimized and sometimes didn't paint.
+    STARTUPINFOW si{sizeof(si)};
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
+    std::vector<WCHAR> environment;
+    if (shell == kShellGitBash)
+        environment = GitBashEnvironment();
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE,
+                        CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT |
+                            CREATE_DEFAULT_ERROR_MODE,
+                        environment.empty() ? nullptr : environment.data(),
+                        folder.c_str(), &si, &pi)) {
+        Wh_Log(L"Terminal: CreateProcess failed: %u", GetLastError());
+        return false;
+    }
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    if (job) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
+        info.BasicLimitInformation.LimitFlags =
+            JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation,
+                                     &info, sizeof(info)) ||
+            !AssignProcessToJobObject(job, pi.hProcess)) {
+            Wh_Log(L"Terminal: job object failed: %u", GetLastError());
+            CloseHandle(job);
+            job = nullptr;
+        }
+    }
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread);
+
+    s->termJob = job;
+    s->termProcess = pi.hProcess;
+    s->termPid = pi.dwProcessId;
+    s->termShell = shell;
+    s->termConsole = nullptr;
+    s->termStart = GetTickCount64();
+    s->termStyled = false;
+    s->termStyleTries = 20;
+    SetTimer(s->termHost, kTimerTermFind, 15, nullptr);
+    Wh_Log(L"Terminal: started %s in %s", command.c_str(), folder.c_str());
+    return true;
+}
+
+// Ends the shell; the pane's window stays.
+void EndTerminalSession(WindowState* s) {
+    if (s->termHost) {
+        KillTimer(s->termHost, kTimerTermFind);
+        KillTimer(s->termHost, kTimerTermWatch);
+        KillTimer(s->termHost, kTimerTermRefit);
+        KillTimer(s->termHost, kTimerTermScroll);
+    }
+    s->termScroll = {};
+    if (s->termConsole && IsWindow(s->termConsole))
+        ShowWindow(s->termConsole, SW_HIDE);
+    if (s->termJob) {
+        TerminateJobObject(s->termJob, 0);
+        CloseHandle(s->termJob);
+    } else if (s->termProcess) {
+        TerminateProcess(s->termProcess, 0);
+    }
+    // The console window goes with its process; wait for that, so that the
+    // pane's window isn't destroyed with another thread's window in it.
+    if (s->termProcess) {
+        WaitForSingleObject(s->termProcess, 1000);
+        CloseHandle(s->termProcess);
+    }
+    s->termJob = nullptr;
+    s->termProcess = nullptr;
+    s->termPid = 0;
+    s->termClientPid = 0;
+    s->termConsole = nullptr;
+    s->termPressHeld = false;
+}
+
+void CloseTerminal(WindowState* s, bool relayout = true) {
+    bool had = s->termHost || s->termProcess || s->termOpen;
+    EndTerminalSession(s);
+    if (s->termHost) {
+        if (IsWindow(s->termHost))
+            DestroyWindow(s->termHost);
+        s->termHost = nullptr;
+    }
+    s->termOpen = false;
+    s->termPx = 0;
+    s->termRect = {};
+    s->termHeaderRect = {};
+    if (s->termDragging) {
+        s->termDragging = false;
+        if (s->overlay && GetCapture() == s->overlay)
+            ReleaseCapture();
+    }
+    if (had && relayout && s->overlay) {
+        Relayout(s);
+        InvalidateRect(s->overlay, nullptr, FALSE);
+    }
+}
+
+HWND FindConsoleWindowOf(DWORD pid) {
+    struct Param {
+        DWORD pid;
+        HWND found;
+    } param{pid, nullptr};
+    EnumWindows(
+        [](HWND hWnd, LPARAM lParam) -> BOOL {
+            auto* p = reinterpret_cast<Param*>(lParam);
+            DWORD owner = 0;
+            GetWindowThreadProcessId(hWnd, &owner);
+            if (owner == p->pid && IsWindowClass(hWnd, L"ConsoleWindowClass")) {
+                p->found = hWnd;
+                return FALSE;
+            }
+            return TRUE;
+        },
+        (LPARAM)&param);
+    return param.found;
+}
+
+// conhost makes its window layered (for its opacity setting). As another
+// process's child inside the pane's (layered) window, it sometimes isn't
+// updated at all (an empty terminal).
+void UnlayerTerminalConsole(WindowState* s) {
+    HWND console = s->termConsole;
+    if (!console || !IsWindow(console))
+        return;
+    LONG_PTR exStyle = GetWindowLongPtrW(console, GWL_EXSTYLE);
+    if (exStyle & WS_EX_LAYERED) {
+        SetWindowLongPtrW(console, GWL_EXSTYLE, exStyle & ~WS_EX_LAYERED);
+        RedrawWindow(console, nullptr, nullptr,
+                     RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
+    }
+}
+
+// Fits the console to the pane. With `nudge`, it's resized by a pixel first:
+// conhost lays out its viewport again and repaints everything on a resize.
+// conhost's scroll bar is drawn by conhost, opaque: the console is made
+// wider than the pane by the scroll bar's width, so that the pane's window
+// cuts it off, and a thin scroll bar like the file list's is drawn instead
+// (PaintTerminal, HandleTerminalScrollMouse).
+int TerminalScrollBarPx(HWND console) {
+    if (!(GetWindowLongPtrW(console, GWL_STYLE) & WS_VSCROLL))
+        return 0;
+    UINT dpi = GetDpiForWindow(console);
+    return GetSystemMetricsForDpi(SM_CXVSCROLL, dpi ? dpi : 96);
+}
+
+void FitTerminalConsole(WindowState* s, bool nudge) {
+    HWND console = s->termConsole;
+    if (!console || !IsWindow(console) || !s->termHost)
+        return;
+    UnlayerTerminalConsole(s);
+    RECT client;
+    GetClientRect(s->termHost, &client);
+    s->termScrollBarPx = TerminalScrollBarPx(console);
+    int width = client.right + s->termScrollBarPx;
+    if (nudge && width > 1) {
+        SetWindowPos(console, nullptr, 0, 0, width - 1, client.bottom,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+    SetWindowPos(console, nullptr, 0, 0, width, client.bottom,
+                 SWP_NOZORDER | SWP_NOACTIVATE);
+    RedrawWindow(console, nullptr, nullptr,
+                 RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
+}
+
+// Reads conhost's scroll bar; the pane's is repainted when it changed, and
+// the console fitted again when conhost showed or hid its scroll bar.
+void UpdateTerminalScroll(WindowState* s) {
+    HWND console = s->termConsole;
+    if (!console || !IsWindow(console))
+        return;
+    if (TerminalScrollBarPx(console) != s->termScrollBarPx)
+        FitTerminalConsole(s, false);
+    SCROLLINFO info{sizeof(info), SIF_ALL};
+    if (!s->termScrollBarPx || !GetScrollInfo(console, SB_VERT, &info))
+        info = {};
+    info.cbSize = sizeof(info);
+    info.fMask = 0;
+    if (memcmp(&info, &s->termScroll, sizeof(info)) != 0) {
+        s->termScroll = info;
+        if (s->overlay && !IsRectEmpty(&s->termTrackRect)) {
+            RECT dirty = s->termTrackRect;
+            InflateRect(&dirty, Scale(s, 4), Scale(s, 4));
+            InvalidateRect(s->overlay, &dirty, FALSE);
+        }
+    }
+}
+
+// The thumb of the pane's scroll bar in the track, in client pixels; false
+// when everything fits.
+bool TerminalThumb(WindowState* s, LONG* top, LONG* bottom) {
+    SCROLLINFO const& info = s->termScroll;
+    RECT const& track = s->termTrackRect;
+    int range = info.nMax - info.nMin + 1;
+    int height = track.bottom - track.top;
+    if (IsRectEmpty(&track) || range <= 0 || (int)info.nPage >= range ||
+        height <= 0) {
+        return false;
+    }
+    int page = std::max<int>(info.nPage, 1);
+    int thumb = std::max<int>(Scale(s, 24), MulDiv(height, page, range));
+    thumb = std::min(thumb, height);
+    int span = range - page;
+    int offset = span > 0 ? MulDiv(height - thumb, info.nPos - info.nMin, span)
+                          : 0;
+    *top = track.top + std::clamp(offset, 0, height - thumb);
+    *bottom = *top + thumb;
+    return true;
+}
+
+// Makes the console window a borderless child of the pane's window.
+void EmbedTerminalConsole(WindowState* s, HWND console) {
+    s->termConsole = console;
+    ShowWindow(console, SW_HIDE);
+    LONG_PTR style = GetWindowLongPtrW(console, GWL_STYLE);
+    style &= ~(WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU |
+               WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_BORDER | WS_DLGFRAME);
+    style |= WS_CHILD;
+    SetWindowLongPtrW(console, GWL_STYLE, style);
+    LONG_PTR exStyle = GetWindowLongPtrW(console, GWL_EXSTYLE);
+    exStyle &= ~(WS_EX_APPWINDOW | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE |
+                 WS_EX_DLGMODALFRAME | WS_EX_STATICEDGE | WS_EX_LAYERED);
+    SetWindowLongPtrW(console, GWL_EXSTYLE, exStyle);
+    SetParent(console, s->termHost);
+    RECT client;
+    GetClientRect(s->termHost, &client);
+    s->termScrollBarPx = TerminalScrollBarPx(console);
+    SetWindowPos(console, HWND_TOP, 0, 0, client.right + s->termScrollBarPx,
+                 client.bottom,
+                 SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOACTIVATE);
+    SetTimer(s->termHost, kTimerTermScroll, 50, nullptr);
+    if (s->termOpen)
+        SetFocus(console);
+    // Once more after conhost has settled.
+    SetTimer(s->termHost, kTimerTermRefit, 250, nullptr);
+    Wh_Log(L"Terminal: console window %08X embedded",
+           (DWORD)(ULONG_PTR)console);
+}
+
+LRESULT CALLBACK TerminalWndProc(HWND hWnd,
+                                 UINT uMsg,
+                                 WPARAM wParam,
+                                 LPARAM lParam) {
+    if (uMsg == WM_NCCREATE) {
+        auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
+        SetWindowLongPtrW(hWnd, GWLP_USERDATA,
+                          (LONG_PTR)create->lpCreateParams);
+    }
+    auto* s = reinterpret_cast<WindowState*>(
+        GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+    switch (uMsg) {
+        case WM_ERASEBKGND: {
+            RECT rect;
+            GetClientRect(hWnd, &rect);
+            HBRUSH brush = CreateSolidBrush(s ? s->termBack : RGB(0, 0, 0));
+            FillRect(reinterpret_cast<HDC>(wParam), &rect, brush);
+            DeleteObject(brush);
+            return 1;
+        }
+
+        case WM_SIZE:
+            if (s)
+                FitTerminalConsole(s, false);
+            return 0;
+
+        case WM_SETFOCUS:
+            if (s && s->termConsole && IsWindow(s->termConsole))
+                SetFocus(s->termConsole);
+            return 0;
+
+        case WM_TIMER:
+            if (!s || s->hWnd == nullptr || s->termHost != hWnd) {
+                KillTimer(hWnd, wParam);
+                return 0;
+            }
+            if (wParam == kTimerTermFind) {
+                if (HWND console = FindConsoleWindowOf(s->termPid)) {
+                    KillTimer(hWnd, kTimerTermFind);
+                    EmbedTerminalConsole(s, console);
+                    s->termStyled = ApplyTerminalLook(s);
+                    // Until the look is applied, checked more often.
+                    SetTimer(hWnd, kTimerTermWatch, s->termStyled ? 500 : 50,
+                             nullptr);
+                } else if (GetTickCount64() - s->termStart > 10000 ||
+                           (s->termProcess &&
+                            WaitForSingleObject(s->termProcess, 0) ==
+                                WAIT_OBJECT_0)) {
+                    Wh_Log(L"Terminal: the console window didn't show up");
+                    CloseTerminal(s);
+                }
+                return 0;
+            }
+            if (wParam == kTimerTermScroll) {
+                UpdateTerminalScroll(s);
+                return 0;
+            }
+            if (wParam == kTimerTermRefit) {
+                KillTimer(hWnd, kTimerTermRefit);
+                FitTerminalConsole(s, true);
+                return 0;
+            }
+            if (wParam == kTimerTermWatch) {
+                // The shell was exited (`exit`): the pane closes.
+                if ((s->termProcess &&
+                     WaitForSingleObject(s->termProcess, 0) == WAIT_OBJECT_0) ||
+                    (s->termConsole && !IsWindow(s->termConsole))) {
+                    Wh_Log(L"Terminal: the shell exited");
+                    CloseTerminal(s);
+                    return 0;
+                }
+                // conhost may make its window layered again.
+                UnlayerTerminalConsole(s);
+                if (!s->termStyled) {
+                    s->termStyled =
+                        ApplyTerminalLook(s) || --s->termStyleTries <= 0;
+                    if (s->termStyled)
+                        SetTimer(hWnd, kTimerTermWatch, 500, nullptr);
+                }
+                return 0;
+            }
+            break;
+    }
+    return DefWindowProcW(hWnd, uMsg, wParam, lParam);
+}
+
+void RegisterTerminalClass() {
+    WNDCLASSEXW wc{sizeof(wc)};
+    wc.lpfnWndProc = TerminalWndProc;
+    wc.hInstance = GetCurrentModuleHandle();
+    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.lpszClassName = kTerminalClassName;
+    g_terminalClassRegistered = RegisterClassExW(&wc) != 0;
+    if (!g_terminalClassRegistered)
+        Wh_Log(L"Terminal: RegisterClassEx failed: %u", GetLastError());
+}
+
+bool EnsureTerminalHost(WindowState* s) {
+    if (s->termHost && IsWindow(s->termHost))
+        return true;
+    // Layered: see TerminalTransparent.
+    // Transparent to the mouse: see HandleTerminalMouse.
+    s->termHost = CreateWindowExW(
+        WS_EX_NOPARENTNOTIFY | WS_EX_LAYERED | WS_EX_TRANSPARENT,
+        kTerminalClassName, L"",
+        WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, 0, 0, 0, s->hWnd,
+        nullptr, GetCurrentModuleHandle(), s);
+    if (!s->termHost) {
+        Wh_Log(L"Terminal: CreateWindowEx failed: %u", GetLastError());
+        return false;
+    }
+    s->termBack = TerminalTransparent(s) ? TerminalTransparentBack(s)
+                                         : RGB(0x0C, 0x0C, 0x0C);
+    UpdateTerminalSurface(s);
+    return true;
+}
+
+void OpenTerminal(WindowState* s) {
+    if (!g_terminalClassRegistered || !EnsureTerminalHost(s))
+        return;
+    if (!s->termProcess &&
+        !StartTerminalSession(s, g_settings.terminalShell)) {
+        CloseTerminal(s);
+        return;
+    }
+    s->termOpen = true;
+    Relayout(s);
+    InvalidateRect(s->overlay, nullptr, FALSE);
+    if (s->termConsole && IsWindow(s->termConsole)) {
+        FitTerminalConsole(s, true);
+        SetFocus(s->termConsole);
+    }
+}
+
+// Hides the pane; the shell keeps running.
+void HideTerminal(WindowState* s) {
+    if (!s->termOpen)
+        return;
+    s->termOpen = false;
+    if (s->termHost) {
+        HWND focus = GetFocus();
+        bool inside = focus && (focus == s->termHost ||
+                                IsChild(s->termHost, focus));
+        ShowWindow(s->termHost, SW_HIDE);
+        if (inside) {
+            if (HWND tab = GetActiveTab(s->hWnd))
+                SetFocus(tab);
+        }
+    }
+    Relayout(s);
+    InvalidateRect(s->overlay, nullptr, FALSE);
+}
+
+void ToggleTerminal(WindowState* s) {
+    if (s->termOpen)
+        HideTerminal(s);
+    else
+        OpenTerminal(s);
+}
+
+// Starts the session again with another (or the same) shell.
+void SwitchTerminalShell(WindowState* s, int shell) {
+    if (!EnsureTerminalHost(s))
+        return;
+    EndTerminalSession(s);
+    if (!StartTerminalSession(s, shell)) {
+        CloseTerminal(s);
+        return;
+    }
+    InvalidateRect(s->overlay, nullptr, FALSE);
+}
+
+void ShowTerminalShellMenu(WindowState* s, POINT pt) {
+    constexpr UINT kRestart = 100;
+    HMENU popup = CreatePopupMenu();
+    if (!popup)
+        return;
+    for (int shell = 0; shell < kShellCount; shell++) {
+        bool installed = !TerminalShellCommand(shell).empty();
+        AppendMenuW(popup,
+                    MF_STRING | (installed ? 0 : MF_GRAYED) |
+                        (shell == s->termShell ? MF_CHECKED : 0),
+                    1 + shell, TerminalShellName(shell));
+    }
+    AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(popup, MF_STRING, kRestart,
+                Tr(L"Restart in the current folder"));
+    HWND hWnd = s->hWnd;
+    UINT command = TrackPopupMenuEx(popup, TPM_RETURNCMD | TPM_RIGHTBUTTON,
+                                    pt.x, pt.y, s->overlay, nullptr);
+    DestroyMenu(popup);
+    // The window may have been closed meanwhile.
+    if (!command || FindWindowState(hWnd) != s || !s->termHost)
+        return;
+    if (command == kRestart)
+        SwitchTerminalShell(s, s->termShell);
+    else if ((int)command - 1 != s->termShell)
+        SwitchTerminalShell(s, (int)command - 1);
+}
+
+// The pane's height in pixels (0 when hidden or there's no room for it).
+int TerminalPanePx(WindowState* s) {
+    if (!s->termOpen)
+        return 0;
+    int minPx = Scale(s, kTermMinDip);
+    int room = s->panelBottom - s->tabTop - BarHeight(s) - Scale(s, 100);
+    if (room < minPx)
+        return 0;
+    return std::clamp(Scale(s, TerminalHeightDip()), minPx, room);
+}
+
+// Places the pane's window under the header, above the bottom bar.
+void LayoutTerminal(WindowState* s) {
+    if (!s->termHost)
+        return;
+    RECT panel = PanelRect(s);
+    int top = s->contentBottom;
+    int header = Scale(s, kTermHeaderDip);
+    int inset = Scale(s, 8);
+    RECT host{panel.left + inset, top + header, panel.right - inset,
+              top + s->termPx};
+    if (!s->termOpen || s->termPx <= 0 || host.right <= host.left ||
+        host.bottom <= host.top) {
+        s->termRect = {};
+        s->termHeaderRect = {};
+        s->termTrackRect = {};
+        if (IsWindowVisible(s->termHost))
+            ShowWindow(s->termHost, SW_HIDE);
+        return;
+    }
+    s->termRect = {panel.left, top, panel.right, top + s->termPx};
+    s->termHeaderRect = {panel.left, top, panel.right, top + header};
+    // The pane's scroll bar, in the margin right of the console.
+    s->termTrackRect = {host.right, host.top + Scale(s, 4), panel.right,
+                        host.bottom - Scale(s, 4)};
+    RECT current = GetChildRectInParent(s->termHost);
+    if (EqualRect(&current, &host) && IsWindowVisible(s->termHost) &&
+        GetWindow(s->hWnd, GW_CHILD) == s->termHost) {
+        return;
+    }
+    SetWindowPos(s->termHost, HWND_TOP, host.left, host.top,
+                 host.right - host.left, host.bottom - host.top,
+                 SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
+}
+
+// The pane's header: the shell picker at the left, hide and close at the
+// right.
+void PaintTerminal(Painter& p) {
+    WindowState* s = p.s;
+    if (!s->termOpen || IsRectEmpty(&s->termRect))
+        return;
+    float left = PxToDip(s, s->termRect.left);
+    float right = PxToDip(s, s->termRect.right);
+    float top = PxToDip(s, s->termRect.top);
+    float bottom = PxToDip(s, s->termRect.bottom);
+    float headerBottom = top + kTermHeaderDip;
+    if (!s->translucent)
+        p.Fill({left, top, right, bottom}, p.palette.panel, 0);
+    p.Fill({left, top, right, top + 1}, p.palette.separator, 0);
+
+    // The shell picker.
+    PCWSTR name = TerminalShellName(s->termShell);
+    float textWidth = 80;
+    winrt::com_ptr<IDWriteTextLayout> layout;
+    if (g_dwriteFactory &&
+        SUCCEEDED(g_dwriteFactory->CreateTextLayout(
+            name, static_cast<UINT32>(wcslen(name)), g_text.status.get(),
+            10000.0f, kTermHeaderDip, layout.put()))) {
+        DWRITE_TEXT_METRICS metrics{};
+        if (SUCCEEDED(layout->GetMetrics(&metrics)))
+            textWidth = std::ceil(metrics.width);
+    }
+    float x = left + 8;
+    D2D1_RECT_F picker{x, top + 5, x + 8 + 16 + 6 + textWidth + 6 + 12 + 8,
+                       headerBottom - 5};
+    picker.right = std::min(picker.right, right - 80);
+    if (picker.right > picker.left + 40) {
+        int hit = p.AddHit(picker, kHitTerminal, 1);
+        p.ItemBackground(hit, picker, false, 4);
+        p.Text(L"\uE756", g_text.icon14.get(),
+               {x + 6, picker.top, x + 6 + 18, picker.bottom}, p.palette.text);
+        float textLeft = x + 8 + 16 + 6;
+        float chevronLeft = std::max(textLeft, picker.right - 8 - 12);
+        p.Text(name, g_text.status.get(),
+               {textLeft, picker.top, chevronLeft - 6, picker.bottom},
+               p.palette.text);
+        p.Text(L"\uE70D", g_text.icon12.get(),
+               {chevronLeft, picker.top, chevronLeft + 12, picker.bottom},
+               p.palette.textSecondary);
+    }
+
+    // The scroll bar: only the thumb, a rounded line, wider while dragged.
+    LONG thumbTop, thumbBottom;
+    if (TerminalThumb(s, &thumbTop, &thumbBottom)) {
+        float cx = (PxToDip(s, s->termTrackRect.left) +
+                    PxToDip(s, s->termTrackRect.right)) /
+                   2;
+        float w = s->termScrollDragging ? 4.0f : 2.0f;
+        D2D1_COLOR_F color = p.palette.text;
+        color.a = s->termScrollDragging ? 0.55f : 0.35f;
+        p.Fill({cx - w / 2, PxToDip(s, thumbTop), cx + w / 2,
+                PxToDip(s, thumbBottom)},
+               color, w / 2);
+    }
+
+    // Close and hide.
+    static PCWSTR const glyphs[] = {L"\uE711", L"\uE70D"};
+    static int const indexes[] = {3, 2};
+    float bx = right - 8;
+    for (int i = 0; i < 2; i++) {
+        D2D1_RECT_F r{bx - 28, top + 5, bx, headerBottom - 5};
+        int hit = p.AddHit(r, kHitTerminal, indexes[i]);
+        p.ItemBackground(hit, r, false, 4);
+        p.Text(glyphs[i], g_text.icon12.get(), r, p.palette.text);
+        bx -= 30;
+    }
+}
+
+// The pane's scroll bar: drag the thumb, or click the track to scroll a
+// page. The scrolling is done by conhost (WM_VSCROLL).
+bool HandleTerminalScrollMouse(WindowState* s,
+                               UINT message,
+                               LPARAM lParam,
+                               LRESULT* result) {
+    HWND console = s->termConsole;
+    if (!s->termOpen || !console || !IsWindow(console)) {
+        s->termScrollDragging = false;
+        return false;
+    }
+    POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+    LONG thumbTop = 0, thumbBottom = 0;
+    bool thumb = TerminalThumb(s, &thumbTop, &thumbBottom);
+    RECT zone = s->termTrackRect;
+    switch (message) {
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK: {
+            if (!thumb || !PtInRect(&zone, pt))
+                return false;
+            if (pt.y >= thumbTop && pt.y < thumbBottom) {
+                s->termScrollDragging = true;
+                s->termScrollGrab = pt.y - thumbTop;
+                SetCapture(s->overlay);
+                InvalidateRect(s->overlay, &zone, FALSE);
+            } else {
+                PostMessageW(console, WM_VSCROLL,
+                             pt.y < thumbTop ? SB_PAGEUP : SB_PAGEDOWN, 0);
+            }
+            *result = 0;
+            return true;
+        }
+
+        case WM_MOUSEMOVE: {
+            if (!s->termScrollDragging || !thumb)
+                return false;
+            SCROLLINFO const& info = s->termScroll;
+            int range = info.nMax - info.nMin + 1;
+            int span = range - std::max<int>(info.nPage, 1);
+            int travel = (zone.bottom - zone.top) - (thumbBottom - thumbTop);
+            int offset = std::clamp<int>(pt.y - s->termScrollGrab - zone.top,
+                                         0, std::max(travel, 0));
+            int pos = info.nMin +
+                      (travel > 0 ? MulDiv(offset, span, travel) : 0);
+            if (pos != info.nPos) {
+                PostMessageW(console, WM_VSCROLL,
+                             MAKEWPARAM(SB_THUMBTRACK, pos), 0);
+                PostMessageW(console, WM_VSCROLL,
+                             MAKEWPARAM(SB_THUMBPOSITION, pos), 0);
+            }
+            *result = 0;
+            return true;
+        }
+
+        case WM_LBUTTONUP:
+        case WM_CAPTURECHANGED:
+            if (!s->termScrollDragging)
+                return false;
+            s->termScrollDragging = false;
+            if (message == WM_LBUTTONUP && GetCapture() == s->overlay)
+                ReleaseCapture();
+            InvalidateRect(s->overlay, &zone, FALSE);
+            *result = 0;
+            return true;
+    }
+    return false;
+}
+
+// The mouse over the terminal reaches the sidebar window: the pane's window
+// ignores the mouse (WS_EX_TRANSPARENT), and so does its see-through
+// background anyway (see TerminalTransparent). The input is passed on to
+// the console, with the focus, except a plain click: conhost (QuickEdit)
+// takes one for a one-cell selection, shown as a box where it was clicked.
+// A press is held back until the mouse is dragged, so a click only focuses
+// the console (and clears a selection, like a click in conhost), and
+// dragging and double-clicking select as before.
+
+// Whether conhost shows a selection; the console API needs a process
+// attached to the console, as in ApplyTerminalLook.
+bool TerminalHasSelection(WindowState* s) {
+    if (!s->termClientPid)
+        return false;
+    static std::mutex s_attachMutex;
+    std::lock_guard<std::mutex> lock(s_attachMutex);
+    if (GetConsoleWindow())
+        return false;
+    HANDLE stdIn = GetStdHandle(STD_INPUT_HANDLE);
+    HANDLE stdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    HANDLE stdErr = GetStdHandle(STD_ERROR_HANDLE);
+    if (!AttachConsole(s->termClientPid))
+        return false;
+    SetConsoleCtrlHandler(nullptr, TRUE);
+    CONSOLE_SELECTION_INFO info{};
+    bool selecting = GetConsoleSelectionInfo(&info) &&
+                     (info.dwFlags & CONSOLE_SELECTION_IN_PROGRESS);
+    FreeConsole();
+    SetConsoleCtrlHandler(nullptr, FALSE);
+    SetStdHandle(STD_INPUT_HANDLE, stdIn);
+    SetStdHandle(STD_OUTPUT_HANDLE, stdOut);
+    SetStdHandle(STD_ERROR_HANDLE, stdErr);
+    return selecting;
+}
+
+void PostTerminalKey(HWND console, UINT vk) {
+    LPARAM scan = static_cast<LPARAM>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC))
+                  << 16;
+    PostMessageW(console, WM_KEYDOWN, vk, scan | 1);
+    PostMessageW(console, WM_KEYUP, vk, scan | 1 | 0xC0000000);
+}
+
+bool HandleTerminalMouse(WindowState* s,
+                         UINT message,
+                         WPARAM wParam,
+                         LPARAM lParam,
+                         LRESULT* result) {
+    if (message == WM_CAPTURECHANGED) {
+        s->termForwarding = false;
+        s->termPressHeld = false;
+        return false;
+    }
+    if (message < WM_MOUSEFIRST || message > WM_MOUSELAST)
+        return false;
+    HWND console = s->termConsole;
+    if (!s->termOpen || !s->termHost || !console || !IsWindow(console)) {
+        s->termForwarding = false;
+        s->termPressHeld = false;
+        return false;
+    }
+    RECT host;
+    GetWindowRect(s->termHost, &host);
+    if (message == WM_MOUSEWHEEL || message == WM_MOUSEHWHEEL) {
+        POINT screen{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+        if (!PtInRect(&host, screen))
+            return false;
+        PostMessageW(console, message, wParam, lParam);
+        *result = 0;
+        return true;
+    }
+    POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+    if (!s->termForwarding) {
+        POINT screen = pt;
+        ClientToScreen(s->overlay, &screen);
+        if (!PtInRect(&host, screen))
+            return false;
+    }
+    bool down = message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN ||
+                message == WM_MBUTTONDOWN || message == WM_LBUTTONDBLCLK ||
+                message == WM_RBUTTONDBLCLK || message == WM_MBUTTONDBLCLK;
+    bool up = message == WM_LBUTTONUP || message == WM_RBUTTONUP ||
+              message == WM_MBUTTONUP;
+    if (down) {
+        SetFocus(console);
+        s->termForwarding = true;
+        SetCapture(s->overlay);
+    }
+    POINT consolePt = pt;
+    MapWindowPoints(s->overlay, console, &consolePt, 1);
+    LPARAM consoleParam = MAKELPARAM(consolePt.x, consolePt.y);
+
+    if (message == WM_LBUTTONDOWN) {
+        // Held back until it's a drag (see above).
+        s->termPressHeld = true;
+        s->termPressPoint = pt;
+        s->termPressParam = consoleParam;
+        s->termPressKeys = wParam;
+        *result = 0;
+        return true;
+    }
+    if (s->termPressHeld && message == WM_MOUSEMOVE) {
+        if (std::abs(pt.x - s->termPressPoint.x) <
+                GetSystemMetrics(SM_CXDRAG) &&
+            std::abs(pt.y - s->termPressPoint.y) <
+                GetSystemMetrics(SM_CYDRAG)) {
+            *result = 0;
+            return true;
+        }
+        s->termPressHeld = false;
+        PostMessageW(console, WM_LBUTTONDOWN, s->termPressKeys,
+                     s->termPressParam);
+    } else if (s->termPressHeld && message == WM_LBUTTONUP) {
+        // A plain click: the focus only, and a selection cleared.
+        s->termPressHeld = false;
+        if (TerminalHasSelection(s))
+            PostTerminalKey(console, VK_ESCAPE);
+        s->termForwarding = false;
+        if (GetCapture() == s->overlay)
+            ReleaseCapture();
+        *result = 0;
+        return true;
+    }
+    PostMessageW(console, message, wParam, consoleParam);
+    if (up && !(wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON))) {
+        s->termForwarding = false;
+        if (GetCapture() == s->overlay)
+            ReleaseCapture();
+    }
+    *result = 0;
+    return true;
+}
+
+// Dragging the pane's header (outside its buttons) resizes it; a double-click
+// gives it its default height back.
+bool HandleTerminalResizeMouse(WindowState* s,
+                               UINT message,
+                               LPARAM lParam,
+                               LRESULT* result) {
+    auto inGrip = [s](POINT pt) {
+        if (!s->termOpen || !PtInRect(&s->termHeaderRect, pt))
+            return false;
+        float x = PxToDip(s, pt.x);
+        float y = PxToDip(s, pt.y);
+        for (Hit const& hit : s->hits) {
+            if (hit.kind == kHitTerminal && hit.index > 0 &&
+                x >= hit.rect.left && x < hit.rect.right && y >= hit.rect.top &&
+                y < hit.rect.bottom) {
+                return false;
+            }
+        }
+        return true;
+    };
+    POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+    switch (message) {
+        case WM_SETCURSOR: {
+            if (LOWORD(lParam) != HTCLIENT && !s->termDragging)
+                return false;
+            POINT cursor;
+            GetCursorPos(&cursor);
+            ScreenToClient(s->overlay, &cursor);
+            if (!s->termDragging && !inGrip(cursor))
+                return false;
+            SetCursor(LoadCursorW(nullptr, IDC_SIZENS));
+            *result = TRUE;
+            return true;
+        }
+
+        case WM_LBUTTONDOWN:
+            if (!inGrip(pt))
+                return false;
+            s->termDragging = true;
+            s->termDragY = pt.y;
+            s->termDragH = s->termPx;
+            SetCapture(s->overlay);
+            *result = 0;
+            return true;
+
+        case WM_LBUTTONDBLCLK:
+            if (!inGrip(pt))
+                return false;
+            g_termHeightDip = kTermDefaultDip;
+            Wh_SetIntValue(L"terminalHeight", g_termHeightDip);
+            Relayout(s);
+            *result = 0;
+            return true;
+
+        case WM_MOUSEMOVE: {
+            if (!s->termDragging)
+                return false;
+            int room = s->panelBottom - s->tabTop - BarHeight(s) -
+                       Scale(s, 100);
+            int height = s->termDragH + (s->termDragY - pt.y);
+            height = std::clamp(height, Scale(s, kTermMinDip),
+                                std::max(room, Scale(s, kTermMinDip)));
+            int dip = MulDiv(height, 96, s->dpi ? s->dpi : 96);
+            if (dip != g_termHeightDip) {
+                g_termHeightDip = dip;
+                Relayout(s);
+            }
+            *result = 0;
+            return true;
+        }
+
+        case WM_LBUTTONUP:
+        case WM_CAPTURECHANGED:
+            if (!s->termDragging)
+                return false;
+            s->termDragging = false;
+            if (message == WM_LBUTTONUP && GetCapture() == s->overlay)
+                ReleaseCapture();
+            Wh_SetIntValue(L"terminalHeight", TerminalHeightDip());
+            *result = 0;
+            return true;
+    }
+    return false;
 }
 
 D2D1_RECT_F HomeMarqueeRect(WindowState* s);
@@ -16175,6 +18032,7 @@ void Paint(WindowState* s, HDC hdc, RECT const& paintRect) {
         if (s->translucent)
             PaintTranslucentPanel(painter);
         PaintStatusBar(painter);
+        PaintTerminal(painter);
         PaintSplit(painter);
         if (s->homeOpen)
             PaintHome(painter);
@@ -16327,6 +18185,14 @@ const Choice kNavPositionChoices[] = {
     {L"panel", L"Main view"},
     {L"sidebar", L"Sidebar"},
     {L"tabs", L"Tab row"},
+};
+
+const Choice kTerminalShellChoices[] = {
+    {L"cmd", L"Command Prompt"},
+    {L"powershell", L"Windows PowerShell"},
+    {L"pwsh", L"PowerShell 7"},
+    {L"wsl", L"WSL"},
+    {L"gitbash", L"Git Bash"},
 };
 
 const Choice kShelfDropChoices[] = {
@@ -16552,6 +18418,20 @@ const Field kFields[] = {
          L"A button in the bottom right corner of the panel which shows two "
          L"folders side by side. Still in testing.",
          L"\xE89A"),
+    Bool(L"showTerminalButton", L"Show the terminal button (beta)",
+         L"A button in the bottom right corner of the panel which opens a "
+         L"terminal in the current folder, below the file list (Ctrl+`). "
+         L"Still in testing.",
+         L"\xE756"),
+    Pick(L"terminalShell", L"Terminal shell",
+         L"The shell the terminal starts with. Another one can be picked from "
+         L"the terminal's header.",
+         L"\xE756", kTerminalShellChoices),
+    Bool(L"terminalUseWtSettings",
+         L"Use Windows Terminal's settings in the terminal",
+         L"The font, font size and colors of the matching Windows Terminal "
+         L"profile. Applies to terminals opened afterwards.",
+         L"\xE8D2"),
     Header(L"Mouse"),
     Bool(L"doubleClickUp", L"Double-click empty space to go up",
          L"A double-click on an empty part of the file list opens the parent "
@@ -16707,6 +18587,10 @@ const Field kFields[] = {
          L"in Windhawk.",
          L"\xE713"),
     Header(L"Shelf"),
+    Bool(L"sidebar.shelfAtBottom", L"Show the shelf at the bottom",
+         L"Pin the shelf to the bottom of the sidebar, above the Settings "
+         L"button.",
+         L"\xE74B"),
     Bool(L"sidebar.clearShelfAfterMove", L"Clear moved files from the shelf",
          L"Files dragged out of the shelf into a folder are removed from it "
          L"after the drop; the other files stay.",
@@ -16797,6 +18681,9 @@ const FieldDefault kFieldDefaults[] = {
     {L"showGitBranch", 1, L""},
     {L"showViewButtons", 1, L""},
     {L"showSplitButton", 0, L""},
+    {L"showTerminalButton", 0, L""},
+    {L"terminalShell", 0, L"cmd"},
+    {L"terminalUseWtSettings", 1, L""},
     {L"navButtonsPosition", 0, L"panel"},
     {L"navButtonGap", -10, L""},
     {L"sidebar.showHome", 1, L""},
@@ -16813,6 +18700,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.showNetwork", 0, L""},
     {L"sidebar.showOtherDevices", 0, L""},
     {L"sidebar.showShelf", 1, L""},
+    {L"sidebar.shelfAtBottom", 0, L""},
     {L"sidebar.clearShelfAfterMove", 1, L""},
     {L"sidebar.shelfDropEffect", 0, L"move"},
     {L"showSettings", 1, L""},
@@ -24845,6 +26733,18 @@ void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
             else
                 SetViewMode(s, hit.index);
             break;
+        case kHitTerminal:
+            if (hit.index == 1) {
+                POINT anchor{DipToPx(s, hit.rect.left),
+                             DipToPx(s, hit.rect.bottom)};
+                ClientToScreen(s->overlay, &anchor);
+                ShowTerminalShellMenu(s, anchor);
+            } else if (hit.index == 3) {
+                CloseTerminal(s);
+            } else {
+                ToggleTerminal(s);
+            }
+            break;
         default:
             break;
     }
@@ -25674,6 +27574,18 @@ std::wstring TooltipText(WindowState* s, Hit const& hit) {
         case kHitGit:
             return TrF(L"Branch {0} \u00B7 click to switch branches",
                        {s->gitBranch});
+        case kHitTerminal:
+            switch (hit.index) {
+                case 0:
+                    return s->termOpen ? Tr(L"Hide terminal (Ctrl+`)")
+                                       : Tr(L"Open terminal (Ctrl+`)");
+                case 1:
+                    return Tr(L"Switch shell");
+                case 2:
+                    return Tr(L"Hide terminal (Ctrl+`)");
+                default:
+                    return Tr(L"Close terminal");
+            }
         case kHitViewMode:
             if (hit.index == 2)
                 return SplitTooltip(s);
@@ -28043,6 +29955,19 @@ LRESULT CALLBACK KeyboardHookProc(int code, WPARAM wParam, LPARAM lParam) {
             return 1;
         }
     }
+    // Ctrl+`: shows or hides the terminal.
+    if (code == HC_ACTION && wParam == VK_OEM_3 && !g_unloading &&
+        g_settings.showTerminalButton && !(lParam & 0x80000000) &&
+        (GetKeyState(VK_CONTROL) & 0x8000) &&
+        !(GetKeyState(VK_SHIFT) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000)) {
+        HWND focus = GetFocus();
+        HWND root = focus ? GetAncestor(focus, GA_ROOT) : GetActiveWindow();
+        if (WindowState* s = root ? FindWindowState(root) : nullptr) {
+            if (!(lParam & 0x40000000))
+                ToggleTerminal(s);
+            return 1;
+        }
+    }
     return CallNextHookEx(nullptr, code, wParam, lParam);
 }
 
@@ -28449,6 +30374,8 @@ void Detach(WindowState* s, bool destroying) {
     s->overlay = nullptr;
     s->tooltip = nullptr;
 
+    CloseTerminal(s, false);
+
     // The panes of a split view stay open as ordinary tabs.
     s->split = false;
     s->splitOn = false;
@@ -28528,6 +30455,9 @@ void Refresh(WindowState* s) {
     // The split view button was turned off: the split ends too.
     if (s->split && !g_settings.showSplitButton)
         EndSplit(s, true);
+    // The terminal button was turned off: its session ends too.
+    if (!g_settings.showTerminalButton && (s->termHost || s->termOpen))
+        CloseTerminal(s);
     RestoreHeader(s);
     memset(s->regionKey, 0, sizeof(s->regionKey));
     {
@@ -28966,6 +30896,12 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
     LRESULT dividerResult;
     if (HandleDividerMouse(s, uMsg, wParam, lParam, &dividerResult))
         return dividerResult;
+    if (HandleTerminalResizeMouse(s, uMsg, lParam, &dividerResult))
+        return dividerResult;
+    if (HandleTerminalScrollMouse(s, uMsg, lParam, &dividerResult))
+        return dividerResult;
+    if (HandleTerminalMouse(s, uMsg, wParam, lParam, &dividerResult))
+        return dividerResult;
 
     switch (uMsg) {
         case WM_ERASEBKGND:
@@ -28991,7 +30927,9 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 RECT panel = PanelRect(s);
                 if (PtInRect(&panel, pt) &&
                     !PtInRect(&s->viewButtonsRect, pt) &&
-                    !PtInRect(&s->gitRect, pt)) {
+                    !PtInRect(&s->gitRect, pt) &&
+                    !PtInRect(&s->termButtonRect, pt) &&
+                    !PtInRect(&s->termRect, pt)) {
                     return HTTRANSPARENT;
                 }
             }
@@ -29662,6 +31600,13 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             if (s->homeOpen && pt.x >= s->asideW) {
                 s->homeScroll =
                     std::clamp(s->homeScroll - delta, 0.0f, s->homeMaxScroll);
+            } else if (s->shelfMaxScroll > 0 &&
+                       PxToDip(s, pt.x) >= s->shelfListZone.left &&
+                       PxToDip(s, pt.x) < s->shelfListZone.right &&
+                       PxToDip(s, pt.y) >= s->shelfListZone.top &&
+                       PxToDip(s, pt.y) < s->shelfListZone.bottom) {
+                s->shelfScrollY = std::clamp(s->shelfScrollY - delta, 0.0f,
+                                             s->shelfMaxScroll);
             } else if (s->maxScroll > 0) {
                 s->scrollY =
                     std::clamp(s->scrollY - delta, 0.0f, s->maxScroll);
@@ -34086,6 +36031,7 @@ BOOL Wh_ModInit() {
         return FALSE;
     }
     g_overlayClassRegistered = true;
+    RegisterTerminalClass();
     SettingsUi::Register();
     XamlEditor::Register();
     FileInUse::Register();
@@ -34244,6 +36190,8 @@ void Wh_ModUninit() {
     if (g_overlayClassRegistered) {
         UnregisterClassW(kOverlayClassName, GetCurrentModuleHandle());
     }
+    if (g_terminalClassRegistered)
+        UnregisterClassW(kTerminalClassName, GetCurrentModuleHandle());
     if (g_dragImageClassRegistered)
         UnregisterClassW(kDragImageClassName, GetCurrentModuleHandle());
 
@@ -37854,6 +39802,24 @@ const Translation kTranslations[] = {
       L"Abre esta janela. Quando oculto, as configurações ainda podem ser alteradas no Windhawk.",
       L"Apre questa finestra. Se nascosto, le impostazioni si possono comunque modificare in Windhawk.",
       L"Otwiera to okno. Gdy przycisk jest ukryty, ustawienia można nadal zmieniać w Windhawk."}},
+    {L"Show the shelf at the bottom",
+     {L"Показывать полку внизу",
+      L"Afficher l'étagère en bas",
+      L"Mostrar el estante abajo",
+      L"Ablage unten anzeigen",
+      L"Afișare raft în partea de jos",
+      L"Mostrar a prateleira embaixo",
+      L"Mostra la mensola in basso",
+      L"Pokaż półkę na dole"}},
+    {L"Pin the shelf to the bottom of the sidebar, above the Settings button.",
+     {L"Закрепить полку внизу боковой панели, над кнопкой \"Параметры\".",
+      L"Épingler l'étagère en bas de la barre latérale, au-dessus du bouton Paramètres.",
+      L"Fijar el estante en la parte inferior de la barra lateral, encima del botón Configuración.",
+      L"Die Ablage unten in der Seitenleiste anheften, über der Schaltfläche „Einstellungen“.",
+      L"Fixează raftul în partea de jos a barei laterale, deasupra butonului Setări.",
+      L"Fixar a prateleira na parte inferior da barra lateral, acima do botão Configurações.",
+      L"Fissa la mensola in fondo alla barra laterale, sopra il pulsante Impostazioni.",
+      L"Przypnij półkę na dole paska bocznego, nad przyciskiem Ustawienia."}},
     {L"Clear moved files from the shelf",
      {L"Убирать перемещенные файлы с полки",
       L"Retirer de l'étagère les fichiers déplacés",
