@@ -14,7 +14,9 @@ Target: `explorer.exe`, Windows 11.
   (`C:\Program Files\App\app.exe`) or just its file name (`app.exe`).
   Environment variables such as `%LOCALAPPDATA%` are allowed.
 - **Monitors**: show the icons on all monitors, or only on the ones you list
-  (`2`, `2, 3`), counted from left to right.
+  (`2`, `2, 3`), counted from left to right. By default the main taskbar gets
+  a copy too, next to the real icons (handy for the text); list only your
+  other monitors to leave it out.
 - **Position**: a row at the left or the right end of the taskbar, in the order
   of the list, with an adjustable offset and spacing.
 - **Tooltip as text**: shows the first line of each icon's tooltip next to it
