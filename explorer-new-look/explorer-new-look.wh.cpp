@@ -1,6 +1,13 @@
 // ==WindhawkMod==
 // @id              explorer-new-look
 // @name            Explorer New Look
+// @version         1.1.1
+// @author          DanRotaru
+// @github          https://github.com/DanRotaru
+// @donateUrl       https://buymeacoffee.com/widget/page/danrotaru
+// @homepage        https://dan13.me/
+// @include         explorer.exe
+// @architecture    x86-64
 // @description     A modern Windows 11 File Explorer layout: a Mica sidebar with a Home page, favorites, drives and a shelf, a rounded content panel, themes, a custom context menu and the git branch
 // @description:ru-RU  Современный вид Проводника Windows 11: боковая панель Mica с главной страницей, избранным, дисками и полкой, скруглённая панель содержимого, темы, собственное контекстное меню и ветка git
 // @description:fr-FR  Une disposition moderne de l'Explorateur de fichiers de Windows 11 : une barre latérale Mica avec une page d'accueil, des favoris, les lecteurs et une étagère, un panneau de contenu arrondi, des thèmes, un menu contextuel personnalisé et la branche git
@@ -10,13 +17,6 @@
 // @description:pt-BR  Um visual moderno para o Explorador de Arquivos do Windows 11: uma barra lateral Mica com página inicial, favoritos, unidades e uma prateleira, um painel de conteúdo arredondado, temas, um menu de contexto personalizado e o branch do git
 // @description:it-IT  Un layout moderno per Esplora file di Windows 11: una barra laterale Mica con pagina Home, preferiti, unità e una mensola, un pannello dei contenuti arrotondato, temi, un menu di scelta rapida personalizzato e il branch git
 // @description:pl-PL  Nowoczesny układ Eksploratora plików w Windows 11: pasek boczny Mica ze stroną główną, ulubionymi, dyskami i półką, zaokrąglony panel zawartości, motywy, własne menu kontekstowe i gałąź git
-// @version         1.1.0
-// @author          DanRotaru
-// @github          https://github.com/DanRotaru
-// @donateUrl       https://buymeacoffee.com/widget/page/danrotaru
-// @homepage        https://dan13.me/
-// @include         explorer.exe
-// @architecture    x86-64
 // @compilerOptions -lcomctl32 -lcomdlg32 -ld2d1 -ldwmapi -ldwrite -lgdi32 -lhid -lmsimg32 -lole32 -loleaut32 -lpropsys -lruntimeobject -lshell32 -lshlwapi -lshcore -luser32 -luuid -lurlmon -luxtheme -lwindowscodecs
 // @license         MIT
 // ==/WindhawkMod==
@@ -1874,6 +1874,46 @@ The window edits the same settings as Windhawk, so both always show the same con
     $description:pl-PL: >-
       Na pasku bocznym po Ten komputer, gdy usługa OneDrive jest
       skonfigurowana
+  - showOneDriveOrg: false
+    $name: Show organizational OneDrive
+    $name:ru-RU: "Показывать OneDrive организации"
+    $name:fr-FR: "Afficher OneDrive de l'organisation"
+    $name:es-ES: "Mostrar OneDrive de la organización"
+    $name:de-DE: "OneDrive der Organisation anzeigen"
+    $name:ro-RO: "Afișare OneDrive al organizației"
+    $name:pt-BR: "Mostrar OneDrive da organização"
+    $name:it-IT: "Mostra OneDrive dell'organizzazione"
+    $name:pl-PL: "Pokaż OneDrive organizacji"
+    $description: >-
+      The OneDrive of a work or school account and the organization's synced
+      folders, in the sidebar after This PC
+    $description:ru-RU: >-
+      OneDrive рабочей или учебной учётной записи и синхронизированные папки
+      организации на боковой панели после Этого компьютера
+    $description:fr-FR: >-
+      Le OneDrive d'un compte professionnel ou scolaire et les dossiers
+      synchronisés de l'organisation, dans la barre latérale après Ce PC
+    $description:es-ES: >-
+      El OneDrive de una cuenta profesional o educativa y las carpetas
+      sincronizadas de la organización, en la barra lateral después de Este
+      equipo
+    $description:de-DE: >-
+      Das OneDrive eines Geschäfts-, Schul- oder Unikontos und die
+      synchronisierten Ordner der Organisation, in der Seitenleiste nach
+      „Dieser PC“
+    $description:ro-RO: >-
+      OneDrive-ul unui cont de la serviciu sau de la școală și folderele
+      sincronizate ale organizației, în bara laterală după Acest PC
+    $description:pt-BR: >-
+      O OneDrive de uma conta corporativa ou de estudante e as pastas
+      sincronizadas da organização, na barra lateral depois de Este Computador
+    $description:it-IT: >-
+      Il OneDrive di un account aziendale o dell'istituto di istruzione e le
+      cartelle sincronizzate dell'organizzazione, nella barra laterale dopo
+      Questo PC
+    $description:pl-PL: >-
+      OneDrive konta służbowego lub szkolnego i zsynchronizowane foldery
+      organizacji na pasku bocznym po Ten komputer
   - showNetwork: false
     $name: Show Network
     $name:ru-RU: "Показывать Сеть"
@@ -3997,6 +4037,7 @@ struct Settings {
     bool showDrives = true;
     bool showUserFolder = false;
     bool showOneDrive = false;
+    bool showOneDriveOrg = false;
     bool showNetwork = false;
     bool showOtherDevices = false;
     bool showShelf = true;
@@ -4207,6 +4248,7 @@ const SidebarSection kSidebarSections[] = {
     {L"sidebar.showFavorites", &Settings::showFavorites},
     {L"sidebar.showDrives", &Settings::showDrives},
     {L"sidebar.showOneDrive", &Settings::showOneDrive},
+    {L"sidebar.showOneDriveOrg", &Settings::showOneDriveOrg},
     {L"sidebar.showNetwork", &Settings::showNetwork},
     {L"sidebar.showOtherDevices", &Settings::showOtherDevices},
     {L"sidebar.showShelf", &Settings::showShelf},
@@ -4343,6 +4385,7 @@ void LoadSettings() {
     s.showDrives = Wh_GetIntSetting(L"sidebar.showDrives") != 0;
     s.showUserFolder = Wh_GetIntSetting(L"sidebar.showUserFolder") != 0;
     s.showOneDrive = Wh_GetIntSetting(L"sidebar.showOneDrive") != 0;
+    s.showOneDriveOrg = Wh_GetIntSetting(L"sidebar.showOneDriveOrg") != 0;
     s.showNetwork = Wh_GetIntSetting(L"sidebar.showNetwork") != 0;
     s.showOtherDevices = Wh_GetIntSetting(L"sidebar.showOtherDevices") != 0;
     s.showShelf = Wh_GetIntSetting(L"sidebar.showShelf") != 0;
@@ -5984,15 +6027,136 @@ bool DriveHidden(SideItem const& drive) {
            std::wstring::npos;
 }
 
+// The folders of OneDrive's accounts, as OneDrive lists them in the registry.
+struct OneDriveFolders {
+    std::wstring personal;
+    // A work or school account's own OneDrive ("OneDrive - Contoso").
+    std::vector<std::wstring> accounts;
+    // The folders that hold an organization's synced SharePoint and Teams
+    // libraries ("Contoso"), and the organizations' names.
+    std::vector<std::wstring> organizations;
+    std::vector<std::wstring> organizationNames;
+};
+
+bool SamePath(std::wstring const& a, std::wstring const& b) {
+    return !a.empty() && _wcsicmp(a.c_str(), b.c_str()) == 0;
+}
+
+bool ContainsPath(std::vector<std::wstring> const& paths,
+                  std::wstring const& path) {
+    return std::any_of(paths.begin(), paths.end(), [&](auto const& other) {
+        return SamePath(path, other);
+    });
+}
+
+// A string value (environment variables expanded), empty if there's none.
+std::wstring ReadRegPath(HKEY root,
+                         std::wstring const& key,
+                         PCWSTR value) {
+    WCHAR data[1024];
+    DWORD size = sizeof(data);
+    if (RegGetValueW(root, key.c_str(), value, RRF_RT_REG_SZ, nullptr, data,
+                     &size) != ERROR_SUCCESS)
+        return {};
+    std::wstring path = data;
+    while (path.size() > 3 && path.back() == L'\\')
+        path.pop_back();
+    return path;
+}
+
+std::vector<std::wstring> RegSubkeys(std::wstring const& path) {
+    std::vector<std::wstring> names;
+    HKEY key;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, path.c_str(), 0, KEY_READ, &key) !=
+        ERROR_SUCCESS)
+        return names;
+    WCHAR name[256];
+    DWORD length = ARRAYSIZE(name);
+    for (DWORD i = 0; RegEnumKeyExW(key, i, name, &length, nullptr, nullptr,
+                                    nullptr, nullptr) == ERROR_SUCCESS;
+         i++) {
+        names.push_back(name);
+        length = ARRAYSIZE(name);
+    }
+    RegCloseKey(key);
+    return names;
+}
+
+OneDriveFolders GetOneDriveFolders() {
+    OneDriveFolders folders;
+    std::wstring const root = L"Software\\Microsoft\\OneDrive\\Accounts";
+    folders.personal =
+        ReadRegPath(HKEY_CURRENT_USER, root + L"\\Personal", L"UserFolder");
+
+    // Business1, Business2, ...
+    std::vector<std::wstring> accounts;
+    for (auto const& account : RegSubkeys(root)) {
+        if (_wcsnicmp(account.c_str(), L"Business", 8) != 0)
+            continue;
+        accounts.push_back(root + L"\\" + account);
+        std::wstring folder =
+            ReadRegPath(HKEY_CURRENT_USER, accounts.back(), L"UserFolder");
+        if (!folder.empty() && !ContainsPath(folders.accounts, folder))
+            folders.accounts.push_back(folder);
+    }
+
+    WCHAR profile[MAX_PATH] = {};
+    GetEnvironmentVariableW(L"USERPROFILE", profile, ARRAYSIZE(profile));
+
+    // Tenants\<organization>: a value per synced library, named by its
+    // folder (<organization folder>\<library>).
+    std::vector<WCHAR> name(16384);
+    for (auto const& account : accounts) {
+        for (auto const& tenant : RegSubkeys(account + L"\\Tenants")) {
+            folders.organizationNames.push_back(tenant);
+            HKEY key;
+            if (RegOpenKeyExW(HKEY_CURRENT_USER,
+                              (account + L"\\Tenants\\" + tenant).c_str(), 0,
+                              KEY_READ, &key) != ERROR_SUCCESS)
+                continue;
+            DWORD length = static_cast<DWORD>(name.size());
+            for (DWORD i = 0;
+                 RegEnumValueW(key, i, name.data(), &length, nullptr, nullptr,
+                               nullptr, nullptr) == ERROR_SUCCESS;
+                 i++, length = static_cast<DWORD>(name.size())) {
+                std::wstring library = name.data();
+                while (!library.empty() && library.back() == L'\\')
+                    library.pop_back();
+                // An account's own folder isn't a library, and the ones
+                // inside it are seen there.
+                bool own = false;
+                for (auto const& folder : folders.accounts) {
+                    if (_wcsnicmp(library.c_str(), folder.c_str(),
+                                  folder.size()) == 0 &&
+                        (library.size() == folder.size() ||
+                         library[folder.size()] == L'\\'))
+                        own = true;
+                }
+                size_t slash = library.rfind(L'\\');
+                // Not a drive's root or the user folder.
+                if (own || slash == std::wstring::npos || slash < 3)
+                    continue;
+                std::wstring folder = library.substr(0, slash);
+                if (!SamePath(folder, profile) &&
+                    !ContainsPath(folders.organizations, folder))
+                    folders.organizations.push_back(folder);
+            }
+            RegCloseKey(key);
+        }
+    }
+    return folders;
+}
+
 // OneDrive, Network and the other devices, shown after This PC when turned
 // on (and there: OneDrive set up).
 void LoadPlaces(std::vector<SideItem>& drives,
                 bool oneDrive,
+                bool oneDriveOrg,
                 bool network,
                 bool otherDevices) {
-    auto add = [&](PIDLIST_ABSOLUTE pidl) {
+    auto add = [&](PIDLIST_ABSOLUTE pidl) -> bool {
         if (!pidl)
-            return;
+            return false;
         SideItem item;
         item.pidl = pidl;
         item.parsing = GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING);
@@ -6006,9 +6170,10 @@ void LoadPlaces(std::vector<SideItem>& drives,
             ILFree(pidl);
             if (item.icon)
                 DestroyIcon(item.icon);
-            return;
+            return false;
         }
         drives.push_back(std::move(item));
+        return true;
     };
     auto known = [](KNOWNFOLDERID const& id) -> PIDLIST_ABSOLUTE {
         PIDLIST_ABSOLUTE pidl = nullptr;
@@ -6016,6 +6181,8 @@ void LoadPlaces(std::vector<SideItem>& drives,
             return nullptr;
         return pidl;
     };
+    // The OneDrive folders listed so far, to list each one once.
+    std::vector<std::wstring> oneDrivePaths;
     if (oneDrive) {
         // OneDrive's own root (its name and cloud icon), only while OneDrive
         // is installed and has a folder: after it's uninstalled the root
@@ -6024,17 +6191,20 @@ void LoadPlaces(std::vector<SideItem>& drives,
         if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_SkyDrive, 0, nullptr,
                                            &path)) &&
             path && *path && PathIsDirectoryW(path)) {
-            add(known(FOLDERID_SkyDrive));
+            if (add(known(FOLDERID_SkyDrive)))
+                oneDrivePaths.push_back(path);
         }
         CoTaskMemFree(path);
     }
-    if (network)
-        add(known(FOLDERID_NetworkFolder));
-    if (otherDevices) {
-        // The other roots of File Explorer's navigation pane: the desktop's
-        // items enumerated for it, the shell folders among them (Linux, a
-        // phone from Phone Link, cloud storage providers, ...), without the
-        // ones the sidebar shows otherwise or File Explorer's own.
+
+    // The other roots of File Explorer's navigation pane.
+    std::vector<PIDLIST_ABSOLUTE> others;
+    if (oneDriveOrg || otherDevices) {
+        OneDriveFolders folders = GetOneDriveFolders();
+        // The desktop's items enumerated for the navigation pane, the shell
+        // folders among them (Linux, a phone from Phone Link, cloud storage
+        // providers, ...), without the ones the sidebar shows otherwise or
+        // File Explorer's own.
         static PCWSTR const kSkipped[] = {
             L"20D04FE0-3AEA-1069-A2D8-08002B30309D",  // This PC
             L"F02C1A0D-BE21-4350-88B0-7367FC96EF3C",  // Network
@@ -6067,27 +6237,82 @@ void LoadPlaces(std::vector<SideItem>& drives,
                     continue;
                 std::wstring parsing =
                     GetPidlName(pidl, SIGDN_DESKTOPABSOLUTEPARSING);
-                bool keep = parsing.rfind(L"::{", 0) == 0;
+                bool shellFolder = parsing.rfind(L"::{", 0) == 0;
+                bool skipped = false;
                 for (PCWSTR clsid : kSkipped) {
-                    if (keep && _wcsnicmp(parsing.c_str() + 3, clsid,
-                                          wcslen(clsid)) == 0) {
-                        keep = false;
+                    if (shellFolder && _wcsnicmp(parsing.c_str() + 3, clsid,
+                                                 wcslen(clsid)) == 0) {
+                        skipped = true;
                     }
                 }
-                // OneDrive for work or school accounts (a root per account),
-                // shown with the OneDrive setting instead.
-                if (keep) {
-                    std::wstring name = GetPidlName(pidl, SIGDN_NORMALDISPLAY);
-                    if (name.rfind(L"OneDrive", 0) == 0)
-                        keep = false;
-                }
-                if (keep)
-                    add(pidl);
-                else
+                if (skipped) {
                     ILFree(pidl);
+                    continue;
+                }
+
+                // The roots of OneDrive for work or school: one per account
+                // and one per organization with synced libraries. They're
+                // known by their folder, as OneDrive can name them anything.
+                std::wstring path = GetPidlName(pidl, SIGDN_FILESYSPATH);
+                std::wstring icon;
+                if (shellFolder) {
+                    std::wstring key = L"CLSID\\" + parsing.substr(2, 38);
+                    if (path.empty()) {
+                        path = ReadRegPath(HKEY_CLASSES_ROOT,
+                                           key + L"\\Instance\\InitPropertyBag",
+                                           L"TargetFolderPath");
+                    }
+                    icon = ReadRegPath(HKEY_CLASSES_ROOT,
+                                       key + L"\\DefaultIcon", nullptr);
+                }
+                bool org = ContainsPath(folders.accounts, path) ||
+                           ContainsPath(folders.organizations, path);
+                if (shellFolder && !org) {
+                    std::wstring name = GetPidlName(pidl, SIGDN_NORMALDISPLAY);
+                    org = name.rfind(L"OneDrive", 0) == 0 ||
+                          ContainsPath(folders.organizationNames, name) ||
+                          StrStrIW(icon.c_str(), L"\\OneDrive.exe");
+                }
+                if (org) {
+                    // Shown with the OneDrive settings only.
+                    bool show = oneDriveOrg &&
+                                !SamePath(path, folders.personal) &&
+                                !ContainsPath(oneDrivePaths, path) &&
+                                (path.empty() || PathIsDirectoryW(path.c_str()));
+                    if (!show)
+                        ILFree(pidl);
+                    else if (add(pidl) && !path.empty())
+                        oneDrivePaths.push_back(path);
+                } else if (otherDevices && shellFolder) {
+                    others.push_back(pidl);
+                } else {
+                    ILFree(pidl);
+                }
+            }
+        }
+
+        // The ones without a root in the navigation pane: the folder itself.
+        if (oneDriveOrg) {
+            for (auto const* paths :
+                 {&folders.accounts, &folders.organizations}) {
+                for (auto const& path : *paths) {
+                    if (g_unloading || ContainsPath(oneDrivePaths, path) ||
+                        !PathIsDirectoryW(path.c_str()))
+                        continue;
+                    PIDLIST_ABSOLUTE pidl = nullptr;
+                    if (SUCCEEDED(SHParseDisplayName(path.c_str(), nullptr,
+                                                     &pidl, 0, nullptr)) &&
+                        add(pidl))
+                        oneDrivePaths.push_back(path);
+                }
             }
         }
     }
+
+    if (network)
+        add(known(FOLDERID_NetworkFolder));
+    for (PIDLIST_ABSOLUTE pidl : others)
+        add(pidl);
 }
 
 void LoadDrives(std::vector<SideItem>& drives, bool userFolder) {
@@ -12188,6 +12413,7 @@ struct LoadParams {
     bool drives;
     bool userFolder;
     bool oneDrive;
+    bool oneDriveOrg;
     bool network;
     bool otherDevices;
 };
@@ -12202,7 +12428,8 @@ DWORD WINAPI LoadThread(LPVOID param) {
     if (p->drives)
         LoadDrives(data->drives, p->userFolder);
     // Shown after This PC, whether it's shown or not.
-    LoadPlaces(data->drives, p->oneDrive, p->network, p->otherDevices);
+    LoadPlaces(data->drives, p->oneDrive, p->oneDriveOrg, p->network,
+               p->otherDevices);
 
     if (g_unloading ||
         !PostMessageW(p->overlay, kMsgSideData, 0, (LPARAM)data)) {
@@ -12228,6 +12455,7 @@ void RequestLoad(WindowState* s, bool force) {
                                   g_settings.showDrives || HomeShowDrives(),
                                   g_settings.showUserFolder,
                                   g_settings.showOneDrive,
+                                  g_settings.showOneDriveOrg,
                                   g_settings.showNetwork,
                                   g_settings.showOtherDevices};
     if (!StartWorkerThread(LoadThread, params)) {
@@ -18673,6 +18901,10 @@ const Field kFields[] = {
          L"OneDrive in the sidebar, after This PC, when OneDrive is set "
          L"up.",
          L"\xE753"),
+    Bool(L"sidebar.showOneDriveOrg", L"Show organizational OneDrive",
+         L"The OneDrive of a work or school account and the organization's "
+         L"synced folders, in the sidebar after This PC.",
+         L"\xE753"),
     Bool(L"sidebar.showNetwork", L"Show Network",
          L"Network in the sidebar, after This PC.",
          L"\xE968"),
@@ -18806,6 +19038,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.hiddenDrives", 0, L""},
     {L"sidebar.showUserFolder", 0, L""},
     {L"sidebar.showOneDrive", 0, L""},
+    {L"sidebar.showOneDriveOrg", 0, L""},
     {L"sidebar.showNetwork", 0, L""},
     {L"sidebar.showOtherDevices", 0, L""},
     {L"sidebar.showShelf", 1, L""},
@@ -27451,6 +27684,7 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
         kFavorites,
         kDrives,
         kOneDrive,
+        kOneDriveOrg,
         kNetwork,
         kOtherDevices,
         kShelf,
@@ -27471,6 +27705,8 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
     toggle(kDrives, g_settings.showDrives, Tr(L"Show This PC"));
     // After This PC.
     toggle(kOneDrive, g_settings.showOneDrive, Tr(L"Show OneDrive"));
+    toggle(kOneDriveOrg, g_settings.showOneDriveOrg,
+           Tr(L"Show OneDrive (org)"));
     toggle(kNetwork, g_settings.showNetwork, Tr(L"Show Network"));
     toggle(kOtherDevices, g_settings.showOtherDevices, Tr(L"Show other devices"));
     toggle(kShelf, g_settings.showShelf, Tr(L"Show the shelf"));
@@ -27503,6 +27739,10 @@ void ShowSidebarMenu(WindowState* s, POINT pt, bool onShelf) {
         case kOneDrive:
             key = L"sidebar.showOneDrive";
             shown = !g_settings.showOneDrive;
+            break;
+        case kOneDriveOrg:
+            key = L"sidebar.showOneDriveOrg";
+            shown = !g_settings.showOneDriveOrg;
             break;
         case kNetwork:
             key = L"sidebar.showNetwork";
@@ -38430,6 +38670,24 @@ const Translation kTranslations[] = {
       L"Mostrar OneDrive",
       L"Mostra OneDrive",
       L"Pokaż OneDrive"}},
+    {L"Show OneDrive (org)",
+     {L"Показывать OneDrive (орг.)",
+      L"Afficher OneDrive (org)",
+      L"Mostrar OneDrive (org)",
+      L"OneDrive anzeigen (Org)",
+      L"Afișare OneDrive (org)",
+      L"Mostrar OneDrive (org)",
+      L"Mostra OneDrive (org)",
+      L"Pokaż OneDrive (org)"}},
+    {L"Show organizational OneDrive",
+     {L"Показывать OneDrive организации",
+      L"Afficher OneDrive de l'organisation",
+      L"Mostrar OneDrive de la organización",
+      L"OneDrive der Organisation anzeigen",
+      L"Afișare OneDrive al organizației",
+      L"Mostrar OneDrive da organização",
+      L"Mostra OneDrive dell'organizzazione",
+      L"Pokaż OneDrive organizacji"}},
     {L"Show Network",
      {L"Показывать Сеть",
       L"Afficher Réseau",
@@ -39834,6 +40092,15 @@ const Translation kTranslations[] = {
       L"OneDrive na barra lateral, depois de Este Computador, quando o OneDrive estiver configurado.",
       L"OneDrive nella barra laterale, dopo Questo PC, quando OneDrive è configurato.",
       L"OneDrive na pasku bocznym, po Ten komputer, gdy usługa OneDrive jest skonfigurowana."}},
+    {L"The OneDrive of a work or school account and the organization's synced folders, in the sidebar after This PC.",
+     {L"OneDrive рабочей или учебной учётной записи и синхронизированные папки организации на боковой панели после Этого компьютера.",
+      L"Le OneDrive d'un compte professionnel ou scolaire et les dossiers synchronisés de l'organisation, dans la barre latérale après Ce PC.",
+      L"El OneDrive de una cuenta profesional o educativa y las carpetas sincronizadas de la organización, en la barra lateral después de Este equipo.",
+      L"Das OneDrive eines Geschäfts-, Schul- oder Unikontos und die synchronisierten Ordner der Organisation, in der Seitenleiste nach „Dieser PC“.",
+      L"OneDrive-ul unui cont de la serviciu sau de la școală și folderele sincronizate ale organizației, în bara laterală după Acest PC.",
+      L"O OneDrive de uma conta corporativa ou de estudante e as pastas sincronizadas da organização, na barra lateral depois de Este Computador.",
+      L"Il OneDrive di un account aziendale o dell'istituto di istruzione e le cartelle sincronizzate dell'organizzazione, nella barra laterale dopo Questo PC.",
+      L"OneDrive konta służbowego lub szkolnego i zsynchronizowane foldery organizacji na pasku bocznym po Ten komputer."}},
     {L"Network in the sidebar, after This PC.",
      {L"Сеть на боковой панели после Этого компьютера.",
       L"Réseau dans la barre latérale, après Ce PC.",
