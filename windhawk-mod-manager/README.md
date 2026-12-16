@@ -22,6 +22,7 @@ Windhawk Mod Manager does those everyday jobs in a single small window:
 - **Install** any mod from the online catalog and **uninstall** mods (settings included).
 - **Search** by name, id, description or author, with plain words or a **regex**.
 - **Filters.** Installed / enabled / disabled / updates available / the whole online catalog. Author (type to filter the list). Local or online mods.
+- **Sort by** name, last update or user count, in either direction.
 - **Live refresh.** Changes made elsewhere (the Windhawk UI, your own build scripts) show up on their own.
 - **Light and dark theme**, or follow Windows.
 - **Remembers everything.** Window size and position, search, filters, sort order, column order and widths, layout and theme come back as you left them.
@@ -70,7 +71,7 @@ build-mod-manager.bat
 - Needs Visual Studio with the C++ tools (found with `vswhere`).
 - The source is a single file, `windhawk-mod-manager.cpp`, with no dependencies beyond the Windows SDK.
 - Output: `bin\WindhawkModManager.exe` (static CRT, single file, asks for administrator rights through its manifest).
-- The exe icon is Windhawk's own, taken from `windhawk.exe` into `app.ico` and embedded via `app.rc`.
+- The exe icon is Windhawk's own with the hawk recolored, stored in `app.ico` and embedded via `app.rc`.
 
 ## Disclaimer
 

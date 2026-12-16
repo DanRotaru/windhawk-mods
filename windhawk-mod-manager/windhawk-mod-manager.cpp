@@ -1095,6 +1095,7 @@ static bool SetModDisabled(const wstring& id, bool disabled) {
 struct CatalogEntry {
     string name, description, author, version;
     double users = 0;
+    double updated = 0;  // last update, ms since 1970
 };
 
 struct InstalledMod {
@@ -1109,6 +1110,7 @@ struct Mod {
     string installedVersion, latestVersion;
     bool installed = false, disabled = false, local = false, inCatalog = false;
     double users = 0;
+    double updated = 0;  // 0 if unknown (not in the catalog)
 
     bool HasUpdate() const {
         return installed && !local && inCatalog && !latestVersion.empty() &&
@@ -1157,7 +1159,10 @@ static bool ParseCatalog(const string& json, std::map<wstring, CatalogEntry>& ou
         e.description = meta->GetStr("description");
         e.author = meta->GetStr("author");
         e.version = meta->GetStr("version");
-        if (const JVal* d = v.Get("details")) e.users = d->GetNum("users");
+        if (const JVal* d = v.Get("details")) {
+            e.users = d->GetNum("users");
+            e.updated = d->GetNum("updated");
+        }
         out[Widen(id)] = std::move(e);
     }
     return true;
@@ -1192,9 +1197,11 @@ enum {
     IDC_LAYOUT_LABEL,
     IDC_LAYOUT,
     IDC_GRID,
+    IDC_SORT_LABEL,
+    IDC_SORT,
     IDM_FOCUS_SEARCH = 200,
     IDM_REFRESH,
-    IDM_SORT_BASE = 300,  // + Col
+    IDM_SORT_BASE = 300,  // + Col or SortUpdated
     IDM_LAYOUT_TABLE = 320,
     IDM_LAYOUT_GRID,
 };
@@ -1206,10 +1213,22 @@ enum View { ViewInstalled, ViewEnabled, ViewDisabled, ViewUpdates, ViewCatalog, 
 enum Source { SourceAll, SourceLocal, SourceOnline };
 enum LayoutMode { LayoutTable, LayoutGrid };
 enum Col { ColName, ColId, ColVersion, ColLatest, ColStatus, ColUsers, ColAuthor, ColDescription, ColCount };
+// Sort keys are the columns plus the update date, which has no column.
+enum { SortUpdated = ColCount, SortKeyCount };
 enum Btn { BtnToggle, BtnUpdate, BtnUpdateAll, BtnInstall, BtnUninstall, BtnPage, BtnWindhawk, BtnCount };
 
 static const wchar_t* const kColNames[ColCount] = {L"Name",   L"ID",    L"Version", L"Latest",
                                                    L"Status", L"Users", L"Author",  L"Description"};
+static const wchar_t* SortKeyName(int key) { return key == SortUpdated ? L"Updated" : kColNames[key]; }
+
+// The entries of the "Sort by" box.
+static const struct {
+    int key;
+    bool asc;
+    const wchar_t* text;
+} kSortItems[] = {{ColName, true, L"Name (A to Z)"},          {ColName, false, L"Name (Z to A)"},
+                  {SortUpdated, false, L"Updated (newest)"}, {SortUpdated, true, L"Updated (oldest)"},
+                  {ColUsers, false, L"Users (most)"},        {ColUsers, true, L"Users (fewest)"}};
 static const wchar_t kAllAuthors[] = L"All authors";
 
 struct CatalogResult {
@@ -1219,7 +1238,8 @@ struct CatalogResult {
 
 static HINSTANCE g_inst;
 static HWND g_hwnd, g_search, g_regex, g_regexLabel, g_view, g_refresh, g_authorLabel, g_author, g_sourceLabel,
-    g_source, g_themeLabel, g_theme, g_layoutLabel, g_layoutCombo, g_list, g_grid, g_status;
+    g_source, g_themeLabel, g_theme, g_layoutLabel, g_layoutCombo, g_sortLabel, g_sort, g_list, g_grid,
+    g_status;
 static HWND g_buttons[BtnCount];
 static HFONT g_font, g_boldFont;
 static HICON g_windhawkIcon;
@@ -1296,6 +1316,7 @@ static void BuildModList() {
             m.inCatalog = true;
             m.latestVersion = it->second.version;
             m.users = it->second.users;
+            m.updated = it->second.updated;
             if (m.name.empty()) m.name = it->second.name;
             if (m.description.empty()) m.description = it->second.description;
             if (m.author.empty()) m.author = it->second.author;
@@ -1314,6 +1335,7 @@ static void BuildModList() {
         m.author = e.author;
         m.latestVersion = e.version;
         m.users = e.users;
+        m.updated = e.updated;
         g_mods.push_back(std::move(m));
     }
 }
@@ -1499,6 +1521,20 @@ static void OnAuthorTyped() {
     SetCursor(LoadCursorW(nullptr, IDC_ARROW));  // the drop-down hides it otherwise
 }
 
+// Shows the current order in the "Sort by" box. Orders it doesn't offer (a
+// click on another column's header) get a temporary entry at the end.
+static void UpdateSortBox() {
+    const int n = (int)_countof(kSortItems);
+    int sel = 0;
+    while (sel < n && !(kSortItems[sel].key == g_sortCol && kSortItems[sel].asc == g_sortAsc)) sel++;
+    SendMessageW(g_sort, CB_DELETESTRING, n, 0);  // the previous temporary entry, if any
+    if (sel == n) {
+        wstring text = wstring(SortKeyName(g_sortCol)) + (g_sortAsc ? L" (asc)" : L" (desc)");
+        SendMessageW(g_sort, CB_ADDSTRING, 0, (LPARAM)text.c_str());
+    }
+    SendMessageW(g_sort, CB_SETCURSEL, sel, 0);
+}
+
 static void RebuildRows() {
     std::vector<wstring> keep = SelectedIds();
     int focusedRow = (int)SendMessageW(g_list, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_FOCUSED);
@@ -1562,10 +1598,15 @@ static void RebuildRows() {
         return CompareStringEx(LOCALE_NAME_USER_DEFAULT, LINGUISTIC_IGNORECASE, a.c_str(), -1, b.c_str(), -1, nullptr,
                                nullptr, 0) - 2;
     };
+    UpdateSortBox();
     std::stable_sort(g_rows.begin(), g_rows.end(), [&](int a, int b) {
         const Mod &x = g_mods[a], &y = g_mods[b];
         int c;
-        if (col == ColUsers)
+        // Mods without an update date (local ones) go last in both orders.
+        if (col == SortUpdated && (x.updated > 0) != (y.updated > 0)) return x.updated > 0;
+        if (col == SortUpdated)
+            c = x.updated < y.updated ? -1 : x.updated > y.updated ? 1 : 0;
+        else if (col == ColUsers)
             c = x.users < y.users ? -1 : x.users > y.users ? 1 : 0;
         else if (col == ColVersion)
             c = CompareVersions(x.installedVersion, y.installedVersion);
@@ -1614,12 +1655,12 @@ static void RebuildRows() {
 
 // Header click / "Sort by" menu: the same column again flips the order.
 static void SortBy(int col) {
-    if (col < 0 || col >= ColCount) return;
+    if (col < 0 || col >= SortKeyCount) return;
     if (col == g_sortCol) {
         g_sortAsc = !g_sortAsc;
     } else {
         g_sortCol = col;
-        g_sortAsc = !(col == ColUsers || col == ColLatest);
+        g_sortAsc = !(col == ColUsers || col == ColLatest || col == SortUpdated);
     }
     RebuildRows();
 }
@@ -1952,7 +1993,8 @@ static void ApplyTheme() {
     if (pAllowDarkModeForWindow) pAllowDarkModeForWindow(g_hwnd, g_dark);
 
     ThemeControl(g_search, L"DarkMode_CFD", nullptr);
-    for (HWND c : {g_view, g_author, g_source, g_theme, g_layoutCombo}) ThemeControl(c, L"DarkMode_CFD", nullptr);
+    for (HWND c : {g_view, g_author, g_source, g_theme, g_layoutCombo, g_sort})
+        ThemeControl(c, L"DarkMode_CFD", nullptr);
     ThemeControl(g_grid, L"DarkMode_Explorer", L"Explorer");  // its scroll bar
     ThemeControl(g_tooltip, L"DarkMode_Explorer", nullptr);
     for (HWND b : g_buttons) ThemeControl(b, L"DarkMode_Explorer", nullptr);
@@ -2468,12 +2510,12 @@ static void ShowModMenu(HWND from, POINT pt) {
         AppendMenuW(menu, MF_STRING | (IsWindowEnabled(g_buttons[i]) ? 0 : MF_GRAYED), IDC_TOGGLE + i, text.c_str());
     }
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    for (int c = 0; c < ColCount; c++) {
-        wstring text = kColNames[c];
+    for (int c = 0; c < SortKeyCount; c++) {
+        wstring text = SortKeyName(c);
         if (c == g_sortCol) text += g_sortAsc ? L"  (ascending)" : L"  (descending)";
         AppendMenuW(sort, MF_STRING, IDM_SORT_BASE + c, text.c_str());
     }
-    CheckMenuRadioItem(sort, IDM_SORT_BASE, IDM_SORT_BASE + (int)ColCount - 1, IDM_SORT_BASE + g_sortCol, MF_BYCOMMAND);
+    CheckMenuRadioItem(sort, IDM_SORT_BASE, IDM_SORT_BASE + (int)SortKeyCount - 1, IDM_SORT_BASE + g_sortCol, MF_BYCOMMAND);
     AppendMenuW(menu, MF_POPUP, (UINT_PTR)sort, L"&Sort by");
     AppendMenuW(menu, MF_STRING, IDM_LAYOUT_TABLE, L"Ta&ble view");
     AppendMenuW(menu, MF_STRING, IDM_LAYOUT_GRID, L"&Grid view");
@@ -2676,18 +2718,23 @@ static void Layout() {
     x += viewW + gap;
     Place(g_refresh, x, y, refreshW, rowH, TRUE);
 
-    // Row 2: Author: [box]  Source: [combo]  Layout: [combo]    Theme: [combo]
+    // Row 2: Author: [box]  Sort by: [combo]  Source: [combo]  Layout: [combo]    Theme: [combo]
     // The author box takes the width that's left (within limits).
     y += rowH + Scale(6);
-    int labelW = Scale(50), sourceW = Scale(140), layoutLabelW = Scale(52), layoutW = Scale(80);
+    int labelW = Scale(50), sourceW = Scale(120), layoutLabelW = Scale(52), layoutW = Scale(80);
     int themeW = Scale(96), themeLabelW = Scale(52), sp = Scale(14);
-    int fixed = 2 * labelW + sourceW + layoutLabelW + layoutW + themeLabelW + themeW + 3 * sp;
-    int authorW = std::clamp(w - 2 * m - fixed, Scale(150), Scale(320));
+    int sortLabelW = Scale(52), sortW = Scale(120);
+    int fixed = 2 * labelW + sortLabelW + sortW + sourceW + layoutLabelW + layoutW + themeLabelW + themeW + 4 * sp;
+    int authorW = std::clamp(w - 2 * m - fixed, Scale(150), Scale(280));
     x = m;
     Place(g_authorLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
     x += labelW;
     Place(g_author, x, y + Scale(2), authorW, Scale(400), TRUE);
     x += authorW + sp;
+    Place(g_sortLabel, x, y + Scale(6), sortLabelW, rowH - Scale(6), TRUE);
+    x += sortLabelW;
+    Place(g_sort, x, y + Scale(2), sortW, Scale(300), TRUE);
+    x += sortW + sp;
     Place(g_sourceLabel, x, y + Scale(6), labelW, rowH - Scale(6), TRUE);
     x += labelW;
     Place(g_source, x, y + Scale(2), sourceW, Scale(300), TRUE);
@@ -2749,6 +2796,10 @@ static void CreateControls(HWND hwnd) {
     g_author = MakeCombo(hwnd, IDC_AUTHOR, {kAllAuthors}, CBS_DROPDOWN | CBS_AUTOHSCROLL);
     SetWindowTextW(g_author, L"");
     SendMessageW(g_author, CB_SETCUEBANNER, 0, (LPARAM)L"All authors (type to filter)");
+    g_sortLabel = CreateWindowExW(0, L"STATIC", L"Sort by:", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
+                                  (HMENU)IDC_SORT_LABEL, g_inst, nullptr);
+    g_sort = MakeCombo(hwnd, IDC_SORT, {});
+    for (auto& s : kSortItems) SendMessageW(g_sort, CB_ADDSTRING, 0, (LPARAM)s.text);
     g_sourceLabel = CreateWindowExW(0, L"STATIC", L"Source:", WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
                                     (HMENU)IDC_SOURCE_LABEL, g_inst, nullptr);
     g_source = MakeCombo(hwnd, IDC_SOURCE, {L"Local and online", L"Local only", L"Online only"});
@@ -2895,7 +2946,7 @@ static void RestoreFilters() {
     SendMessageW(g_view, CB_SETCURSEL, view < ViewCount ? view : ViewInstalled, 0);
     SendMessageW(g_source, CB_SETCURSEL, source <= SourceOnline ? source : SourceAll, 0);
     DWORD col = LoadSetting(L"SortColumn", ColName);
-    g_sortCol = col < ColCount ? (int)col : ColName;
+    g_sortCol = col < SortKeyCount ? (int)col : ColName;
     g_sortAsc = LoadSetting(L"SortAscending", 1) != 0;
     RestoreColumns();
     SetWindowTextW(g_search, LoadSettingStr(L"Search").c_str());
@@ -2988,7 +3039,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         case WM_GETMINMAXINFO: {
             auto* mmi = (MINMAXINFO*)lp;
-            mmi->ptMinTrackSize = {Scale(820), Scale(380)};
+            mmi->ptMinTrackSize = {Scale(930), Scale(380)};
             return 0;
         }
         case WM_DPICHANGED: {
@@ -3087,6 +3138,16 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                         PostMessageW(hwnd, WM_APP_AUTHORSYNC, 0, 0);
                     }
                     break;
+                case IDC_SORT:
+                    if (HIWORD(wp) == CBN_SELCHANGE) {
+                        int i = CurSel(g_sort);
+                        if (i >= 0 && i < (int)_countof(kSortItems)) {
+                            g_sortCol = kSortItems[i].key;
+                            g_sortAsc = kSortItems[i].asc;
+                            RebuildRows();
+                        }
+                    }
+                    break;
                 case IDC_LAYOUT:
                     if (HIWORD(wp) == CBN_SELCHANGE) SetLayoutMode(CurSel(g_layoutCombo));
                     break;
@@ -3113,7 +3174,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 case IDC_PAGE: OpenModPage(); break;
                 case IDC_WINDHAWK: OpenWindhawk(); break;
                 default:
-                    if (LOWORD(wp) >= IDM_SORT_BASE && LOWORD(wp) < IDM_SORT_BASE + (int)ColCount)
+                    if (LOWORD(wp) >= IDM_SORT_BASE && LOWORD(wp) < IDM_SORT_BASE + (int)SortKeyCount)
                         SortBy(LOWORD(wp) - IDM_SORT_BASE);
             }
             return 0;
