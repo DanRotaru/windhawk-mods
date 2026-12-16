@@ -20,6 +20,7 @@ Windhawk Mod Manager does those everyday jobs in a single small window:
 - **Enable / disable** with the checkbox, a double-click, Space, the Toggle button, or the right-click menu. Works on several mods at once.
 - **Updates.** Mods with a newer version are highlighted. Update the selected ones or use **Update all**.
 - **Install** any mod from the online catalog and **uninstall** mods (settings included).
+- **Export, import and reset settings.** Right-click a mod to save its settings to a `.json` file, load them back (on this or another PC), or go back to the defaults. The file is the same JSON Windhawk shows in a mod's Advanced tab.
 - **Search** by name, id, description or author, with plain words or a **regex**.
 - **Filters.** Installed / enabled / disabled / updates available / the whole online catalog. Author (type to filter the list). Local or online mods.
 - **Sort by** name, last update or user count, in either direction.
@@ -52,6 +53,7 @@ It performs the same steps as the Windhawk UI, on the same data:
 | Enable / disable | Sets the mod's `Disabled` value; the engine loads or unloads the mod by itself |
 | Updates / catalog | `https://mods.windhawk.net/catalog.json` |
 | Install / update | Downloads the mod's source and the precompiled DLLs that Windhawk itself uses, checks the minimum Windhawk version, adds default values for new settings, then registers the new version |
+| Import / reset settings | Replaces the mod's `Settings` values and updates `SettingsChangeTime`, so the engine applies them right away |
 | Uninstall | Removes the mod's registry key, DLLs and saved source |
 
 The app only connects to `mods.windhawk.net`. The only thing it stores is its own preferences, in `HKCU\Software\WindhawkModManager`.
@@ -60,7 +62,7 @@ The app only connects to `mods.windhawk.net`. The only thing it stores is its ow
 
 - **Portable Windhawk isn't supported.** Only the installed version is.
 - **Local mods** (`local@...`, the ones you compile yourself) can be enabled, disabled and removed. They have no online updates or windhawk.net page.
-- **Editing mod settings and writing mods** still happen in the Windhawk UI. This app is meant to sit next to it, not replace it.
+- **Editing individual settings and writing mods** still happen in the Windhawk UI. This app is meant to sit next to it, not replace it.
 
 ## Build
 

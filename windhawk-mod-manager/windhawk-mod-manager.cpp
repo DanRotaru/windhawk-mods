@@ -18,15 +18,18 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <commctrl.h>
+#include <commdlg.h>
 #include <dwmapi.h>
 #include <shellapi.h>
 #include <uxtheme.h>
 #include <tlhelp32.h>
 #include <winhttp.h>
+#include <objbase.h>
 
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <ctime>
 #include <cwctype>
 #include <functional>
 #include <map>
@@ -38,6 +41,8 @@
 #include <vector>
 
 #pragma comment(lib, "comctl32.lib")
+#pragma comment(lib, "comdlg32.lib")
+#pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "winhttp.lib")
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "advapi32.lib")
@@ -172,6 +177,24 @@ class JsonParser {
         }
     }
 
+    static void AppendUtf8(string& out, uint32_t cp) {
+        if (cp < 0x80) {
+            out += (char)cp;
+        } else if (cp < 0x800) {
+            out += (char)(0xC0 | (cp >> 6));
+            out += (char)(0x80 | (cp & 0x3F));
+        } else if (cp < 0x10000) {
+            out += (char)(0xE0 | (cp >> 12));
+            out += (char)(0x80 | ((cp >> 6) & 0x3F));
+            out += (char)(0x80 | (cp & 0x3F));
+        } else {
+            out += (char)(0xF0 | (cp >> 18));
+            out += (char)(0x80 | ((cp >> 12) & 0x3F));
+            out += (char)(0x80 | ((cp >> 6) & 0x3F));
+            out += (char)(0x80 | (cp & 0x3F));
+        }
+    }
+
    private:
     const string& s_;
     size_t p_ = 0;
@@ -240,23 +263,6 @@ class JsonParser {
             v.num = strtod(s_.substr(start, p_ - start).c_str(), nullptr);
         }
         return v;
-    }
-    static void AppendUtf8(string& out, uint32_t cp) {
-        if (cp < 0x80) {
-            out += (char)cp;
-        } else if (cp < 0x800) {
-            out += (char)(0xC0 | (cp >> 6));
-            out += (char)(0x80 | (cp & 0x3F));
-        } else if (cp < 0x10000) {
-            out += (char)(0xE0 | (cp >> 12));
-            out += (char)(0x80 | ((cp >> 6) & 0x3F));
-            out += (char)(0x80 | (cp & 0x3F));
-        } else {
-            out += (char)(0xF0 | (cp >> 18));
-            out += (char)(0x80 | ((cp >> 12) & 0x3F));
-            out += (char)(0x80 | ((cp >> 6) & 0x3F));
-            out += (char)(0x80 | (cp & 0x3F));
-        }
     }
     uint32_t Hex4() {
         if (p_ + 4 > s_.size()) Fail();
@@ -700,8 +706,20 @@ class SettingsYaml {
         if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
             string inner = s.substr(1, s.size() - 2), r;
             for (size_t i = 0; i < inner.size(); i++) {
-                if (inner[i] == '\\' && i + 1 < inner.size() && inner[i + 1] == '"') continue;
-                r += inner[i];
+                if (inner[i] != '\\' || i + 1 >= inner.size()) {
+                    r += inner[i];
+                    continue;
+                }
+                char e = inner[++i];
+                size_t hex = e == 'x' ? 2 : e == 'u' ? 4 : e == 'U' ? 8 : 0;
+                if (hex) {
+                    string h = inner.substr(i + 1, hex);
+                    if (h.size() != hex || h.find_first_not_of("0123456789abcdefABCDEF") != string::npos) throw 1;
+                    JsonParser::AppendUtf8(r, (uint32_t)strtoul(h.c_str(), nullptr, 16));
+                    i += hex;
+                } else {
+                    r += e == 'n' ? '\n' : e == 't' ? '\t' : e == 'r' ? '\r' : e == '0' ? '\0' : e;
+                }
             }
             n.sval = r;
             return n;
@@ -718,6 +736,12 @@ class SettingsYaml {
         if (s == "true" || s == "false") {
             n.isInt = true;
             n.ival = s == "true";
+            return n;
+        }
+        if (s.size() > 2 && s.size() <= 10 && s[0] == '0' && s[1] == 'x' &&
+            s.find_first_not_of("0123456789abcdefABCDEF", 2) == string::npos) {
+            n.isInt = true;
+            n.ival = (int)strtoul(s.c_str() + 2, nullptr, 16);
             return n;
         }
         size_t digits = s.size() && s[0] == '-' ? 1 : 0;
@@ -1089,6 +1113,159 @@ static bool SetModDisabled(const wstring& id, bool disabled) {
 }
 
 // ===========================================================================
+// Mod settings: export, import, reset to defaults
+//
+// The file is the same flat JSON object that Windhawk's UI shows in a mod's
+// Advanced tab ({"name": 1, "list[0].key": "text"}), so it works there too.
+// ===========================================================================
+
+using SettingsList = std::vector<std::pair<string, YNode>>;
+
+static bool LoadModSource(const wstring& id, string& src) {
+    return ReadFileBytes(g_cfg.appData + L"\\ModsSource\\" + id + L".wh.cpp", src);
+}
+
+static bool LoadModDefaults(const wstring& id, SettingsList& out) {
+    string src;
+    out.clear();
+    return LoadModSource(id, src) && SettingsYaml::Defaults(src, out) && !out.empty();
+}
+
+// The mod's stored settings (empty if it has none).
+static SettingsList ReadModSettings(const wstring& id) {
+    SettingsList out;
+    HKEY key;
+    if (RegOpenKeyExW(g_cfg.regRoot, (g_cfg.modsKey + L"\\" + id + L"\\Settings").c_str(), 0, KEY_READ, &key) !=
+        ERROR_SUCCESS)
+        return out;
+    std::vector<wchar_t> name(16384);
+    for (DWORD i = 0;; i++) {
+        DWORD len = (DWORD)name.size(), type = 0;
+        if (RegEnumValueW(key, i, name.data(), &len, nullptr, &type, nullptr, nullptr) != ERROR_SUCCESS) break;
+        if (len == 0) continue;
+        YNode v;
+        if (type == REG_DWORD) {
+            v.isInt = true;
+            v.ival = (int)RegReadDword(key, name.data(), 0);
+        } else if (type == REG_SZ) {
+            v.sval = Narrow(RegReadStr(key, name.data()));
+        } else {
+            continue;
+        }
+        out.emplace_back(Narrow(name.data()), std::move(v));
+    }
+    RegCloseKey(key);
+    return out;
+}
+
+static LSTATUS WriteSettingsKey(HKEY modKey, const SettingsList& values) {
+    LSTATUS st = RegDeleteTreeW(modKey, L"Settings");
+    if (st != ERROR_SUCCESS && st != ERROR_FILE_NOT_FOUND) return st;
+    HKEY key;
+    st = RegCreateKeyExW(modKey, L"Settings", 0, nullptr, 0, KEY_READ | KEY_WRITE, nullptr, &key, nullptr);
+    if (st != ERROR_SUCCESS) return st;
+    for (auto& [name, v] : values) {
+        wstring wname = Widen(name);
+        st = v.isInt ? RegWriteDword(key, wname.c_str(), (DWORD)v.ival)
+                     : RegWriteStr(key, wname.c_str(), Widen(v.sval));
+        if (st != ERROR_SUCCESS) break;
+    }
+    RegCloseKey(key);
+    return st;
+}
+
+// Replaces all settings of an installed mod, like Windhawk's UI does. The
+// old ones are put back if that fails.
+static bool ReplaceModSettings(const wstring& id, const SettingsList& values, wstring& error) {
+    HKEY key;
+    LSTATUS st = RegOpenKeyExW(g_cfg.regRoot, (g_cfg.modsKey + L"\\" + id).c_str(), 0,
+                               KEY_READ | KEY_WRITE | DELETE, &key);
+    if (st == ERROR_SUCCESS) {
+        SettingsList old = ReadModSettings(id);
+        st = WriteSettingsKey(key, values);
+        if (st != ERROR_SUCCESS) WriteSettingsKey(key, old);
+        // Written last: this is the value the engine reacts to.
+        DWORD now = (DWORD)(time(nullptr) & 0x7FFFFFFF);
+        if (now == RegReadDword(key, L"SettingsChangeTime", 0)) now++;
+        LSTATUS stTime = RegWriteDword(key, L"SettingsChangeTime", now);
+        if (st == ERROR_SUCCESS) st = stTime;
+        RegCloseKey(key);
+    }
+    if (st != ERROR_SUCCESS) error = L"Can't write the registry: " + ErrorText(st);
+    return st == ERROR_SUCCESS;
+}
+
+static string JsonQuote(const string& s) {
+    string out = "\"";
+    for (char c : s) {
+        switch (c) {
+            case '"': out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n"; break;
+            case '\r': out += "\\r"; break;
+            case '\t': out += "\\t"; break;
+            default:
+                if ((unsigned char)c < 0x20) {
+                    char buf[8];
+                    sprintf_s(buf, "\\u%04x", c);
+                    out += buf;
+                } else {
+                    out += c;
+                }
+        }
+    }
+    return out + "\"";
+}
+
+static string SettingsToJson(const SettingsList& values) {
+    string out = "{";
+    for (size_t i = 0; i < values.size(); i++) {
+        auto& [name, v] = values[i];
+        out += (i ? ",\n  " : "\n  ") + JsonQuote(name) + ": " + (v.isInt ? std::to_string(v.ival) : JsonQuote(v.sval));
+    }
+    return out + "\n}\n";
+}
+
+static bool SettingsFromJson(string json, SettingsList& out, wstring& error) {
+    out.clear();
+    if (StartsWith(json, "\xEF\xBB\xBF")) json.erase(0, 3);
+    JVal root;
+    if (!JsonParser(json).Parse(root) || root.type != JVal::Obj) {
+        error = L"This isn't a mod settings file (a JSON object with the settings is expected).";
+        return false;
+    }
+    for (auto& [name, v] : root.obj) {
+        YNode n;
+        if (v.type == JVal::Str) {
+            n.sval = v.str;
+        } else if (v.type == JVal::Bool) {
+            n.isInt = true;
+            n.ival = v.b;
+        } else if (v.type == JVal::Num && v.num >= INT_MIN && v.num <= INT_MAX && v.num == (double)(int)v.num) {
+            n.isInt = true;
+            n.ival = (int)v.num;
+        } else {
+            error = L"This isn't a mod settings file: \"" + Widen(name) + L"\" isn't a whole number or a text.";
+            return false;
+        }
+        if (name.empty()) continue;
+        out.emplace_back(name, std::move(n));
+    }
+    if (out.empty()) error = L"There are no settings in this file.";
+    return !out.empty();
+}
+
+// Adds the defaults of plain settings the file doesn't have (it may come from
+// an older version of the mod). Lists are left alone: no items in the file
+// means the list was emptied.
+static void AddMissingDefaults(SettingsList& values, const SettingsList& defaults) {
+    std::set<string> have;
+    for (auto& kv : values) have.insert(kv.first);
+    for (auto& kv : defaults)
+        if (kv.first.find('[') == string::npos && !have.count(kv.first)) values.push_back(kv);
+}
+
+// ===========================================================================
 // Data model
 // ===========================================================================
 
@@ -1204,6 +1381,9 @@ enum {
     IDM_SORT_BASE = 300,  // + Col or SortUpdated
     IDM_LAYOUT_TABLE = 320,
     IDM_LAYOUT_GRID,
+    IDM_SETTINGS_EXPORT = 330,
+    IDM_SETTINGS_IMPORT,
+    IDM_SETTINGS_RESET,
 };
 
 enum { WM_APP_STATUS = WM_APP + 1, WM_APP_CATALOG, WM_APP_JOBDONE, WM_APP_REGCHANGED, WM_APP_AUTHORSYNC };
@@ -1294,8 +1474,21 @@ static wstring SummaryText() {
     return s;
 }
 
+// The result of the last settings action, kept in front of the summary for a
+// few seconds: the registry watcher refreshes the status right after it.
+static wstring g_notice;
+static ULONGLONG g_noticeUntil = 0;
+
 static void ShowSummary() {
-    if (!g_busy) SetStatus(SummaryText());
+    if (g_busy) return;
+    bool notice = !g_notice.empty() && GetTickCount64() < g_noticeUntil;
+    SetStatus((notice ? g_notice + L" | " : L"") + SummaryText());
+}
+
+static void ShowNotice(const wstring& s) {
+    g_notice = s;
+    g_noticeUntil = GetTickCount64() + 8000;
+    ShowSummary();
 }
 
 static void BuildModList() {
@@ -1831,6 +2024,126 @@ static void DoUninstallSelected() {
     wstring msg = L"Remove these mods? Their settings are deleted too.\n" + list;
     if (MessageBoxW(g_hwnd, msg.c_str(), L"Uninstall", MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) == IDOK)
         StartJob(Job::Uninstall, ids);
+}
+
+// The selected mod, if it's the only one and installed.
+static const Mod* SelectedInstalledMod() {
+    auto sel = SelectedIds();
+    const Mod* m = sel.size() == 1 ? FindMod(sel[0]) : nullptr;
+    return m && m->installed ? m : nullptr;
+}
+
+// Open / save dialog for a settings file. Empty if cancelled.
+static wstring PickSettingsFile(bool save, const wstring& title, const wstring& name) {
+    std::vector<wchar_t> path(32768);
+    wcsncpy_s(path.data(), path.size(), name.c_str(), _TRUNCATE);
+    OPENFILENAMEW ofn{sizeof(ofn)};
+    ofn.hwndOwner = g_hwnd;
+    ofn.lpstrFilter = L"Mod settings (*.json)\0*.json\0All files\0*.*\0";
+    ofn.lpstrFile = path.data();
+    ofn.nMaxFile = (DWORD)path.size();
+    ofn.lpstrTitle = title.c_str();
+    ofn.lpstrDefExt = L"json";
+    ofn.Flags = OFN_EXPLORER | OFN_HIDEREADONLY | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST |
+                (save ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST);
+    if (!(save ? GetSaveFileNameW(&ofn) : GetOpenFileNameW(&ofn))) return {};
+    return path.data();
+}
+
+static void DoExportSettings() {
+    const Mod* m = SelectedInstalledMod();
+    if (!m) return;
+    // Copies: the list can be reloaded while a dialog is open.
+    const wstring id = m->id, name = Widen(m->name);
+    wstring path = PickSettingsFile(true, L"Export settings of " + name, id + L".settings.json");
+    if (path.empty()) return;
+    SettingsList values = ReadModSettings(id);
+    if (!WriteFileBytes(path, SettingsToJson(values))) {
+        MessageBoxW(g_hwnd, (L"Can't write " + path).c_str(), L"Export settings", MB_OK | MB_ICONERROR);
+        return;
+    }
+    ShowNotice(L"Exported " + std::to_wstring(values.size()) + L" setting(s) of " + name);
+}
+
+static void DoImportSettings() {
+    const Mod* m = SelectedInstalledMod();
+    if (!m || g_busy) return;
+    const wstring id = m->id, name = Widen(m->name);
+    const wchar_t* title = L"Import settings";
+    wstring path = PickSettingsFile(false, L"Import settings for " + name, L"");
+    if (path.empty()) return;
+
+    string json;
+    SettingsList values, defaults;
+    wstring error;
+    if (!ReadFileBytes(path, json)) error = L"Can't read " + path;
+    if (!error.empty() || !SettingsFromJson(json, values, error)) {
+        MessageBoxW(g_hwnd, error.c_str(), title, MB_OK | MB_ICONERROR);
+        return;
+    }
+
+    // Settings the mod doesn't have: a file of another mod or version.
+    size_t count = values.size(), unknown = 0;
+    if (LoadModDefaults(id, defaults)) {
+        std::set<string> known;
+        for (auto& kv : defaults) known.insert(ArrayBase(kv.first));
+        for (auto& kv : ReadModSettings(id)) known.insert(ArrayBase(kv.first));
+        for (auto& kv : values) unknown += !known.count(ArrayBase(kv.first));
+        if (unknown == count) {
+            MessageBoxW(g_hwnd, (L"None of the settings in this file belong to " + name + L".").c_str(), title,
+                        MB_OK | MB_ICONERROR);
+            return;
+        }
+        AddMissingDefaults(values, defaults);
+    }
+    wstring msg = L"Replace all settings of " + name + L" with the " + std::to_wstring(count) +
+                  L" setting(s) from this file?\n\n" + path + L"\n\nThe current settings are lost.";
+    if (unknown)
+        msg += L"\n\n" + std::to_wstring(unknown) +
+               L" of them are unknown to this mod. The file may be from another mod or version.";
+    if (MessageBoxW(g_hwnd, msg.c_str(), title, MB_OKCANCEL | (unknown ? MB_ICONWARNING : MB_ICONQUESTION)) != IDOK)
+        return;
+    if (!ReplaceModSettings(id, values, error)) {
+        MessageBoxW(g_hwnd, error.c_str(), title, MB_OK | MB_ICONERROR);
+        return;
+    }
+    ShowNotice(L"Imported " + std::to_wstring(count) + L" setting(s) for " + name);
+}
+
+static void DoResetSettings() {
+    if (g_busy) return;
+    const wchar_t* title = L"Reset settings";
+    struct Item {
+        wstring id, name;
+        SettingsList defaults;
+    };
+    std::vector<Item> items;
+    wstring list;
+    for (auto& id : SelectedIds()) {
+        const Mod* m = FindMod(id);
+        SettingsList defaults;
+        if (!m || !m->installed || !LoadModDefaults(id, defaults)) continue;
+        items.push_back({id, Widen(m->name), std::move(defaults)});
+        list += L"\n  " + items.back().name + L" (" + id + L")";
+    }
+    if (items.empty()) {
+        MessageBoxW(g_hwnd, L"No default settings were found.", title, MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    wstring msg = L"Reset all settings of these mods to their defaults? The current settings are lost.\n" + list;
+    if (MessageBoxW(g_hwnd, msg.c_str(), title, MB_OKCANCEL | MB_ICONWARNING | MB_DEFBUTTON2) != IDOK) return;
+    wstring errors;
+    size_t done = 0;
+    for (auto& it : items) {
+        wstring error;
+        if (ReplaceModSettings(it.id, it.defaults, error))
+            done++;
+        else
+            errors += it.name + L": " + error + L"\n";
+    }
+    if (!errors.empty()) MessageBoxW(g_hwnd, errors.c_str(), title, MB_OK | MB_ICONERROR);
+    if (done)
+        ShowNotice(L"Reset the settings of " + (items.size() == 1 ? items[0].name : std::to_wstring(done) + L" mod(s)"));
 }
 
 // "Mod page": the selected mod's page on windhawk.net.
@@ -2509,6 +2822,26 @@ static void ShowModMenu(HWND from, POINT pt) {
                                           : WindowTextOf(g_buttons[i]);
         AppendMenuW(menu, MF_STRING | (IsWindowEnabled(g_buttons[i]) ? 0 : MF_GRAYED), IDC_TOGGLE + i, text.c_str());
     }
+
+    // Mod settings. Export and import need a single mod; reset takes several.
+    const Mod* one = SelectedInstalledMod();
+    bool hasSettings = one && !ReadModSettings(one->id).empty(), hasDefaults = false;
+    for (auto& id : SelectedIds()) {
+        const Mod* m = FindMod(id);
+        SettingsList defaults;
+        if (m && m->installed && LoadModDefaults(id, defaults)) {
+            hasDefaults = true;
+            break;
+        }
+    }
+    auto addItem = [&](int cmdId, const wchar_t* text, bool enabled) {
+        AppendMenuW(menu, MF_STRING | (enabled ? 0 : MF_GRAYED), cmdId, text);
+    };
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    addItem(IDM_SETTINGS_EXPORT, L"E&xport settings...", hasSettings);
+    addItem(IDM_SETTINGS_IMPORT, L"I&mport settings...", !g_busy && one && (hasSettings || hasDefaults));
+    addItem(IDM_SETTINGS_RESET, L"&Reset settings to defaults...", !g_busy && hasDefaults);
+
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     for (int c = 0; c < SortKeyCount; c++) {
         wstring text = SortKeyName(c);
@@ -3173,6 +3506,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 case IDC_UNINSTALL: DoUninstallSelected(); break;
                 case IDC_PAGE: OpenModPage(); break;
                 case IDC_WINDHAWK: OpenWindhawk(); break;
+                case IDM_SETTINGS_EXPORT: DoExportSettings(); break;
+                case IDM_SETTINGS_IMPORT: DoImportSettings(); break;
+                case IDM_SETTINGS_RESET: DoResetSettings(); break;
                 default:
                     if (LOWORD(wp) >= IDM_SORT_BASE && LOWORD(wp) < IDM_SORT_BASE + (int)SortKeyCount)
                         SortBy(LOWORD(wp) - IDM_SORT_BASE);
@@ -3253,6 +3589,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
     g_inst = inst;
+    (void)CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);  // for the file dialogs
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     INITCOMMONCONTROLSEX icc{sizeof(icc), ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
     InitCommonControlsEx(&icc);
