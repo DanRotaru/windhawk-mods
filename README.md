@@ -16,6 +16,7 @@ mod: a single `*.wh.cpp` source file plus its own README.
 | [Explorer Default Folder](explorer-default-folder/) | Opens new File Explorer windows and tabs in a folder of your choice instead of This PC or Home, or reopens the last closed folder. | `explorer.exe`, Windows 10 / 11 |
 | [Explorer New Look](explorer-new-look/) | Gives File Explorer a Mica sidebar with favorites, drives and a shelf, and a rounded content panel with roomier rows and rounded selections. Also available [without Windhawk](#explorer-new-look-without-windhawk). | `explorer.exe`, Windows 11 24H2 / 25H2 / 26H2 |
 | [Start Menu Groups](start-menu-groups/) | Adds your own app groups to the Windows 11 Start menu in the style of Start's category view, with resizable tiles, programs, websites, custom icons and a drag & drop settings window. | `StartMenuExperienceHost.exe`, `explorer.exe`, Windows 11 |
+| [Storage Explorer](storage-explorer/) | Shows what takes up space on your drives and searches files and folders as you type, in a window opened from File Explorer with a shortcut, with a folder tree that shows sizes. | `explorer.exe`, Windows 11 24H2 / 25H2 / 26H2 |
 | [Taskbar Tray Icons Monitor](taskbar-tray-icons-monitor/) | Shows the tray icons of the apps you choose on the taskbars of all your monitors, optionally with their tooltip as text next to them. Clicks, the context menu and the tooltip work like on the main taskbar. | `explorer.exe`, Windows 11 |
 
 ### Explorer New Look without Windhawk
