@@ -51,6 +51,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
 - **No change file extension warning** - optionally renames files to another extension without asking first (off by default).
 - **Which program is using a file** - when File Explorer says a file or folder is in use, a second window lists the programs using it, with their full paths and the item's path, and can end them and try again, or open Task Manager.
+- **Folder sizes in the file list** - optionally, the Size column shows the size of folders too, counted in the background (local drives only, off by default).
 - **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
@@ -2710,6 +2711,56 @@ The window edits the same settings as Windhawk, so both always show the same con
     Gdy Eksplorator plików zgłasza, że plik lub folder jest w użyciu, drugie
     okno pokazuje, które programy go używają, wraz z ich ścieżkami, i może je
     zakończyć oraz ponowić próbę
+- showFolderSizeColumn: false
+  $name: Show folder sizes in the file list
+  $name:ru-RU: "Показывать размер папок в списке файлов"
+  $name:fr-FR: "Afficher la taille des dossiers dans la liste des fichiers"
+  $name:es-ES: "Mostrar el tamaño de las carpetas en la lista de archivos"
+  $name:de-DE: "Ordnergrößen in der Dateiliste anzeigen"
+  $name:ro-RO: "Afișare dimensiune foldere în lista de fișiere"
+  $name:pt-BR: "Mostrar o tamanho das pastas na lista de arquivos"
+  $name:it-IT: "Mostra le dimensioni delle cartelle nell'elenco dei file"
+  $name:pl-PL: "Pokazuj rozmiar folderów na liście plików"
+  $description: >-
+    The Size column of the file list shows the size of folders too, not only
+    the bottom of the panel. Folders on local drives are counted in the
+    background, so large ones take a moment to show
+  $description:ru-RU: >-
+    Столбец «Размер» в списке файлов показывает и размер папок, а не только
+    нижняя часть панели. Папки на локальных дисках подсчитываются в фоне,
+    поэтому размер больших папок появляется не сразу
+  $description:fr-FR: >-
+    La colonne Taille de la liste des fichiers affiche aussi la taille des
+    dossiers, et plus seulement le bas du panneau. Les dossiers des lecteurs
+    locaux sont comptés en arrière-plan ; les plus gros mettent donc un moment
+    à s'afficher
+  $description:es-ES: >-
+    La columna Tamaño de la lista de archivos muestra también el tamaño de las
+    carpetas, no solo la parte inferior del panel. Las carpetas de las
+    unidades locales se calculan en segundo plano, así que las grandes tardan
+    un momento en mostrarse
+  $description:de-DE: >-
+    Die Spalte „Größe“ der Dateiliste zeigt auch die Größe von Ordnern, nicht
+    nur der untere Rand des Bereichs. Ordner auf lokalen Laufwerken werden im
+    Hintergrund gezählt; bei großen dauert es daher einen Moment
+  $description:ro-RO: >-
+    Coloana Dimensiune din lista de fișiere arată și dimensiunea folderelor,
+    nu doar partea de jos a panoului. Folderele de pe unitățile locale sunt
+    calculate în fundal, așa că cele mari apar după câteva momente
+  $description:pt-BR: >-
+    A coluna Tamanho da lista de arquivos também mostra o tamanho das pastas,
+    não só a parte inferior do painel. As pastas em unidades locais são
+    calculadas em segundo plano, então as grandes demoram um pouco para
+    aparecer
+  $description:it-IT: >-
+    La colonna Dimensione dell'elenco dei file mostra anche le dimensioni
+    delle cartelle, non solo la parte inferiore del pannello. Le cartelle
+    sulle unità locali vengono calcolate in background, quindi quelle grandi
+    richiedono qualche istante
+  $description:pl-PL: >-
+    Kolumna Rozmiar na liście plików pokazuje także rozmiar folderów, a nie
+    tylko dół panelu. Foldery na dyskach lokalnych są zliczane w tle, więc
+    rozmiar dużych pojawia się po chwili
 - defaultFolder: explorer
   $name: Default folder
   $name:ru-RU: "Папка по умолчанию"
@@ -3583,8 +3634,10 @@ The window edits the same settings as Windhawk, so both always show the same con
 #include <cmath>
 #include <functional>
 #include <ctime>
+#include <deque>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -4075,6 +4128,7 @@ struct Settings {
     bool touchpadSwipe = true;
     bool noExtensionWarning = false;
     bool showFileInUse = true;
+    bool showFolderSizeColumn = false;
     bool tabsAlignPanel = false;  // The tabs start at the panel's left edge.
     bool singleWindow = false;
     int defaultFolder = 0;  // kDefaultFolder*
@@ -4454,6 +4508,7 @@ void LoadSettings() {
     s.touchpadSwipe = Wh_GetIntSetting(L"touchpadSwipe") != 0;
     s.noExtensionWarning = Wh_GetIntSetting(L"noExtensionWarning") != 0;
     s.showFileInUse = Wh_GetIntSetting(L"showFileInUse") != 0;
+    s.showFolderSizeColumn = Wh_GetIntSetting(L"showFolderSizeColumn") != 0;
     PCWSTR tabsAlignment = Wh_GetStringSetting(L"tabsAlignment");
     s.tabsAlignPanel = wcscmp(tabsAlignment, L"panel") == 0;
     Wh_FreeStringSetting(tabsAlignment);
@@ -6675,6 +6730,10 @@ constexpr UINT kMsgDrivesChanged = WM_APP + 17;
 // job's number, kFolderSizeDone set when finished; lParam: bytes so far).
 constexpr UINT kMsgFolderSize = WM_APP + 30;
 constexpr WPARAM kFolderSizeDone = 0x80000000;
+// The folder sizes of the file lists were counted (FolderSizeColumn): lists
+// sorted by size are sorted again, in two steps (SortBySizeAgain).
+constexpr UINT kMsgFolderSizesCounted = WM_APP + 31;
+constexpr UINT_PTR kTimerSizeSort = 11;
 constexpr UINT_PTR kTimerTick = 1;
 constexpr UINT_PTR kTimerUnnudge = 2;
 constexpr UINT_PTR kTimerReloadFavorites = 3;
@@ -7081,6 +7140,9 @@ struct WindowState {
         ULONGLONG size = 0;
         bool done = true;
     } folderSize;
+
+    // File lists which are being sorted by size again (SortBySizeAgain).
+    std::vector<winrt::com_ptr<IFolderView2>> sizeSortViews;
     std::map<std::wstring, HICON> shelfIcons;
 
     // Home page.
@@ -11359,16 +11421,17 @@ std::wstring LongPath(std::wstring const& path) {
     return L"\\\\?\\" + path;
 }
 
-DWORD WINAPI FolderSizeThread(LPVOID param) {
-    auto* p = static_cast<FolderSizeParams*>(param);
-    auto cancelled = [p]() {
-        return g_unloading || p->cancel->load() || !IsWindow(p->overlay);
-    };
-
+// Adds up the size of the files in the given folders, subfolders included.
+// `progress` gets the bytes so far after each folder; nullopt if cancelled or
+// if none of the folders could be read.
+template <typename Cancelled, typename Progress>
+std::optional<ULONGLONG> CountFolderSize(std::vector<std::wstring> const& paths,
+                                         Cancelled const& cancelled,
+                                         Progress const& progress) {
     ULONGLONG size = 0;
-    ULONGLONG lastPost = GetTickCount64();
+    bool read = false;
     std::vector<std::wstring> stack;
-    for (auto const& path : p->paths)
+    for (auto const& path : paths)
         stack.push_back(LongPath(path));
     while (!stack.empty() && !cancelled()) {
         std::wstring folder = std::move(stack.back());
@@ -11382,11 +11445,18 @@ DWORD WINAPI FolderSizeThread(LPVOID param) {
                                        FIND_FIRST_EX_LARGE_FETCH);
         if (find == INVALID_HANDLE_VALUE)
             continue;
+        read = true;
         do {
             if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
                 // Junctions and links aren't followed: what they point to
-                // is counted where it is (and loops are avoided).
-                if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                // is counted where it is (and loops are avoided). Other
+                // reparse points are real folders (OneDrive's), except that
+                // listing one which is only online would download it.
+                bool link =
+                    (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                    IsReparseTagNameSurrogate(data.dwReserved0);
+                if (!link &&
+                    !(data.dwFileAttributes & FILE_ATTRIBUTE_RECALL_ON_OPEN) &&
                     wcscmp(data.cFileName, L".") != 0 &&
                     wcscmp(data.cFileName, L"..") != 0) {
                     stack.push_back(folder + data.cFileName);
@@ -11397,17 +11467,31 @@ DWORD WINAPI FolderSizeThread(LPVOID param) {
             }
         } while (!cancelled() && FindNextFileW(find, &data));
         FindClose(find);
+        progress(size);
+    }
+    if (!read || cancelled())
+        return std::nullopt;
+    return size;
+}
 
+DWORD WINAPI FolderSizeThread(LPVOID param) {
+    auto* p = static_cast<FolderSizeParams*>(param);
+    auto cancelled = [p]() {
+        return g_unloading || p->cancel->load() || !IsWindow(p->overlay);
+    };
+    ULONGLONG lastPost = GetTickCount64();
+    auto progress = [p, &lastPost](ULONGLONG size) {
         ULONGLONG now = GetTickCount64();
         if (now - lastPost >= 300) {
             lastPost = now;
             PostMessageW(p->overlay, kMsgFolderSize, p->job,
                          static_cast<LPARAM>(size));
         }
-    }
+    };
+    auto size = CountFolderSize(p->paths, cancelled, progress);
     if (!cancelled()) {
         PostMessageW(p->overlay, kMsgFolderSize, p->job | kFolderSizeDone,
-                     static_cast<LPARAM>(size));
+                     static_cast<LPARAM>(size.value_or(0)));
     }
     delete p;
     return 0;
@@ -11442,6 +11526,340 @@ void UpdateFolderSize(WindowState* s,
     f.cancel = std::move(cancel);
     f.done = false;
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// Folder sizes in the file list
+//
+// File Explorer leaves the Size column empty for folders
+// ("showFolderSizeColumn"). CFSFolder::_GetSize, which the column's value
+// comes from, returns the size counted for the folder instead. Counting takes
+// too long for the calling thread (often the window's): it's done by worker
+// threads, and the file list is told that the folder changed once its size is
+// known, which makes it ask again.
+
+namespace FolderSizeColumn {
+
+struct Entry {
+    ULONGLONG size = 0;
+    // When it was counted, and how long that took.
+    ULONGLONG time = 0;
+    ULONGLONG duration = 0;
+    bool counted = false;
+    // Counted, but the folder couldn't be read (access denied).
+    bool unreadable = false;
+    bool queued = false;
+};
+
+constexpr int kMaxWorkers = 2;
+constexpr size_t kMaxEntries = 50000;
+
+std::mutex g_mutex;
+std::unordered_map<std::wstring, Entry> g_entries;
+std::deque<std::wstring> g_queue;
+// The folder whose subfolders were asked for last: they are counted first.
+std::wstring g_currentFolder;
+int g_workers;
+// Folders got their first size since the lists were last sorted.
+bool g_sortNeeded;
+
+// Set while the shell copies, moves or deletes on this thread: it adds up the
+// sizes of the folders and of the files in them, which would count twice.
+thread_local int t_folderOperation;
+// Set while File Explorer's window asks for a size which must not block.
+thread_local bool t_asyncCaller;
+
+bool Enabled() {
+    return g_settings.showFolderSizeColumn && !g_unloading;
+}
+
+std::wstring ParentFolder(std::wstring const& path) {
+    size_t slash = path.rfind(L'\\');
+    return slash == std::wstring::npos ? std::wstring() : path.substr(0, slash);
+}
+
+void NotifyCounted() {
+    std::lock_guard<std::mutex> lock(g_windowsMutex);
+    for (auto const& [hWnd, s] : g_windows) {
+        if (s->overlay)
+            PostMessageW(s->overlay, kMsgFolderSizesCounted, 0, 0);
+    }
+}
+
+DWORD WINAPI Worker(LPVOID) {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+    HRESULT co = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    bool sort = false;
+    for (;;) {
+        std::wstring path;
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            if (!Enabled()) {
+                g_queue.clear();
+                g_entries.clear();
+            }
+            if (g_queue.empty()) {
+                if (--g_workers == 0)
+                    sort = std::exchange(g_sortNeeded, false);
+                break;
+            }
+            auto next = std::find_if(
+                g_queue.begin(), g_queue.end(), [](std::wstring const& p) {
+                    return ParentFolder(p) == g_currentFolder;
+                });
+            if (next == g_queue.end())
+                next = std::prev(g_queue.end());
+            path = std::move(*next);
+            g_queue.erase(next);
+        }
+
+        ULONGLONG start = GetTickCount64();
+        auto size = CountFolderSize({path}, []() { return !Enabled(); },
+                                    [](ULONGLONG) {});
+        if (!Enabled())
+            continue;
+
+        bool changed;
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            Entry& entry = g_entries[path];
+            changed = size && (!entry.counted || entry.unreadable ||
+                               entry.size != *size);
+            if (size && !entry.counted)
+                g_sortNeeded = true;
+            entry.size = size.value_or(0);
+            entry.time = GetTickCount64();
+            entry.duration = entry.time - start;
+            entry.counted = true;
+            entry.unreadable = !size;
+            entry.queued = false;
+        }
+        if (changed) {
+            SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW | SHCNF_FLUSHNOWAIT,
+                           path.c_str(), nullptr);
+        }
+    }
+    if (sort && Enabled())
+        NotifyCounted();
+    if (SUCCEEDED(co))
+        CoUninitialize();
+    return 0;
+}
+
+// The size of a folder if it was counted already. It's counted (again) in the
+// background if it wasn't, or if that was a while ago: folders which take long
+// to count are counted less often.
+std::optional<ULONGLONG> Get(std::wstring const& path) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    ULONGLONG now = GetTickCount64();
+    if (g_entries.size() >= kMaxEntries) {
+        std::erase_if(g_entries,
+                      [](auto const& item) { return !item.second.queued; });
+    }
+    Entry& entry = g_entries[path];
+    g_currentFolder = ParentFolder(path);
+    bool fresh = entry.counted &&
+                 now - entry.time < std::max<ULONGLONG>(10000,
+                                                        entry.duration * 20);
+    if (!fresh && !entry.queued) {
+        entry.queued = true;
+        g_queue.push_back(path);
+        if (g_workers < kMaxWorkers) {
+            g_workers++;
+            if (!StartWorkerThread(Worker, nullptr))
+                g_workers--;
+        }
+    }
+    if (!entry.counted || entry.unreadable)
+        return std::nullopt;
+    return entry.size;
+}
+
+// Folders on local drives. Network folders would take too long to count.
+bool CanCount(std::wstring const& path) {
+    if (path.size() <= 3 || path[1] != L':' || path[2] != L'\\')
+        return false;
+    UINT type = GetDriveTypeW(path.substr(0, 3).c_str());
+    return type == DRIVE_FIXED || type == DRIVE_REMOVABLE ||
+           type == DRIVE_RAMDISK;
+}
+
+using CFSFolder_GetSize_t = HRESULT(__cdecl*)(void* folder,
+                                              PCUITEMID_CHILD item,
+                                              const void* idFolder,
+                                              PROPVARIANT* value);
+CFSFolder_GetSize_t CFSFolder_GetSize_Original;
+HRESULT __cdecl CFSFolder_GetSize_Hook(void* folder,
+                                       PCUITEMID_CHILD item,
+                                       const void* idFolder,
+                                       PROPVARIANT* value) {
+    HRESULT hr = CFSFolder_GetSize_Original(folder, item, idFolder, value);
+    // Only folders are left without a size.
+    if (hr != S_OK || !folder || !item || !value || value->vt != VT_EMPTY ||
+        t_folderOperation || !Enabled()) {
+        return hr;
+    }
+
+    winrt::com_ptr<IShellFolder> shellFolder;
+    STRRET name{};
+    PWSTR path = nullptr;
+    if (SUCCEEDED(static_cast<IUnknown*>(folder)->QueryInterface(
+            IID_PPV_ARGS(shellFolder.put()))) &&
+        SUCCEEDED(
+            shellFolder->GetDisplayNameOf(item, SHGDN_FORPARSING, &name)) &&
+        SUCCEEDED(StrRetToStrW(&name, item, &path)) && path) {
+        std::wstring folderPath = path;
+        if (CanCount(folderPath)) {
+            if (auto size = Get(folderPath)) {
+                value->vt = VT_UI8;
+                value->uhVal.QuadPart = *size;
+            }
+        }
+    }
+    CoTaskMemFree(path);
+    return hr;
+}
+
+// Newer builds: a size which isn't cached by the file list yet is taken from
+// the item's find data, where folders have none, without asking _GetSize. It
+// is asked here right away (GIPTYPE 0 instead of 1, "only if cached"); that's
+// what older builds do, and it doesn't read from the disk.
+using CDefCollection_GetItemProperty_t = HRESULT(__cdecl*)(void* pThis,
+                                                           void* itemStore,
+                                                           const void* itemKey,
+                                                           int type,
+                                                           PROPERTYKEY const& key,
+                                                           int* dirty,
+                                                           PROPVARIANT* value);
+CDefCollection_GetItemProperty_t CDefCollection_GetItemProperty_Original;
+HRESULT __cdecl CDefCollection_GetItemProperty_Hook(void* pThis,
+                                                    void* itemStore,
+                                                    const void* itemKey,
+                                                    int type,
+                                                    PROPERTYKEY const& key,
+                                                    int* dirty,
+                                                    PROPVARIANT* value) {
+    if (t_asyncCaller && type == 1 && Enabled() &&
+        IsEqualPropertyKey(key, GetSizeKey())) {
+        if (dirty)
+            *dirty = 0;
+        return CDefCollection_GetItemProperty_Original(
+            pThis, itemStore, itemKey, 0, key, nullptr, value);
+    }
+    return CDefCollection_GetItemProperty_Original(pThis, itemStore, itemKey,
+                                                   type, key, dirty, value);
+}
+
+using CDefCollection_GetItemValueForAsyncCaller_t =
+    void(__cdecl*)(void* pThis,
+                   const void* itemKey,
+                   PROPERTYKEY const& key,
+                   PROPVARIANT* value,
+                   int* state);
+CDefCollection_GetItemValueForAsyncCaller_t
+    CDefCollection_GetItemValueForAsyncCaller_Original;
+void __cdecl CDefCollection_GetItemValueForAsyncCaller_Hook(
+    void* pThis,
+    const void* itemKey,
+    PROPERTYKEY const& key,
+    PROPVARIANT* value,
+    int* state) {
+    bool previous = t_asyncCaller;
+    t_asyncCaller = true;
+    CDefCollection_GetItemValueForAsyncCaller_Original(pThis, itemKey, key,
+                                                       value, state);
+    t_asyncCaller = previous;
+}
+
+using CRecursiveFolderOperation_t = HRESULT(__cdecl*)(void* pThis);
+CRecursiveFolderOperation_t CRecursiveFolderOperation_Prepare_Original;
+HRESULT __cdecl CRecursiveFolderOperation_Prepare_Hook(void* pThis) {
+    t_folderOperation++;
+    HRESULT hr = CRecursiveFolderOperation_Prepare_Original(pThis);
+    t_folderOperation--;
+    return hr;
+}
+
+CRecursiveFolderOperation_t CRecursiveFolderOperation_Do_Original;
+HRESULT __cdecl CRecursiveFolderOperation_Do_Hook(void* pThis) {
+    t_folderOperation++;
+    HRESULT hr = CRecursiveFolderOperation_Do_Original(pThis);
+    t_folderOperation--;
+    return hr;
+}
+
+// Hooked once the setting is on, so that the symbols of windows.storage.dll
+// aren't downloaded for nothing.
+void HookIfEnabled(bool applyHooks) {
+    static std::mutex hookMutex;
+    static bool hooked;
+    std::lock_guard<std::mutex> lock(hookMutex);
+    if (hooked || !Enabled())
+        return;
+    HMODULE module = LoadLibraryExW(L"windows.storage.dll", nullptr,
+                                    LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!module)
+        return;
+
+    // clang-format off
+    // windows.storage.dll
+    WindhawkUtils::SYMBOL_HOOK windowsStorageDllHooks[] = {
+        {
+            {
+                LR"(protected: static long __cdecl CFSFolder::_GetSize(class CFSFolder *,struct _ITEMID_CHILD const __unaligned *,struct IDFOLDER const __unaligned *,struct tagPROPVARIANT *))",
+            },
+            &CFSFolder_GetSize_Original,
+            CFSFolder_GetSize_Hook,
+        },
+        {
+            {
+                LR"(private: long __cdecl CDefCollection::_GetItemProperty(struct IItemStore *,struct tagITEMKEY const *,enum GIPTYPE,struct _tagpropertykey const &,int *,struct tagPROPVARIANT *))",
+            },
+            &CDefCollection_GetItemProperty_Original,
+            CDefCollection_GetItemProperty_Hook,
+            true,
+        },
+        {
+            {
+                LR"(private: void __cdecl CDefCollection::GetItemValueForAsyncCaller(struct tagITEMKEY const *,struct _tagpropertykey const &,struct tagPROPVARIANT *,enum VALUE_STATE *))",
+            },
+            &CDefCollection_GetItemValueForAsyncCaller_Original,
+            CDefCollection_GetItemValueForAsyncCaller_Hook,
+            true,
+        },
+        {
+            {
+                LR"(public: long __cdecl CRecursiveFolderOperation::Prepare(void))",
+            },
+            &CRecursiveFolderOperation_Prepare_Original,
+            CRecursiveFolderOperation_Prepare_Hook,
+            true,
+        },
+        {
+            {
+                LR"(public: virtual long __cdecl CRecursiveFolderOperation::Do(void))",
+            },
+            &CRecursiveFolderOperation_Do_Original,
+            CRecursiveFolderOperation_Do_Hook,
+            true,
+        },
+    };
+    // clang-format on
+    if (!WindhawkUtils::HookSymbols(module, windowsStorageDllHooks,
+                                    ARRAYSIZE(windowsStorageDllHooks))) {
+        Wh_Log(L"HookSymbols failed for windows.storage.dll");
+        return;
+    }
+    hooked = true;
+    Wh_Log(L"Folder size hooks: %d %d %d %d",
+           CDefCollection_GetItemProperty_Original != nullptr,
+           CDefCollection_GetItemValueForAsyncCaller_Original != nullptr,
+           CRecursiveFolderOperation_Prepare_Original != nullptr,
+           CRecursiveFolderOperation_Do_Original != nullptr);
+    if (applyHooks)
+        Wh_ApplyHookOperations();
+}
+
+}  // namespace FolderSizeColumn
 
 std::wstring FormatStatus(int count,
                           int selected,
@@ -18790,6 +19208,11 @@ const Field kFields[] = {
          L"the item. It can end them and try again, only end them, or open "
          L"Task Manager.",
          L"\xE7BA"),
+    Bool(L"showFolderSizeColumn", L"Show folder sizes in the file list",
+         L"The Size column of the file list shows the size of folders too, "
+         L"not only the bottom of the panel. Folders on local drives are "
+         L"counted in the background, so large ones take a moment to show.",
+         L"\xE838"),
     Header(L"Language"),
     Pick(L"language", L"Language",
          L"The language of the mod's sidebar, Home page, menus and this "
@@ -19069,6 +19492,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"touchpadSwipe", 1, L""},
     {L"noExtensionWarning", 0, L""},
     {L"showFileInUse", 1, L""},
+    {L"showFolderSizeColumn", 0, L""},
     {L"tabsAlignment", 0, L"window"},
     {L"defaultFolder", 0, L"explorer"},
     {L"defaultFolderPath", 0, L""},
@@ -31006,6 +31430,59 @@ std::set<HWND> GetTabs(HWND hWnd) {
     return tabs;
 }
 
+// Sorts the file lists which are sorted by size again, after the sizes of
+// their folders were counted. Setting the same sort again does nothing, so the
+// name is added as a second column for a moment (`start`), and removed again
+// by a timer: the list ignores a change right after another one.
+void SortBySizeAgain(WindowState* s, bool start) {
+    static const PROPERTYKEY nameKey = []() {
+        PROPERTYKEY k{};
+        PSGetPropertyKeyFromName(L"System.ItemNameDisplay", &k);
+        return k;
+    }();
+    auto sortColumns = [](IFolderView2* view, SORTCOLUMN (&columns)[2]) {
+        int count = 0;
+        if (FAILED(view->GetSortColumnCount(&count)) || count < 1 ||
+            count > 2 || FAILED(view->GetSortColumns(columns, count)) ||
+            !IsEqualPropertyKey(columns[0].propkey, GetSizeKey())) {
+            return 0;
+        }
+        return count;
+    };
+
+    if (!start) {
+        for (auto const& view : std::exchange(s->sizeSortViews, {})) {
+            SORTCOLUMN columns[2]{};
+            if (sortColumns(view.get(), columns) == 2 &&
+                IsEqualPropertyKey(columns[1].propkey, nameKey)) {
+                view->SetSortColumns(columns, 1);
+            }
+        }
+        return;
+    }
+
+    if (!s->sizeSortViews.empty())
+        return;
+    for (HWND tab : GetTabs(s->hWnd)) {
+        auto browser = GetTabShellBrowser(tab);
+        winrt::com_ptr<IShellView> shellView;
+        if (!browser ||
+            FAILED(browser->QueryActiveShellView(shellView.put())) ||
+            !shellView) {
+            continue;
+        }
+        auto view = shellView.try_as<IFolderView2>();
+        SORTCOLUMN columns[2]{};
+        if (!view || sortColumns(view.get(), columns) != 1)
+            continue;
+        columns[1] = {nameKey, SORT_ASCENDING};
+        if (SUCCEEDED(view->SetSortColumns(columns, 2)))
+            s->sizeSortViews.push_back(std::move(view));
+    }
+    if (!s->sizeSortViews.empty())
+        SetTimer(s->overlay, kTimerSizeSort, 50, nullptr);
+}
+
 // Opens the queued folders one by one: asks for a new tab, waits until it
 // exists and navigates it.
 void OpenQueuedTabs(WindowState* s) {
@@ -31430,6 +31907,10 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 if (!gone.empty())
                     RemoveFromShelf(gone);
             }
+            else if (wParam == kTimerSizeSort) {
+                KillTimer(hWnd, kTimerSizeSort);
+                SortBySizeAgain(s, false);
+            }
             else if (wParam == kTimerEditNewItem)
                 OnEditNewItemTimer(s);
             else if (wParam == kTimerOpenInTab)
@@ -31527,6 +32008,10 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                 s->statusKey.time = 0;
                 UpdateViewInfo(s);
             }
+            return 0;
+
+        case kMsgFolderSizesCounted:
+            SortBySizeAgain(s, true);
             return 0;
 
         case kMsgFavoritesChanged:
@@ -36431,6 +36916,7 @@ BOOL Wh_ModInit() {
     HookDirectUI();
     HookExplorerFrameSymbols();
     HookFileExplorerFrameSymbols();
+    FolderSizeColumn::HookIfEnabled(false);
 
     if (GetModuleHandleW(L"FileExplorerExtensions.dll")) {
         HookFileExplorerExtensionsIfLoaded(false);
@@ -36591,6 +37077,7 @@ void ApplySettingsChange() {
                              g_settings.itemPaddingBottom};
         std::wstring oldFont = g_settings.itemFont;
         int oldFontSize = g_settings.itemFontSize;
+        bool oldFolderSizeColumn = g_settings.showFolderSizeColumn;
         LoadSettings();
         bool fontChanged = oldFont != g_settings.itemFont ||
                            oldFontSize != g_settings.itemFontSize;
@@ -36602,6 +37089,9 @@ void ApplySettingsChange() {
                       oldPadding[1] != g_settings.itemPaddingTop ||
                       oldPadding[2] != g_settings.itemPaddingRight ||
                       oldPadding[3] != g_settings.itemPaddingBottom;
+        // The lists ask for the sizes of the folders again.
+        if (oldFolderSizeColumn != g_settings.showFolderSizeColumn)
+            rowsChanged = true;
         bool wasDark = g_darkMode;
         UpdateColorModeSpoof();
         LoadThemeColors();
@@ -36609,6 +37099,7 @@ void ApplySettingsChange() {
         NinePatch::UpdateColors();
     }
     TouchpadSwipe::Update();
+    FolderSizeColumn::HookIfEnabled(true);
 
     // File Explorer reads the mode again, like after a change in Windows;
     // the windows are refreshed then (WM_SETTINGCHANGE).
@@ -39507,6 +39998,24 @@ const Translation kTranslations[] = {
       L"Renomear um arquivo para outra extensão não pergunta antes \"Se você alterar a extensão do nome de um arquivo, ele poderá ficar inutilizável\".",
       L"Rinominare un file con un'altra estensione non chiede prima \"Se si modifica l'estensione di un nome di file, il file potrebbe diventare inutilizzabile\".",
       L"Zmiana rozszerzenia pliku przy zmianie nazwy nie wyświetla najpierw pytania „Jeśli zmienisz rozszerzenie nazwy pliku, plik może stać się bezużyteczny”."}},
+    {L"Show folder sizes in the file list",
+     {L"Показывать размер папок в списке файлов",
+      L"Afficher la taille des dossiers dans la liste des fichiers",
+      L"Mostrar el tamaño de las carpetas en la lista de archivos",
+      L"Ordnergrößen in der Dateiliste anzeigen",
+      L"Afișare dimensiune foldere în lista de fișiere",
+      L"Mostrar o tamanho das pastas na lista de arquivos",
+      L"Mostra le dimensioni delle cartelle nell'elenco dei file",
+      L"Pokazuj rozmiar folderów na liście plików"}},
+    {L"The Size column of the file list shows the size of folders too, not only the bottom of the panel. Folders on local drives are counted in the background, so large ones take a moment to show.",
+     {L"Столбец «Размер» в списке файлов показывает и размер папок, а не только нижняя часть панели. Папки на локальных дисках подсчитываются в фоне, поэтому размер больших папок появляется не сразу.",
+      L"La colonne Taille de la liste des fichiers affiche aussi la taille des dossiers, et plus seulement le bas du panneau. Les dossiers des lecteurs locaux sont comptés en arrière-plan ; les plus gros mettent donc un moment à s'afficher.",
+      L"La columna Tamaño de la lista de archivos muestra también el tamaño de las carpetas, no solo la parte inferior del panel. Las carpetas de las unidades locales se calculan en segundo plano, así que las grandes tardan un momento en mostrarse.",
+      L"Die Spalte „Größe“ der Dateiliste zeigt auch die Größe von Ordnern, nicht nur der untere Rand des Bereichs. Ordner auf lokalen Laufwerken werden im Hintergrund gezählt; bei großen dauert es daher einen Moment.",
+      L"Coloana Dimensiune din lista de fișiere arată și dimensiunea folderelor, nu doar partea de jos a panoului. Folderele de pe unitățile locale sunt calculate în fundal, așa că cele mari apar după câteva momente.",
+      L"A coluna Tamanho da lista de arquivos também mostra o tamanho das pastas, não só a parte inferior do painel. As pastas em unidades locais são calculadas em segundo plano, então as grandes demoram um pouco para aparecer.",
+      L"La colonna Dimensione dell'elenco dei file mostra anche le dimensioni delle cartelle, non solo la parte inferiore del pannello. Le cartelle sulle unità locali vengono calcolate in background, quindi quelle grandi richiedono qualche istante.",
+      L"Kolumna Rozmiar na liście plików pokazuje także rozmiar folderów, a nie tylko dół panelu. Foldery na dyskach lokalnych są zliczane w tle, więc rozmiar dużych pojawia się po chwili."}},
     {L"Show the program which is using a file or folder",
      {L"Показывать программу, которая использует файл или папку",
       L"Afficher le programme qui utilise un fichier ou un dossier",

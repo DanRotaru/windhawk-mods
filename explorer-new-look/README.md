@@ -24,6 +24,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Modern drive usage bars** - thin rounded bars in This PC, in the accent color or a color of your choice, red when a drive is nearly full.
 - **Double-click empty space to go up** - opens the parent folder (on the Home page: back to the folder Home was opened from).
 - **Touchpad swipe navigation** - swipe sideways with two fingers on a precision touchpad: fingers moving right go back, moving left go forward.
+- **Folder sizes in the file list** - optionally, the Size column shows the size of folders too, counted in the background (local drives only, off by default).
 - **Tabs alignment** - the tabs start at the left of the window or line up with the content panel.
 - **Default folder & single window** - open new windows on Home, This PC or a folder of your choice, and optionally open folders as tabs of the existing window.
 - **Split view (beta)** - two panes side by side in one window.
