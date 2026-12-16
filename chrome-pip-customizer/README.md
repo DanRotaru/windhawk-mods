@@ -13,6 +13,7 @@ a pin button instead of minimize, and click-to-pause on the video.
 
 | Setting | What it does |
 | --- | --- |
+| **Hide all controls** | Shows only the video: no buttons, progress bar, site name or shading, even while the pointer is over the window. Overrides the settings below; the mouse actions still work, and the window stays pinned. Off by default. |
 | **Hover shading** | Remove the dark overlay that dims the whole video while the pointer is over the window (on by default), and the dark gradients behind the top bar and the bottom controls. |
 | **Playback controls position** | Keep the 10 seconds back, play/pause and 10 seconds forward buttons in the center (Chrome default), move them to the bottom left, bottom center or bottom right (on the line of the time and the volume button), or put them left (default) or right of the progress bar. |
 | **Put all controls on one row** | Puts the time (before the progress bar), volume and live caption buttons on the progress bar's row, at the bottom of the window (on by default). |
