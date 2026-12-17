@@ -79,8 +79,9 @@ which were added or changed since.
   Storage, or to search in it in Search.
 - **Right-click a folder** to analyze its storage, search in it, open it in File
   Explorer, copy its path, see its properties or delete it.
-- The sizes are counted in the background when you expand a folder. After that,
-  all of the folders in it open right away.
+- The sizes of folders show up once you analyze them. To count them in the
+  background whenever you expand a folder, turn on **Calculate sizes in the
+  sidebar** in the settings.
 - The drive stays at the top while you scroll through its folders.
 - Both tabs share the tree: it stays as it is when you switch to a tab without an
   open folder.
@@ -92,7 +93,8 @@ icons. Switch with the two buttons above the list; the choice is remembered.
 
 ## App settings
 
-The **Settings** button at the bottom of the sidebar opens them:
+The **Settings** button at the bottom of the sidebar opens them, and the back
+button next to the title closes them:
 
 - **App theme** - Auto (like Windows), Light or Dark.
 - **Density** - Normal, or Compact with smaller rows, like the compact view of
@@ -103,6 +105,8 @@ The **Settings** button at the bottom of the sidebar opens them:
 - **Folders to skip** - the contents of folders with these names aren't searched,
   like `node_modules, .git`.
 - **Analyze drives when they open** - off by default.
+- **Calculate sizes in the sidebar** - count the sizes of folders when you expand
+  a drive or a folder in the sidebar. Off by default.
 - **Confirm before deleting** - on by default. Deleting permanently, or in the
   Windows folder, always asks.
 
@@ -159,3 +163,9 @@ Windhawk.
   together with it.
 - Drives, the Windows folder, Program Files and your user folder itself can't be
   deleted from the window.
+
+---
+
+### Author
+
+* **Created and maintained by DanRotaru ([GitHub](https://github.com/DanRotaru)).**
