@@ -1,7 +1,7 @@
 // ==WindhawkMod==
 // @id              explorer-new-look
 // @name            Explorer New Look
-// @version         1.1.1
+// @version         1.2.0
 // @author          DanRotaru
 // @github          https://github.com/DanRotaru
 // @donateUrl       https://buymeacoffee.com/widget/page/danrotaru
@@ -78,7 +78,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 ## Sidebar
 
 - **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop files and folders on a favorite to move them into it (like in File Explorer's navigation pane: moved on the same drive and copied to another one, Shift or Ctrl to choose, right drag for a menu). Drop folders between the favorites (or on the edge of a tile) to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
-- **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder.
+- **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder. Turn on **Expand folders in This PC** (off by default) for an arrow next to each drive which shows its folders as a tree, like File Explorer's navigation pane.
 - **Shelf** - see below.
 - **Settings** opens the mod's settings window.
 - Separators can be shown after Home, the favorites, This PC and the shelf (Sidebar page of the settings).
@@ -1845,6 +1845,43 @@ The window edits the same settings as Windhawk, so both always show the same con
     $description:pl-PL: >-
       Twoja nazwa użytkownika nad dyskami; kliknij ją, aby otworzyć folder
       profilu
+  - driveFolderTree: false
+    $name: Expand folders in This PC
+    $name:ru-RU: "Разворачивать папки в Этом компьютере"
+    $name:fr-FR: "Développer les dossiers dans Ce PC"
+    $name:es-ES: "Expandir carpetas en Este equipo"
+    $name:de-DE: "Ordner in „Dieser PC“ aufklappen"
+    $name:ro-RO: "Extindere foldere în Acest PC"
+    $name:pt-BR: "Expandir pastas em Este Computador"
+    $name:it-IT: "Espandi le cartelle in Questo PC"
+    $name:pl-PL: "Rozwijaj foldery w Ten komputer"
+    $description: >-
+      An arrow next to each drive shows its folders as a tree, like File
+      Explorer's navigation pane
+    $description:ru-RU: >-
+      Стрелка рядом с каждым диском показывает его папки в виде дерева, как в
+      области навигации Проводника
+    $description:fr-FR: >-
+      Une flèche à côté de chaque lecteur affiche ses dossiers sous forme
+      d'arborescence, comme le volet de navigation de l'Explorateur
+    $description:es-ES: >-
+      Una flecha junto a cada unidad muestra sus carpetas en forma de árbol,
+      como el panel de navegación del Explorador
+    $description:de-DE: >-
+      Ein Pfeil neben jedem Laufwerk zeigt seine Ordner als Baum an, wie der
+      Navigationsbereich des Explorers
+    $description:ro-RO: >-
+      O săgeată lângă fiecare unitate îi afișează folderele ca arbore, ca
+      panoul de navigare din Explorer
+    $description:pt-BR: >-
+      Uma seta ao lado de cada unidade mostra suas pastas em árvore, como o
+      painel de navegação do Explorador
+    $description:it-IT: >-
+      Una freccia accanto a ogni unità ne mostra le cartelle ad albero, come il
+      riquadro di spostamento di Esplora file
+    $description:pl-PL: >-
+      Strzałka obok każdego dysku pokazuje jego foldery w postaci drzewa, jak
+      okienko nawigacji Eksploratora
   - showOneDrive: false
     $name: Show OneDrive
     $name:ru-RU: "Показывать OneDrive"
@@ -4089,6 +4126,8 @@ struct Settings {
     int favoriteColumns = 3;
     bool showDrives = true;
     bool showUserFolder = false;
+    // The drives in This PC expand to their folders, like the navigation pane.
+    bool driveFolderTree = false;
     bool showOneDrive = false;
     bool showOneDriveOrg = false;
     bool showNetwork = false;
@@ -4438,6 +4477,7 @@ void LoadSettings() {
         std::clamp(Wh_GetIntSetting(L"sidebar.favoriteColumns"), 1, 6);
     s.showDrives = Wh_GetIntSetting(L"sidebar.showDrives") != 0;
     s.showUserFolder = Wh_GetIntSetting(L"sidebar.showUserFolder") != 0;
+    s.driveFolderTree = Wh_GetIntSetting(L"sidebar.driveFolderTree") != 0;
     s.showOneDrive = Wh_GetIntSetting(L"sidebar.showOneDrive") != 0;
     s.showOneDriveOrg = Wh_GetIntSetting(L"sidebar.showOneDriveOrg") != 0;
     s.showNetwork = Wh_GetIntSetting(L"sidebar.showNetwork") != 0;
@@ -5934,6 +5974,31 @@ void FreeItems(std::vector<SideItem>& items) {
     items.clear();
 }
 
+// The folder tree under the drives in This PC (driveFolderTree).
+struct TreeChild {
+    std::wstring name;
+    std::wstring path;
+    bool hasChildren = false;
+};
+
+// The subfolders of a folder, listed by TreeLoadThread.
+struct TreeData {
+    std::wstring path;
+    std::vector<TreeChild> children;
+};
+
+struct TreeEntry {
+    std::vector<TreeChild> children;
+    bool loaded = false;
+    bool loading = false;
+};
+
+struct PathLess {
+    bool operator()(std::wstring const& a, std::wstring const& b) const {
+        return _wcsicmp(a.c_str(), b.c_str()) < 0;
+    }
+};
+
 struct SideData {
     std::vector<SideItem> favorites;
     std::vector<SideItem> drives;
@@ -6726,6 +6791,8 @@ constexpr UINT kMsgCloneCommand = WM_APP + 16;
 // The shell's notification of a drive added, removed or changed
 // (SHChangeNotifyRegister): the drives are loaded again.
 constexpr UINT kMsgDrivesChanged = WM_APP + 17;
+// The subfolders of a folder in the This PC tree (lParam: a heap TreeData).
+constexpr UINT kMsgTreeData = WM_APP + 40;
 // The size of the selected folders, counted by FolderSizeThread (wParam: the
 // job's number, kFolderSizeDone set when finished; lParam: bytes so far).
 constexpr UINT kMsgFolderSize = WM_APP + 30;
@@ -6784,6 +6851,10 @@ enum HitKind {
     kHitGit,  // The git branch in the bottom bar: opens the branch popover.
     kHitHomeAddress,  // The Home page's address bar: type a path.
     kHitThisPcOpen,   // The button on the This PC header: opens This PC.
+    // A folder in the This PC tree, and the arrow which expands a drive or
+    // folder; index into `treeRows`.
+    kHitTreeFolder,
+    kHitTreeToggle,
     // The terminal: 0 the bottom bar's button, 1 the shell picker, 2 hide,
     // 3 close.
     kHitTerminal,
@@ -7218,6 +7289,13 @@ struct WindowState {
     float shelfScrollY = 0;
     float shelfMaxScroll = 0;
     D2D1_RECT_F shelfListZone{};
+    // The folder tree under the drives (driveFolderTree): the subfolders
+    // listed so far, the expanded folders, and the folder of each tree row
+    // as painted last (the index of the kHitTree* hits).
+    std::map<std::wstring, TreeEntry, PathLess> tree;
+    std::set<std::wstring, PathLess> treeExpanded;
+    std::vector<std::wstring> treeRows;
+    HICON treeFolderIcon = nullptr;
     bool favoritesExpanded = true;
     bool drivesExpanded = true;
     bool shelfExpanded = true;
@@ -12952,6 +13030,10 @@ void FreePendingOverlayPayloads(HWND overlay) {
                         PM_REMOVE)) {
         ILFree(reinterpret_cast<PIDLIST_ABSOLUTE>(msg.lParam));
     }
+    while (PeekMessageW(&msg, overlay, kMsgTreeData, kMsgTreeData,
+                        PM_REMOVE)) {
+        delete reinterpret_cast<TreeData*>(msg.lParam);
+    }
 }
 
 void OnSideData(WindowState* s, SideData* data) {
@@ -12969,6 +13051,136 @@ void OnSideData(WindowState* s, SideData* data) {
     s->homeDriveSelected = -1;
     delete data;
     InvalidateRect(s->overlay, nullptr, FALSE);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// This PC folder tree (driveFolderTree)
+
+// Whether a drive or folder of This PC can be expanded: file system paths.
+bool IsTreePath(std::wstring const& path) {
+    return path.size() >= 3 && path[1] == L':' && path[2] == L'\\';
+}
+
+std::wstring TreeJoin(std::wstring const& folder, PCWSTR name) {
+    std::wstring path = folder;
+    if (!path.empty() && path.back() != L'\\')
+        path += L'\\';
+    return path + name;
+}
+
+// Hidden folders are left out like in File Explorer, unless it shows them.
+bool TreeSkip(WIN32_FIND_DATAW const& fd, bool hidden, bool superHidden) {
+    if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+        return true;
+    PCWSTR name = fd.cFileName;
+    if (name[0] == L'.' && (!name[1] || (name[1] == L'.' && !name[2])))
+        return true;
+    DWORD attributes = fd.dwFileAttributes;
+    if ((attributes & FILE_ATTRIBUTE_HIDDEN) &&
+        (attributes & FILE_ATTRIBUTE_SYSTEM)) {
+        return !(hidden && superHidden);
+    }
+    return (attributes & FILE_ATTRIBUTE_HIDDEN) && !hidden;
+}
+
+// Whether a folder has a subfolder to show. A folder with very many files
+// is taken to have one; expanding it shows the truth.
+bool TreeHasSubfolder(std::wstring const& path, bool hidden,
+                      bool superHidden) {
+    WIN32_FIND_DATAW fd;
+    HANDLE find = FindFirstFileExW(TreeJoin(path, L"*").c_str(),
+                                   FindExInfoBasic, &fd,
+                                   FindExSearchLimitToDirectories, nullptr, 0);
+    if (find == INVALID_HANDLE_VALUE)
+        return false;
+    bool found = false;
+    int checked = 0;
+    do {
+        if (!TreeSkip(fd, hidden, superHidden) || ++checked > 3000) {
+            found = true;
+            break;
+        }
+    } while (!g_unloading && FindNextFileW(find, &fd));
+    FindClose(find);
+    return found;
+}
+
+struct TreeLoadParams {
+    HWND overlay;
+    std::wstring path;
+};
+
+DWORD WINAPI TreeLoadThread(LPVOID param) {
+    std::unique_ptr<TreeLoadParams> p(static_cast<TreeLoadParams*>(param));
+    SHELLSTATEW state{};
+    SHGetSetSettings(&state, SSF_SHOWALLOBJECTS | SSF_SHOWSUPERHIDDEN, FALSE);
+    bool hidden = state.fShowAllObjects;
+    bool superHidden = state.fShowSuperHidden;
+
+    auto* data = new TreeData;
+    data->path = p->path;
+    WIN32_FIND_DATAW fd;
+    HANDLE find = FindFirstFileExW(
+        TreeJoin(p->path, L"*").c_str(), FindExInfoBasic, &fd,
+        FindExSearchLimitToDirectories, nullptr, FIND_FIRST_EX_LARGE_FETCH);
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            if (TreeSkip(fd, hidden, superHidden))
+                continue;
+            TreeChild child;
+            child.name = fd.cFileName;
+            child.path = TreeJoin(p->path, fd.cFileName);
+            data->children.push_back(std::move(child));
+        } while (!g_unloading && FindNextFileW(find, &fd));
+        FindClose(find);
+    }
+    std::sort(data->children.begin(), data->children.end(),
+              [](TreeChild const& a, TreeChild const& b) {
+                  return StrCmpLogicalW(a.name.c_str(), b.name.c_str()) < 0;
+              });
+    for (auto& child : data->children) {
+        if (g_unloading)
+            break;
+        child.hasChildren = TreeHasSubfolder(child.path, hidden, superHidden);
+    }
+
+    if (g_unloading ||
+        !PostMessageW(p->overlay, kMsgTreeData, 0, (LPARAM)data)) {
+        delete data;
+    }
+    return 0;
+}
+
+void RequestTreeChildren(WindowState* s, std::wstring const& path) {
+    if (g_unloading || !s->overlay)
+        return;
+    auto& entry = s->tree[path];
+    if (entry.loading)
+        return;
+    auto* params = new TreeLoadParams{s->overlay, path};
+    if (!StartWorkerThread(TreeLoadThread, params)) {
+        delete params;
+        return;
+    }
+    entry.loading = true;
+}
+
+void OnTreeData(WindowState* s, TreeData* data) {
+    auto& entry = s->tree[data->path];
+    entry.loading = false;
+    entry.loaded = true;
+    entry.children = std::move(data->children);
+    delete data;
+    InvalidateRect(s->overlay, nullptr, FALSE);
+}
+
+// Listed again each time it's expanded, so that changes show up; the old
+// list stays until then.
+void ToggleTreeFolder(WindowState* s, std::wstring const& path) {
+    if (s->treeExpanded.erase(path))
+        return;
+    s->treeExpanded.insert(path);
+    RequestTreeChildren(s, path);
 }
 
 void SyncShelfIcons(WindowState* s) {
@@ -15025,20 +15237,116 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
                    s->hover == openHit ? p.palette.text
                                        : p.palette.textSecondary);
         }
+        // The folder tree (driveFolderTree): an arrow left of the icon of
+        // each drive and folder which has subfolders, indented by depth.
+        s->treeRows.clear();
+        bool tree = g_settings.driveFolderTree;
+        if (tree && !s->treeFolderIcon) {
+            SHFILEINFOW info{};
+            SHGetFileInfoW(L"folder", FILE_ATTRIBUTE_DIRECTORY, &info,
+                           sizeof(info),
+                           SHGFI_USEFILEATTRIBUTES | SHGFI_ICON |
+                               SHGFI_LARGEICON);
+            s->treeFolderIcon = info.hIcon;
+        }
+        constexpr float kTreeIndent = 16;
+        // Adds the arrow's hit, before the row's so that it wins over it;
+        // -1 without an arrow.
+        auto treeToggle = [&](std::wstring const& path, float indent,
+                              bool hasChildren) {
+            auto it = s->tree.find(path);
+            if (it != s->tree.end() && it->second.loaded)
+                hasChildren = !it->second.children.empty();
+            if (!hasChildren)
+                return -1;
+            int row = static_cast<int>(s->treeRows.size());
+            s->treeRows.push_back(path);
+            return p.AddHit({x0 + 3 + indent, y + 4, x0 + 19 + indent, y + 24},
+                            kHitTreeToggle, row);
+        };
+        // The arrows of an expanded drive and of its folders are all shown.
+        // Elsewhere only the hovered row's arrow is. Set for each drive
+        // before its rows are painted.
+        bool driveExpanded = false;
+        auto paintTreeToggle = [&](int toggleHit, std::wstring const& path,
+                                   float indent) {
+            if (toggleHit < 0)
+                return;
+            // The row's hit is added right after the arrow's.
+            if (!driveExpanded && s->hover != toggleHit &&
+                s->hover != toggleHit + 1)
+                return;
+            bool open = s->treeExpanded.count(path) > 0;
+            p.Text(open ? L"\uE70D" : L"\uE76C", g_text.chevron.get(),
+                   s->hits[toggleHit].rect,
+                   s->hover == toggleHit ? p.palette.text
+                                         : p.palette.textSecondary);
+        };
+        std::function<void(std::wstring const&, int)> paintTreeChildren =
+            [&](std::wstring const& parent, int depth) {
+                auto it = s->tree.find(parent);
+                if (it == s->tree.end() || !it->second.loaded)
+                    return;
+                for (auto const& child : it->second.children) {
+                    float indent = depth * kTreeIndent;
+                    int toggleHit =
+                        treeToggle(child.path, indent, child.hasChildren);
+                    int row = static_cast<int>(s->treeRows.size());
+                    s->treeRows.push_back(child.path);
+                    D2D1_RECT_F r{x0, y, x1, y + 28};
+                    int hit = p.AddHit(r, kHitTreeFolder, row);
+                    p.ItemBackground(
+                        toggleHit >= 0 && s->hover == toggleHit ? toggleHit
+                                                                : hit,
+                        r, IsCurrent(s, child.path), radius);
+                    paintTreeToggle(toggleHit, child.path, indent);
+                    p.Icon(s->treeFolderIcon,
+                           {r.left + 21 + indent, r.top + 6,
+                            r.left + 37 + indent, r.top + 22});
+                    p.Text(child.name.c_str(), g_text.label.get(),
+                           {r.left + 44 + indent, r.top, r.right - 8,
+                            r.bottom},
+                           p.palette.text);
+                    y = r.bottom + 1;
+                    if (s->treeExpanded.count(child.path))
+                        paintTreeChildren(child.path, depth + 1);
+                }
+            };
         if (s->drivesExpanded) {
             for (size_t i = 0; i < s->drives.size(); i++) {
                 auto const& drive = s->drives[i];
                 if (DriveHidden(drive) || drive.place)
                     continue;
+                bool treeItem = tree && IsTreePath(drive.parsing);
+                driveExpanded =
+                    treeItem && s->treeExpanded.count(drive.parsing) > 0;
+                int toggleHit =
+                    treeItem ? treeToggle(drive.parsing, 0, true) : -1;
                 if (!drive.glyph) {
-                    listRow(drive.icon, drive.name.c_str(), kHitDrive,
-                            static_cast<int>(i), IsCurrent(s, drive.parsing));
+                    D2D1_RECT_F r{x0, y, x1, y + 28};
+                    int hit = p.AddHit(r, kHitDrive, static_cast<int>(i));
+                    p.ItemBackground(
+                        toggleHit >= 0 && s->hover == toggleHit ? toggleHit
+                                                                : hit,
+                        r, IsCurrent(s, drive.parsing), radius);
+                    paintTreeToggle(toggleHit, drive.parsing, 0);
+                    p.Icon(drive.icon,
+                           {r.left + 21, r.top + 6, r.left + 37, r.top + 22});
+                    p.Text(drive.name.c_str(), g_text.label.get(),
+                           {r.left + 44, r.top, r.right - 8, r.bottom},
+                           p.palette.text);
+                    y = r.bottom + 1;
+                    if (treeItem && s->treeExpanded.count(drive.parsing))
+                        paintTreeChildren(drive.parsing, 1);
                     continue;
                 }
                 // The user folder, with a glyph like the special favorites.
                 D2D1_RECT_F r{x0, y, x1, y + 28};
                 int hit = p.AddHit(r, kHitDrive, static_cast<int>(i));
-                p.ItemBackground(hit, r, IsCurrent(s, drive.parsing), radius);
+                p.ItemBackground(
+                    toggleHit >= 0 && s->hover == toggleHit ? toggleHit : hit,
+                    r, IsCurrent(s, drive.parsing), radius);
+                paintTreeToggle(toggleHit, drive.parsing, 0);
                 // icon16, like the drives' 16 px icons (PaintItemIcon's
                 // glyphs are 18).
                 if (g_settings.favoriteSpecialIcons || !drive.icon) {
@@ -15054,6 +15362,8 @@ void PaintSidebarExpanded(Painter& p, float width, float top, float bottom) {
                        {r.left + 44, r.top, r.right - 8, r.bottom},
                        p.palette.text);
                 y = r.bottom + 1;
+                if (treeItem && s->treeExpanded.count(drive.parsing))
+                    paintTreeChildren(drive.parsing, 1);
             }
         }
         y += 4;
@@ -19344,6 +19654,10 @@ const Field kFields[] = {
          L"Your user name in the sidebar's This PC group, above the drives. "
          L"Click it to open your profile folder.",
          L"\xE77B"),
+    Bool(L"sidebar.driveFolderTree", L"Expand folders in This PC",
+         L"An arrow next to each drive in the sidebar's This PC shows its "
+         L"folders as a tree, like File Explorer's navigation pane.",
+         L"\xE8B7"),
     Bool(L"sidebar.showShelf", L"Show the shelf",
          L"A temporary holding area for files.", L"\xE7B8"),
     Bool(L"showSettings", L"Show the Settings button",
@@ -19460,6 +19774,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.showDrives", 1, L""},
     {L"sidebar.hiddenDrives", 0, L""},
     {L"sidebar.showUserFolder", 0, L""},
+    {L"sidebar.driveFolderTree", 0, L""},
     {L"sidebar.showOneDrive", 0, L""},
     {L"sidebar.showOneDriveOrg", 0, L""},
     {L"sidebar.showNetwork", 0, L""},
@@ -27426,6 +27741,18 @@ void Activate(WindowState* s, Hit const& hit, bool newWindow, POINT screenPt) {
                     CloseHome(s);
             }
             break;
+        case kHitTreeFolder:
+            if (hit.index < (int)s->treeRows.size()) {
+                NavigateParsingName(s, s->treeRows[hit.index].c_str(),
+                                    newWindow);
+                if (!newWindow)
+                    CloseHome(s);
+            }
+            break;
+        case kHitTreeToggle:
+            if (hit.index < (int)s->treeRows.size())
+                ToggleTreeFolder(s, s->treeRows[hit.index]);
+            break;
         case kHitFavoritesHeader:
             s->favoritesExpanded = !s->favoritesExpanded;
             break;
@@ -31212,6 +31539,10 @@ void Detach(WindowState* s, bool destroying) {
     FreeItems(s->favorites);
     FreeItems(s->drives);
     s->bitmaps.clear();
+    if (s->treeFolderIcon) {
+        DestroyIcon(s->treeFolderIcon);
+        s->treeFolderIcon = nullptr;
+    }
     s->homeBitmaps.clear();
     for (auto const& [path, icon] : s->shelfIcons) {
         if (icon)
@@ -31996,6 +32327,10 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             OnSideData(s, reinterpret_cast<SideData*>(lParam));
             return 0;
 
+        case kMsgTreeData:
+            OnTreeData(s, reinterpret_cast<TreeData*>(lParam));
+            return 0;
+
         case kMsgFolderSize:
             if ((wParam & ~kFolderSizeDone) == s->folderSize.job &&
                 !s->folderSize.done) {
@@ -32376,6 +32711,7 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
             if (hit >= 0) {
                 Hit target = s->hits[hit];
                 if (target.kind == kHitFavorite || target.kind == kHitDrive ||
+                    target.kind == kHitTreeFolder ||
                     target.kind == kHitHomeItem ||
                     target.kind == kHitHomeDrive) {
                     POINT pt{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
@@ -32430,6 +32766,14 @@ LRESULT CALLBACK OverlayWndProc(HWND hWnd,
                     InvalidateRect(hWnd, nullptr, FALSE);
                 }
                 ShowShellContextMenu(s, s->drives[target.index].pidl, pt);
+            } else if (target.kind == kHitTreeFolder &&
+                       target.index < (int)s->treeRows.size()) {
+                PIDLIST_ABSOLUTE pidl =
+                    ILCreateFromPathW(s->treeRows[target.index].c_str());
+                if (pidl) {
+                    ShowShellContextMenu(s, pidl, pt);
+                    ILFree(pidl);
+                }
             } else if (target.kind == kHitShelfItem) {
                 std::wstring path = ShelfPathAt(target.index);
                 if (!path.empty())
@@ -40664,6 +41008,24 @@ const Translation kTranslations[] = {
       L"Seu nome de usuário no grupo Este Computador da barra lateral, acima das unidades. Clique nele para abrir sua pasta de perfil.",
       L"Il tuo nome utente nel gruppo Questo PC della barra laterale, sopra le unità. Fai clic per aprire la cartella del profilo.",
       L"Twoja nazwa użytkownika w grupie Ten komputer na pasku bocznym, nad dyskami. Kliknij ją, aby otworzyć folder profilu."}},
+    {L"Expand folders in This PC",
+     {L"Разворачивать папки в Этом компьютере",
+      L"Développer les dossiers dans Ce PC",
+      L"Expandir carpetas en Este equipo",
+      L"Ordner in „Dieser PC“ aufklappen",
+      L"Extindere foldere în Acest PC",
+      L"Expandir pastas em Este Computador",
+      L"Espandi le cartelle in Questo PC",
+      L"Rozwijaj foldery w Ten komputer"}},
+    {L"An arrow next to each drive in the sidebar's This PC shows its folders as a tree, like File Explorer's navigation pane.",
+     {L"Стрелка рядом с каждым диском в Этом компьютере на боковой панели показывает его папки в виде дерева, как в области навигации Проводника.",
+      L"Une flèche à côté de chaque lecteur dans Ce PC de la barre latérale affiche ses dossiers sous forme d'arborescence, comme le volet de navigation de l'Explorateur de fichiers.",
+      L"Una flecha junto a cada unidad en Este equipo de la barra lateral muestra sus carpetas en forma de árbol, como el panel de navegación del Explorador de archivos.",
+      L"Ein Pfeil neben jedem Laufwerk unter „Dieser PC“ in der Seitenleiste zeigt seine Ordner als Baum an, wie der Navigationsbereich des Datei-Explorers.",
+      L"O săgeată lângă fiecare unitate din Acest PC din bara laterală îi afișează folderele ca arbore, ca panoul de navigare din Explorer.",
+      L"Uma seta ao lado de cada unidade em Este Computador na barra lateral mostra suas pastas em árvore, como o painel de navegação do Explorador de Arquivos.",
+      L"Una freccia accanto a ogni unità in Questo PC nella barra laterale ne mostra le cartelle ad albero, come il riquadro di spostamento di Esplora file.",
+      L"Strzałka obok każdego dysku w Ten komputer na pasku bocznym pokazuje jego foldery w postaci drzewa, jak okienko nawigacji Eksploratora plików."}},
     {L"A temporary holding area for files.",
      {L"Временное место для хранения файлов.",
       L"Une zone de stockage temporaire pour les fichiers.",
