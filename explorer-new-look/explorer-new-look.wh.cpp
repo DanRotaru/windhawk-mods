@@ -38,7 +38,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Mica sidebar** - replaces the navigation pane with Home, your Quick access **favorites** as a grid of tiles, your **drives**, a **shelf** and a Settings button. Collapse it to an icon rail with the button left of the tabs or **Ctrl+B**, or hide every section to keep only the panel.
 - **Your own Home page** - pin folders, files, apps, commands and websites, optionally grouped by type, with custom names, icons, arguments and *Run as administrator*.
 - **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it. The address bar, the search box and the command bar can each be hidden, and the address bar can show the full path as text instead of the breadcrumb.
-- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Themes** - 20 accent and tint themes (Windows, Orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
 - **Dark or light mode** - File Explorer in dark mode (the default), light mode, or following Windows, whatever the Windows app mode is.
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
@@ -78,7 +78,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 ## Sidebar
 
 - **Favorites** are the folders pinned to Quick access. Click one to open it in the current tab, middle-click to open it in a new window, and right-click for its shell context menu (including *Unpin from Quick access*). Drop files and folders on a favorite to move them into it (like in File Explorer's navigation pane: moved on the same drive and copied to another one, Shift or Ctrl to choose, right drag for a menu). Drop folders between the favorites (or on the edge of a tile) to pin them, and drag a favorite to move it; the order is kept by the mod (newly pinned folders go last). Show them as a grid or a list, with or without names.
-- **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder. Turn on **Expand folders in This PC** (off by default) for an arrow next to each drive which shows its folders as a tree, like File Explorer's navigation pane.
+- **This PC** lists your drives (collapsible), and optionally your user name above them, which opens your profile folder. **Expand folders in This PC** (on by default) adds an arrow next to each drive which shows its folders as a tree, like File Explorer's navigation pane.
 - **Shelf** - see below.
 - **Settings** opens the mod's settings window.
 - Separators can be shown after Home, the favorites, This PC and the shelf (Sidebar page of the settings).
@@ -91,7 +91,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Themes
 
-Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
 
 **Color mode** sets File Explorer (and the mod) to dark mode (the default) or light mode whatever the Windows *app mode* is, or makes it follow Windows. It applies to the whole explorer.exe process, so the desktop's menus follow it too. Windows already open may need to be reopened to fully switch.
 
@@ -545,7 +545,7 @@ The window edits the same settings as Windhawk, so both always show the same con
     koloru zaznaczenia mają pierwszeństwo.
   $options:
   - windows: Windows
-  - arkeOrange: Arke orange
+  - arkeOrange: Orange
   - blue: Blue
   - indigo: Indigo
   - purple: Purple
@@ -566,7 +566,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: Slate
   $options:ru-RU:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Оранжевый"
   - blue: "Синий"
   - indigo: "Индиго"
   - purple: "Фиолетовый"
@@ -587,7 +587,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Сланец"
   $options:fr-FR:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Orange"
   - blue: "Bleu"
   - indigo: "Indigo"
   - purple: "Violet"
@@ -608,7 +608,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Ardoise"
   $options:es-ES:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Naranja"
   - blue: "Azul"
   - indigo: "Índigo"
   - purple: "Morado"
@@ -629,7 +629,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Pizarra"
   $options:de-DE:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Orange"
   - blue: "Blau"
   - indigo: "Indigo"
   - purple: "Lila"
@@ -650,7 +650,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Schiefer"
   $options:ro-RO:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Portocaliu"
   - blue: "Albastru"
   - indigo: "Indigo"
   - purple: "Violet"
@@ -671,7 +671,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Ardezie"
   $options:pt-BR:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Laranja"
   - blue: "Azul"
   - indigo: "Índigo"
   - purple: "Roxo"
@@ -692,7 +692,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Ardósia"
   $options:it-IT:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Arancione"
   - blue: "Blu"
   - indigo: "Indaco"
   - purple: "Viola"
@@ -713,7 +713,7 @@ The window edits the same settings as Windhawk, so both always show the same con
   - slate: "Ardesia"
   $options:pl-PL:
   - windows: "Windows"
-  - arkeOrange: "Arke orange"
+  - arkeOrange: "Pomarańczowy"
   - blue: "Niebieski"
   - indigo: "Indygo"
   - purple: "Fioletowy"
@@ -1845,7 +1845,7 @@ The window edits the same settings as Windhawk, so both always show the same con
     $description:pl-PL: >-
       Twoja nazwa użytkownika nad dyskami; kliknij ją, aby otworzyć folder
       profilu
-  - driveFolderTree: false
+  - driveFolderTree: true
     $name: Expand folders in This PC
     $name:ru-RU: "Разворачивать папки в Этом компьютере"
     $name:fr-FR: "Développer les dossiers dans Ce PC"
@@ -4127,7 +4127,7 @@ struct Settings {
     bool showDrives = true;
     bool showUserFolder = false;
     // The drives in This PC expand to their folders, like the navigation pane.
-    bool driveFolderTree = false;
+    bool driveFolderTree = true;
     bool showOneDrive = false;
     bool showOneDriveOrg = false;
     bool showNetwork = false;
@@ -19209,7 +19209,7 @@ const Choice kBackdropChoices[] = {
 
 // In the order of kThemes.
 const Choice kThemeChoices[] = {
-    {L"windows", L"Windows"}, {L"arkeOrange", L"Arke orange"},
+    {L"windows", L"Windows"}, {L"arkeOrange", L"Orange"},
     {L"blue", L"Blue"},       {L"indigo", L"Indigo"},
     {L"purple", L"Purple"},   {L"pink", L"Pink"},
     {L"red", L"Red"},         {L"amber", L"Amber"},
@@ -19774,7 +19774,7 @@ const FieldDefault kFieldDefaults[] = {
     {L"sidebar.showDrives", 1, L""},
     {L"sidebar.hiddenDrives", 0, L""},
     {L"sidebar.showUserFolder", 0, L""},
-    {L"sidebar.driveFolderTree", 0, L""},
+    {L"sidebar.driveFolderTree", 1, L""},
     {L"sidebar.showOneDrive", 0, L""},
     {L"sidebar.showOneDriveOrg", 0, L""},
     {L"sidebar.showNetwork", 0, L""},
@@ -33610,7 +33610,7 @@ double Luminance(COLORREF color) {
 }
 
 // The selected text's background: the accent, darkened as needed for white
-// text to have a contrast of at least 4.5:1 (many theme accents, like Arke
+// text to have a contrast of at least 4.5:1 (many theme accents, like
 // Orange, are too light for it). The selected text is always white: the edit
 // doesn't reliably take its color from GetSysColor.
 COLORREF SelectionBackground() {
@@ -41260,6 +41260,15 @@ const Translation kTranslations[] = {
       L"Manter o fundo do Explorador de Arquivos",
       L"Mantieni lo sfondo di Esplora file",
       L"Zachowaj tło Eksploratora plików"}},
+    {L"Orange",
+     {L"Оранжевый",
+      L"Orange",
+      L"Naranja",
+      L"Orange",
+      L"Portocaliu",
+      L"Laranja",
+      L"Arancione",
+      L"Pomarańczowy"}},
     {L"Blue",
      {L"Синий",
       L"Bleu",
