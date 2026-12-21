@@ -11824,10 +11824,17 @@ void SettingsWindow::UpdateDrag(double delta) {
         starts[count - 1] + sizes[count - 1] - (starts[from] + sizes[from]);
     delta = std::clamp(delta, std::min(minDelta, 0.0), std::max(maxDelta, 0.0));
 
-    double center = starts[from] + sizes[from] / 2 + delta;
+    // It passes an element once its leading edge passes that element's
+    // center. With its center, a wide element clamped at the ends couldn't
+    // pass a narrow one there, like New the separator before it.
+    double edge = starts[from] + delta;
+    if (delta > 0)
+        edge += sizes[from];
+    else if (delta == 0)
+        edge += sizes[from] / 2;
     int target = 0;
     for (int i = 0; i < count; i++) {
-        if (i != from && starts[i] + sizes[i] / 2 < center)
+        if (i != from && starts[i] + sizes[i] / 2 < edge)
             target++;
     }
 
