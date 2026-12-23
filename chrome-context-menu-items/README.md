@@ -115,13 +115,12 @@ The mod hooks Chrome's own menu code in `chrome.dll`: the page context menu
 shared Views menu classes to change fonts, spacing, colors and borders. Tab and
 toolbar tweaks hook Chrome's tab and toolbar views.
 
-These functions aren't exported, so their addresses normally come from Chrome's
-debug symbols — a download of several gigabytes which changes with every Chrome
-update. Instead, the mod first looks for the current build in its built‑in
-address table and in the addresses it saved earlier. Only when the build is new
-does it fall back to the symbols, then saves the result, so each Chrome build is
-prepared at most once. Saved addresses are tied to the exact `chrome.dll` build
-and validated before any hook is installed.
+Windhawk checks its local cache first, then the shared
+[Chrome symbol cache](https://github.com/DanRotaru/windhawk-mods-symbols/tree/master/cache/chrome)
+on GitHub for the exact build of `chrome.dll`. If the caches cannot resolve
+the symbols, Windhawk automatically falls back to Chromium's official symbol
+server. The full PDB download can take several gigabytes. Windhawk saves the
+resolved addresses locally for later launches.
 
 ### Notes
 

@@ -45,10 +45,16 @@ takes clicks, so the window can be dragged from where it was.
   window to get Chrome's minimize button and layout back.
 - Only Chrome's own video PiP window is changed. Document PiP windows that
   websites build themselves are web pages and are not affected.
-- The mod hooks `chrome.dll` by its debug symbols. The first start on a new
-  Chrome version downloads Chrome's symbol file (several GB), which can take a
-  while; later starts use Windhawk's cache.
 - Tested with Chrome 158 on Windows 11.
+
+## Symbol downloads
+
+Windhawk checks its local cache first, then the shared
+[Chrome symbol cache](https://github.com/DanRotaru/windhawk-mods-symbols/tree/master/cache/chrome)
+on GitHub for the exact build of `chrome.dll`. If the caches cannot resolve
+the symbols, Windhawk automatically falls back to Chromium's official symbol
+server. The full PDB download can take several gigabytes. Windhawk saves the
+resolved addresses locally for later launches.
 
 ## How it works
 

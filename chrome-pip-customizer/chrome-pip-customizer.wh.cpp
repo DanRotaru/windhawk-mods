@@ -2,7 +2,7 @@
 // @id              chrome-pip-customizer
 // @name            Chrome PiP Customizer
 // @description     Customize Chrome's video picture-in-picture window: remove the hover dimming, restyle and move the playback controls, pin the window, click the video to play/pause, double-click for full screen, and hide any button
-// @version         1.0.0
+// @version         1.1.0
 // @author          DanRotaru
 // @github          https://github.com/DanRotaru
 // @donateUrl       https://buymeacoffee.com/widget/page/danrotaru
@@ -59,12 +59,12 @@ Only the video PiP window is changed (the one opened by Chrome's own
 picture-in-picture button). Document PiP windows that websites build
 themselves are regular web pages and are not affected.
 
-The mod hooks functions in `chrome.dll` by their debug symbols. The first
-start on a new Chrome version downloads `chrome.dll.pdb` (several GB) from
-Google's Chromium symbol server,
-`chromium-browser-symsrv.commondatastorage.googleapis.com`, unless Windhawk's
-online symbol cache already has it. This can take a while; later starts use
-Windhawk's cache.
+Windhawk checks its local cache first, then the shared
+[Chrome symbol cache](https://github.com/DanRotaru/windhawk-mods-symbols/tree/master/cache/chrome)
+on GitHub for the exact build of `chrome.dll`. If the caches cannot resolve
+the symbols, Windhawk automatically falls back to Chromium's official symbol
+server. The full PDB download can take several gigabytes. Windhawk saves the
+resolved addresses locally for later launches.
 */
 // ==/WindhawkModReadme==
 
@@ -2826,9 +2826,11 @@ static bool HookChrome(HMODULE chromeDll) {
 
   WH_HOOK_SYMBOLS_OPTIONS options = {};
   options.optionsSize = sizeof(options);
+  // Windhawk checks its local cache first and appends pdb_<GUID><age>.txt
+  // to this base URL on a miss. Use Chromium as the final fallback.
+  options.onlineCacheUrl =
+      L"https://raw.githubusercontent.com/DanRotaru/windhawk-mods-symbols/master/cache/chrome/";
   options.symbolServer = kChromeSymbolServer;
-  // chrome.dll.pdb is several GB. Skipping undecoration keeps the one-time
-  // pass per Chrome build fast; Windhawk caches the result.
   options.noUndecoratedSymbols = TRUE;
 
   if (!WindhawkUtils::HookSymbols(chromeDll, chromeDllHooks,
