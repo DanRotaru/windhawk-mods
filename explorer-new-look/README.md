@@ -13,7 +13,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 - **Mica sidebar** - replaces the navigation pane with Home, your Quick access **favorites** as a grid of tiles, your **drives**, a **shelf** and a Settings button. Collapse it to an icon rail with the button left of the tabs or **Ctrl+B**, or hide every section to keep only the panel.
 - **Your own Home page** - pin folders, files, apps, commands and websites, grouped by type, with custom names, icons, arguments and *Run as administrator*.
 - **Rounded content panel** - holds the address bar, the command bar and the file list, with the backdrop showing through it and around it. The address bar, the search box and the command bar can each be hidden, and the address bar can show the full path as text instead of the breadcrumb.
-- **Themes** - 20 accent and tint themes (Windows, Arke orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
+- **Themes** - 20 accent and tint themes (Windows, Orange, Blue, Ocean, Midnight, Mocha, AMOLED, Onyx, Slate, …) on top of Mica, Mica Alt or Acrylic.
 - **Dark or light mode** - File Explorer in dark mode (the default), light mode, or following Windows, whatever the Windows app mode is.
 - **Shelf** - drop files on it from any window and drag them out again into another folder later.
 - **Custom context menu** - **Alt+right-click** in the file list for your own menu of programs, folders, URLs and built-in actions, with placeholders for the selection and the current folder.
@@ -61,7 +61,7 @@ Designed for Windows 11 24H2 / 25H2 / 26H2 with the WinAppSDK (WinUI 3) File Exp
 
 ## Themes
 
-Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Arke orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
+Pick a theme from the gallery of tiles at the top of the **Appearance** page. A theme sets the accent color (selection, highlights) and the tint of the sidebar, the top bar and the file list: Windows (system accent, neutral backdrop), Orange, Blue, Indigo, Purple, Pink, Red, Amber, Green, Teal, Graphite, Ocean, Sunset, Midnight, Mocha and Darken. The solid AMOLED (pure black in dark mode), File Explorer, Onyx and Slate themes cover the backdrop instead of tinting it.
 
 **Color mode** sets File Explorer (and the mod) to dark mode (the default) or light mode whatever the Windows *app mode* is, or makes it follow Windows. It applies to the whole explorer.exe process, so the desktop's menus follow it too. Windows already open may need to be reopened to fully switch.
 
