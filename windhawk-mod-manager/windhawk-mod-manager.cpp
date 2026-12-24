@@ -25,6 +25,7 @@
 #include <tlhelp32.h>
 #include <winhttp.h>
 #include <objbase.h>
+#include <richedit.h>
 
 #include <algorithm>
 #include <atomic>
@@ -1367,6 +1368,7 @@ enum {
     IDC_UPDATEALL,
     IDC_INSTALL,
     IDC_UNINSTALL,
+    IDC_BUILD,
     IDC_PAGE,
     IDC_WINDHAWK,
     IDC_STATUS,
@@ -1395,7 +1397,7 @@ enum LayoutMode { LayoutTable, LayoutGrid };
 enum Col { ColName, ColId, ColVersion, ColLatest, ColStatus, ColUsers, ColAuthor, ColDescription, ColCount };
 // Sort keys are the columns plus the update date, which has no column.
 enum { SortUpdated = ColCount, SortKeyCount };
-enum Btn { BtnToggle, BtnUpdate, BtnUpdateAll, BtnInstall, BtnUninstall, BtnPage, BtnWindhawk, BtnCount };
+enum Btn { BtnToggle, BtnUpdate, BtnUpdateAll, BtnInstall, BtnUninstall, BtnBuild, BtnPage, BtnWindhawk, BtnCount };
 
 static const wchar_t* const kColNames[ColCount] = {L"Name",   L"ID",    L"Version", L"Latest",
                                                    L"Status", L"Users", L"Author",  L"Description"};
@@ -1428,6 +1430,7 @@ static int g_lineH = 16;  // text line height of g_font, in pixels
 static UINT g_dpi = 96;
 static int g_layout = LayoutTable;
 static bool g_restoringPlacement = false;
+static bool g_buildMode = false;  // the exe is in the mods repo: shows the Build button
 
 // The author box is editable: the typed text filters both its drop-down
 // list and the mods (exact match if it's a known author, else "contains").
@@ -2284,6 +2287,8 @@ static void ThemeControl(HWND h, const wchar_t* darkClass, const wchar_t* lightC
     SetWindowTheme(h, g_dark ? darkClass : lightClass, nullptr);
 }
 
+static void BuildApplyTheme();
+
 static void ApplyTheme() {
     g_dark = g_themeMode == ThemeDark || (g_themeMode == ThemeSystem && SystemUsesDarkApps());
     if (g_dark)
@@ -2323,6 +2328,7 @@ static void ApplyTheme() {
 
     SetWindowPos(g_hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     RedrawWindow(g_hwnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME);
+    BuildApplyTheme();
 }
 
 // The list view's header sends its notifications to the list view, so the
@@ -2816,6 +2822,7 @@ static void ShowModMenu(HWND from, POINT pt) {
     }
     HMENU menu = CreatePopupMenu(), sort = CreatePopupMenu();
     for (int i = 0; i < BtnCount; i++) {
+        if (!g_buttons[i]) continue;
         if (i == BtnInstall || i == BtnPage) AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
         wstring text = i == BtnPage ? L"Mod &page (windhawk.net)"
                        : i == BtnWindhawk ? L"Open &Windhawk"
@@ -3087,9 +3094,10 @@ static void Layout() {
     Place(g_grid, m, listY, listW, listH, TRUE);
 
     // [Mod page][Windhawk icon] on the right.
-    static const int widths[BtnCount] = {100, 90, 100, 90, 100, 100, 34};
+    static const int widths[BtnCount] = {100, 90, 100, 90, 100, 90, 100, 34};
     x = m;
     for (int i = 0; i < BtnCount; i++) {
+        if (!g_buttons[i]) continue;
         int bw = Scale(widths[i]);
         if (i == BtnPage) x = std::max(x, w - m - bw - Scale(6) - Scale(widths[BtnWindhawk]));
         Place(g_buttons[i], x, btnY, bw, rowH, TRUE);
@@ -3171,20 +3179,24 @@ static void CreateControls(HWND hwnd) {
                              (HMENU)IDC_GRID, g_inst, nullptr);
 
     const wchar_t* labels[BtnCount] = {L"&Toggle", L"&Update", L"Update &all", L"&Install", L"Uninstall",
-                                       L"Mod &page", L""};
-    for (int i = 0; i < BtnCount; i++)
+                                       L"Build...", L"Mod &page", L""};
+    for (int i = 0; i < BtnCount; i++) {
+        if (i == BtnBuild && !g_buildMode) continue;
         g_buttons[i] = CreateWindowExW(0, L"BUTTON", labels[i],
                                        WS_CHILD | WS_VISIBLE | WS_TABSTOP | (i == BtnWindhawk ? BS_ICON : 0), 0, 0, 0, 0, hwnd,
                                        (HMENU)(INT_PTR)(IDC_TOGGLE + i), g_inst, nullptr);
+    }
 
     g_tooltip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX, 0, 0,
                                 0, 0, hwnd, nullptr, g_inst, nullptr);
     struct {
         HWND h;
         const wchar_t* text;
-    } tips[] = {{g_buttons[BtnPage], L"Open the selected mod on windhawk.net"},
+    } tips[] = {{g_buttons[BtnBuild], L"Compile and deploy mods from the repo"},
+                {g_buttons[BtnPage], L"Open the selected mod on windhawk.net"},
                 {g_buttons[BtnWindhawk], L"Open Windhawk"}};
     for (auto& t : tips) {
+        if (!t.h) continue;
         TTTOOLINFOW ti{sizeof(ti)};
         ti.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
         ti.hwnd = hwnd;
@@ -3283,6 +3295,794 @@ static void RestoreFilters() {
     g_sortAsc = LoadSetting(L"SortAscending", 1) != 0;
     RestoreColumns();
     SetWindowTextW(g_search, LoadSettingStr(L"Search").c_str());
+}
+
+// ---------------------------------------------------------------------------
+// Build window (only when the exe is inside a repo with build\build.ps1)
+//
+// The GUI version of the repo's build.bat: lists the mod folders and runs
+// build\build.ps1 for the picked ones, one after another. The app is already
+// elevated, so build.ps1 deploys directly, without its deploy task or a UAC
+// prompt.
+//
+// The repo is watched while the window exists. Windhawk keeps a copy of each
+// installed mod's source in ModsSource, so a mod whose source differs from
+// that copy has changes that aren't built yet: those are marked and checked
+// by themselves.
+//
+// build.ps1 deploys as local@<id> by default. If only the published <id> is
+// installed, that would add a second copy running next to it, so "Update
+// installed copy" (on by default) passes the installed id instead.
+// ---------------------------------------------------------------------------
+
+enum { IDC_B_LIST = 400, IDC_B_BUILD, IDC_B_STOP, IDC_B_RELEASE, IDC_B_RELEASE_LABEL, IDC_B_COMPILEONLY,
+       IDC_B_COMPILEONLY_LABEL, IDC_B_NOPCH, IDC_B_NOPCH_LABEL, IDC_B_INPLACE,
+       IDC_B_INPLACE_LABEL, IDC_B_LOG, IDC_B_STATUS };
+// OUTPUT: lp = wstring* (whole lines). BEGIN: wp = index into g_buildMods.
+// END: wp = index, lp = exit code. DONE: the whole queue ended.
+// FILES: something changed in the repo.
+enum { WM_APP_BUILD_OUTPUT = WM_APP + 50, WM_APP_BUILD_BEGIN, WM_APP_BUILD_END, WM_APP_BUILD_DONE,
+       WM_APP_BUILD_FILES };
+enum { TIMER_BUILD_FILES = 1 };
+enum BuildCol { BColMod, BColVersion, BColName, BColSource, BColResult, BColCount };
+enum class SourceState { NotInstalled, Changed, UpToDate };
+enum class BuildState { None, Queued, Building, Ok, Failed, Stopped };
+
+struct BuildMod {
+    wstring folder, name, version;
+    wstring path;  // full path of the .wh.cpp, shown when hovering the mod
+    SourceState source = SourceState::NotInstalled;
+    wstring installedId;  // local@<id> or <id>; empty if neither is installed
+    BuildState state = BuildState::None;
+    wstring status;
+};
+
+static HWND g_buildWnd, g_bList, g_bBuild, g_bStop, g_bRelease, g_bReleaseLabel, g_bCompileOnly,
+    g_bCompileOnlyLabel, g_bNoPch, g_bNoPchLabel, g_bInPlace, g_bInPlaceLabel, g_bLog, g_bStatus;
+static HFONT g_bFont, g_bLogFont;
+static UINT g_bDpi = 96;  // the window can be on another monitor than the main one
+static wstring g_buildRepo;
+static std::vector<BuildMod> g_buildMods;
+static bool g_buildFilling = false;  // set while the list is filled from code
+static bool g_buildCompileOnly = false;  // options of the running build
+static ULONGLONG g_buildStarted = 0;
+static int g_buildTotal = 0, g_buildOk = 0, g_buildFailed = 0;
+static HANDLE g_buildJob;  // holds build.ps1 and its compilers, so Stop ends them all
+static std::atomic<bool> g_buildCancel{false};
+
+static int BScale(int v) { return MulDiv(v, (int)g_bDpi, 96); }
+
+// The repo is the closest folder above the exe with build\build.ps1; empty if
+// there's none. The current folder doesn't count: it depends on how the app
+// was started (a shortcut's "Start in"), and the script runs as administrator.
+static wstring FindBuildRepo() {
+    wchar_t exe[MAX_PATH * 4];
+    DWORD n = GetModuleFileNameW(nullptr, exe, _countof(exe));
+    if (!n || n >= _countof(exe)) return {};
+    for (wstring dir = ParentDir(exe); !dir.empty(); dir = ParentDir(dir))
+        if (FileExists(dir + L"\\build\\build.ps1")) return dir;
+    return {};
+}
+
+static const wchar_t* SourceStateText(SourceState s) {
+    return s == SourceState::Changed ? L"Changed" : s == SourceState::UpToDate ? L"Up to date" : L"Not installed";
+}
+
+static bool IsModInstalled(const wstring& id) {
+    HKEY key;
+    if (RegOpenKeyExW(g_cfg.regRoot, (g_cfg.modsKey + L"\\" + id).c_str(), 0, KEY_READ, &key) != ERROR_SUCCESS)
+        return false;
+    RegCloseKey(key);
+    return true;
+}
+
+// Same rules as build\menu.ps1: a folder with <folder>.wh.cpp, or any *.wh.cpp.
+static std::vector<BuildMod> FindBuildMods(const wstring& repo) {
+    std::vector<BuildMod> mods;
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW((repo + L"\\*").c_str(), &fd);
+    if (h == INVALID_HANDLE_VALUE) return mods;
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == L'.') continue;
+        wstring dir = repo + L"\\" + fd.cFileName;
+        wstring src = dir + L"\\" + fd.cFileName + L".wh.cpp";
+        if (!FileExists(src)) {
+            WIN32_FIND_DATAW sf;
+            HANDLE s = FindFirstFileW((dir + L"\\*.wh.cpp").c_str(), &sf);
+            if (s == INVALID_HANDLE_VALUE) continue;
+            src = dir + L"\\" + sf.cFileName;
+            FindClose(s);
+        }
+        string text;
+        ReadFileBytes(src, text);
+        ModMetadata meta = ParseMetadata(text);
+        BuildMod m;
+        m.folder = fd.cFileName;
+        m.path = src;
+        m.name = Widen(meta.name);
+        m.version = Widen(meta.version);
+        wstring id = Widen(meta.id);
+        for (auto& candidate : {L"local@" + id, id}) {
+            if (id.empty() || !IsModInstalled(candidate)) continue;
+            m.installedId = candidate;
+            string installed;
+            LoadModSource(candidate, installed);
+            // Line endings can differ in a published copy.
+            for (string* t : {&installed, &text}) t->erase(std::remove(t->begin(), t->end(), '\r'), t->end());
+            m.source = installed == text ? SourceState::UpToDate : SourceState::Changed;
+            break;
+        }
+        mods.push_back(std::move(m));
+    } while (FindNextFileW(h, &fd));
+    FindClose(h);
+    std::sort(mods.begin(), mods.end(),
+              [](const BuildMod& a, const BuildMod& b) { return _wcsicmp(a.folder.c_str(), b.folder.c_str()) < 0; });
+    return mods;
+}
+
+static bool BuildChecked(int i) {
+    return (SendMessageW(g_bList, LVM_GETITEMSTATE, i, LVIS_STATEIMAGEMASK) & LVIS_STATEIMAGEMASK) ==
+           INDEXTOSTATEIMAGEMASK(2);
+}
+
+static void BuildSetChecked(int i, bool on) {
+    LVITEMW it{};
+    it.stateMask = LVIS_STATEIMAGEMASK;
+    it.state = INDEXTOSTATEIMAGEMASK(on ? 2 : 1);
+    SendMessageW(g_bList, LVM_SETITEMSTATE, i, (LPARAM)&it);
+}
+
+static void BuildSetText(int row, int col, const wstring& text) {
+    LVITEMW it{};
+    it.iSubItem = col;
+    it.pszText = (LPWSTR)text.c_str();
+    SendMessageW(g_bList, LVM_SETITEMTEXTW, row, (LPARAM)&it);
+}
+
+static void BuildSetState(int i, BuildState state, const wstring& text) {
+    g_buildMods[i].state = state;
+    g_buildMods[i].status = text;
+    BuildSetText(i, BColResult, text);
+    SendMessageW(g_bList, LVM_REDRAWITEMS, i, i);
+}
+
+static void BuildUpdateButtons() {
+    bool running = g_buildJob != nullptr;
+    int checked = 0;
+    for (int i = 0; i < (int)g_buildMods.size(); i++) checked += BuildChecked(i);
+    SetWindowTextW(g_bBuild, checked > 1 ? (L"&Build (" + std::to_wstring(checked) + L")").c_str() : L"&Build");
+    EnableWindow(g_bBuild, !running && checked > 0);
+    EnableWindow(g_bStop, running && !g_buildCancel);
+    for (HWND h : {g_bRelease, g_bReleaseLabel, g_bCompileOnly, g_bCompileOnlyLabel, g_bNoPch, g_bNoPchLabel,
+                   g_bInPlace, g_bInPlaceLabel})
+        EnableWindow(h, !running);
+}
+
+static void BuildShowHint() {
+    int changed = 0;
+    wstring names;
+    for (auto& m : g_buildMods) {
+        if (m.source != SourceState::Changed) continue;
+        names += (changed++ ? L", " : L"") + m.folder;
+    }
+    wstring s = changed ? L"Changed since installed: " + names
+                        : L"No changes to build. Click mods to pick them, double-click to build one.";
+    SetWindowTextW(g_bStatus, s.c_str());
+}
+
+// Reads the mods again (a source was edited or deployed, a mod added),
+// keeping the checks and results. A mod that became "changed" gets checked,
+// one that got deployed unchecked. Leaves the list alone if nothing changed.
+static void BuildReloadMods() {
+    if (g_buildJob) return;
+    std::vector<BuildMod> mods = FindBuildMods(g_buildRepo);
+    bool same = std::equal(mods.begin(), mods.end(), g_buildMods.begin(), g_buildMods.end(),
+                           [](const BuildMod& a, const BuildMod& b) {
+                               return a.folder == b.folder && a.path == b.path && a.name == b.name && a.version == b.version &&
+                                      a.source == b.source && a.installedId == b.installedId;
+                           });
+    if (same) return;
+    std::set<wstring> checked;
+    for (auto& m : mods)
+        if (m.source == SourceState::Changed) checked.insert(m.folder);
+    for (int i = 0; i < (int)g_buildMods.size(); i++) {
+        const BuildMod& old = g_buildMods[i];
+        for (auto& m : mods) {
+            if (m.folder != old.folder) continue;
+            m.state = old.state;
+            m.status = old.status;
+            // Same state as before: the user's choice stays.
+            if (m.source == old.source) {
+                if (BuildChecked(i)) checked.insert(m.folder);
+                else checked.erase(m.folder);
+            }
+        }
+    }
+    g_buildFilling = true;
+    SendMessageW(g_bList, WM_SETREDRAW, FALSE, 0);
+    SendMessageW(g_bList, LVM_DELETEALLITEMS, 0, 0);
+    g_buildMods = std::move(mods);
+    for (int i = 0; i < (int)g_buildMods.size(); i++) {
+        const BuildMod& m = g_buildMods[i];
+        LVITEMW it{};
+        it.mask = LVIF_TEXT;
+        it.iItem = i;
+        it.pszText = (LPWSTR)m.folder.c_str();
+        SendMessageW(g_bList, LVM_INSERTITEMW, 0, (LPARAM)&it);
+        BuildSetText(i, BColVersion, m.version);
+        BuildSetText(i, BColName, m.name);
+        BuildSetText(i, BColSource, SourceStateText(m.source));
+        BuildSetText(i, BColResult, m.status);
+        BuildSetChecked(i, checked.count(m.folder) != 0);
+    }
+    SendMessageW(g_bList, WM_SETREDRAW, TRUE, 0);
+    g_buildFilling = false;
+    BuildUpdateButtons();
+    BuildShowHint();
+}
+
+// Tells the window when files in the repo change, until the app exits.
+static void StartBuildWatcher(HWND hwnd, const wstring& repo) {
+    std::thread([hwnd, repo] {
+        HANDLE h = FindFirstChangeNotificationW(
+            repo.c_str(), TRUE,
+            FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE);
+        if (h == INVALID_HANDLE_VALUE) return;
+        while (WaitForSingleObject(h, INFINITE) == WAIT_OBJECT_0) {
+            if (!PostMessageW(hwnd, WM_APP_BUILD_FILES, 0, 0) && !IsWindow(hwnd)) break;
+            Sleep(200);  // changes come in bursts
+            if (!FindNextChangeNotification(h)) break;
+        }
+        FindCloseChangeNotification(h);
+    }).detach();
+}
+
+// Appends a line to the output, coloured by what it says.
+static void BuildLogLine(const wstring& line, bool heading = false) {
+    auto has = [&](const wchar_t* s) { return line.find(s) != wstring::npos; };
+    COLORREF green = g_dark ? RGB(108, 203, 95) : RGB(16, 124, 16);
+    COLORREF red = g_dark ? RGB(255, 120, 110) : RGB(196, 43, 28);
+    COLORREF yellow = g_dark ? RGB(240, 200, 90) : RGB(140, 95, 0);
+    COLORREF color = g_pal.text;
+    if (heading) color = g_pal.accent;
+    else if (has(L"error:") || has(L" failed") || has(L"Exception:")) color = red;
+    else if (has(L"warning:")) color = yellow;
+    else if (line.rfind(L"  ok (", 0) == 0 || line.rfind(L"Deployed ", 0) == 0) color = green;
+
+    CHARRANGE end{-1, -1};
+    SendMessageW(g_bLog, EM_EXSETSEL, 0, (LPARAM)&end);
+    CHARFORMAT2W cf{};
+    cf.cbSize = sizeof(cf);
+    cf.dwMask = CFM_COLOR;
+    cf.crTextColor = color;
+    SendMessageW(g_bLog, EM_SETCHARFORMAT, SCF_SELECTION, (LPARAM)&cf);
+    SendMessageW(g_bLog, EM_REPLACESEL, FALSE, (LPARAM)(line + L"\r\n").c_str());
+    SendMessageW(g_bLog, WM_VSCROLL, SB_BOTTOM, 0);
+}
+
+// Removes the colour codes clang is told to print (ESC [ ... letter).
+static string StripAnsi(const string& s) {
+    string r;
+    for (size_t i = 0; i < s.size(); i++) {
+        if (s[i] == '\x1b' && i + 1 < s.size() && s[i + 1] == '[') {
+            i += 2;
+            while (i < s.size() && !(s[i] >= '@' && s[i] <= '~')) i++;
+        } else if (s[i] != '\r') {
+            r += s[i];
+        }
+    }
+    return r;
+}
+
+static wstring PsQuote(const wstring& s) {  // PowerShell '...' string
+    wstring r = L"'";
+    for (wchar_t c : s) {
+        if (c == L'\'') r += c;
+        r += c;
+    }
+    return r + L"'";
+}
+
+// Runs build.ps1 for one mod and posts its output. Returns the exit code.
+static DWORD RunBuildScript(HWND hwnd, HANDLE job, const wstring& repo, const wstring& folder, const wstring& options) {
+    auto fail = [&](const wchar_t* what) {
+        PostMessageW(hwnd, WM_APP_BUILD_OUTPUT, 0,
+                     (LPARAM) new wstring(wstring(what) + L" failed: " + ErrorText(GetLastError())));
+        return (DWORD)1;
+    };
+
+    // pwsh if installed, else Windows PowerShell, like build.bat. Only PATH
+    // is searched, not the current folder.
+    wchar_t shell[MAX_PATH * 2];
+    wstring path = ExpandEnv(L"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe");
+    std::vector<wchar_t> env(32768);
+    DWORD n = GetEnvironmentVariableW(L"PATH", env.data(), (DWORD)env.size());
+    if (n && n < env.size()) {
+        n = SearchPathW(env.data(), L"pwsh.exe", nullptr, _countof(shell), shell, nullptr);
+        if (n && n < _countof(shell)) path = shell;
+    }
+    // No double quotes inside the command: it's passed in a pair of them.
+    wstring cmd = L"\"" + path + L"\" -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" +
+                  L"[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); try { & " +
+                  PsQuote(repo + L"\\build\\build.ps1") + L" " + PsQuote(folder) + options +
+                  L"; exit $LASTEXITCODE } catch { Write-Host ('Build failed: ' + $_); exit 1 }\"";
+
+    SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
+    HANDLE readEnd, writeEnd;
+    if (!CreatePipe(&readEnd, &writeEnd, &sa, 0)) return fail(L"Creating a pipe");
+    SetHandleInformation(readEnd, HANDLE_FLAG_INHERIT, 0);
+    HANDLE nul = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+    STARTUPINFOW si{sizeof(si)};
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdInput = nul;
+    si.hStdOutput = si.hStdError = writeEnd;
+    PROCESS_INFORMATION pi{};
+    BOOL started = CreateProcessW(path.c_str(), cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED,
+                                  nullptr, repo.c_str(), &si, &pi);
+    DWORD err = GetLastError();
+    CloseHandle(writeEnd);
+    if (nul != INVALID_HANDLE_VALUE) CloseHandle(nul);
+    if (!started) {
+        CloseHandle(readEnd);
+        SetLastError(err);
+        return fail(L"Starting PowerShell");
+    }
+    AssignProcessToJobObject(job, pi.hProcess);
+    // Stop pressed before the process was in the job: end it here.
+    if (g_buildCancel) TerminateProcess(pi.hProcess, 1);
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread);
+
+    string pending;
+    char buf[4096];
+    DWORD read = 0;
+    auto post = [&](const string& s) {
+        PostMessageW(hwnd, WM_APP_BUILD_OUTPUT, 0, (LPARAM) new wstring(Widen(StripAnsi(s))));
+    };
+    while (ReadFile(readEnd, buf, sizeof(buf), &read, nullptr) && read) {
+        pending.append(buf, read);
+        size_t eol = pending.rfind('\n');
+        if (eol == string::npos) continue;
+        post(pending.substr(0, eol));
+        pending.erase(0, eol + 1);
+    }
+    if (!pending.empty()) post(pending);
+    CloseHandle(readEnd);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 1;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hProcess);
+    return code;
+}
+
+static void StartBuild(std::vector<int> rows) {
+    if (rows.empty() || g_buildJob) return;
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    if (!job) return;
+    // Quitting the app ends a running build too.
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+    g_buildJob = job;
+    g_buildCancel = false;
+    g_buildTotal = (int)rows.size();
+    g_buildOk = g_buildFailed = 0;
+
+    wstring options;
+    if (SendMessageW(g_bRelease, BM_GETCHECK, 0, 0) == BST_CHECKED) options += L" -Release";
+    if (SendMessageW(g_bNoPch, BM_GETCHECK, 0, 0) == BST_CHECKED) options += L" -NoPch";
+    g_buildCompileOnly = SendMessageW(g_bCompileOnly, BM_GETCHECK, 0, 0) == BST_CHECKED;
+    if (g_buildCompileOnly) options += L" -CompileOnly";
+
+    bool inPlace = SendMessageW(g_bInPlace, BM_GETCHECK, 0, 0) == BST_CHECKED;
+
+    struct Item {
+        int row;
+        wstring folder, options;
+    };
+    std::vector<Item> queue;
+    for (int i = 0; i < (int)g_buildMods.size(); i++) BuildSetState(i, BuildState::None, L"");
+    for (int i : rows) {
+        BuildSetState(i, BuildState::Queued, L"Queued");
+        const BuildMod& m = g_buildMods[i];
+        queue.push_back({i, m.folder,
+                         inPlace && !m.installedId.empty() ? options + L" -ModId " + PsQuote(m.installedId) : options});
+    }
+    SetWindowTextW(g_bLog, L"");
+    BuildUpdateButtons();
+
+    HWND hwnd = g_buildWnd;
+    std::thread([hwnd, job, queue, repo = g_buildRepo] {
+        for (auto& [row, folder, options] : queue) {
+            if (g_buildCancel) break;
+            PostMessageW(hwnd, WM_APP_BUILD_BEGIN, row, 0);
+            DWORD code = RunBuildScript(hwnd, job, repo, folder, options);
+            PostMessageW(hwnd, WM_APP_BUILD_END, row, (LPARAM)code);
+        }
+        PostMessageW(hwnd, WM_APP_BUILD_DONE, 0, 0);
+    }).detach();
+}
+
+static void BuildCheckedMods() {
+    std::vector<int> rows;
+    for (int i = 0; i < (int)g_buildMods.size(); i++)
+        if (BuildChecked(i)) rows.push_back(i);
+    StartBuild(std::move(rows));
+}
+
+static void StopBuild() {
+    if (!g_buildJob) return;
+    g_buildCancel = true;
+    TerminateJobObject(g_buildJob, 1);
+    BuildUpdateButtons();
+}
+
+static void BuildApplyFont() {
+    if (g_bFont) DeleteObject(g_bFont);
+    if (g_bLogFont) DeleteObject(g_bLogFont);
+    NONCLIENTMETRICSW ncm{};
+    ncm.cbSize = sizeof(ncm);
+    SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0, g_bDpi);
+    g_bFont = CreateFontIndirectW(&ncm.lfMessageFont);
+    LOGFONTW mono{};
+    mono.lfHeight = -BScale(12);
+    mono.lfCharSet = DEFAULT_CHARSET;
+    wcscpy_s(mono.lfFaceName, L"Consolas");
+    g_bLogFont = CreateFontIndirectW(&mono);
+    for (HWND h = GetWindow(g_buildWnd, GW_CHILD); h; h = GetWindow(h, GW_HWNDNEXT))
+        SendMessageW(h, WM_SETFONT, (WPARAM)(h == g_bLog ? g_bLogFont : g_bFont), TRUE);
+}
+
+static void BuildApplyTheme() {
+    if (!g_buildWnd) return;
+    BOOL darkFrame = g_dark;
+    DwmSetWindowAttribute(g_buildWnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &darkFrame, sizeof(darkFrame));
+    if (pAllowDarkModeForWindow) pAllowDarkModeForWindow(g_buildWnd, g_dark);
+    for (HWND h : {g_bBuild, g_bStop, g_bRelease, g_bCompileOnly, g_bNoPch, g_bInPlace})
+        ThemeControl(h, L"DarkMode_Explorer", nullptr);
+    for (HWND h : {g_bList, g_bLog}) ThemeControl(h, L"DarkMode_Explorer", L"Explorer");
+    ThemeControl((HWND)SendMessageW(g_bList, LVM_GETHEADER, 0, 0), L"DarkMode_ItemsView", nullptr);
+    ThemeControl((HWND)SendMessageW(g_bList, LVM_GETTOOLTIPS, 0, 0), L"DarkMode_Explorer", nullptr);
+    SendMessageW(g_bList, LVM_SETBKCOLOR, 0, g_pal.field);
+    SendMessageW(g_bList, LVM_SETTEXTBKCOLOR, 0, g_pal.field);
+    SendMessageW(g_bList, LVM_SETTEXTCOLOR, 0, g_pal.text);
+    SendMessageW(g_bLog, EM_SETBKGNDCOLOR, 0, g_pal.field);
+    CHARFORMAT2W cf{};
+    cf.cbSize = sizeof(cf);
+    cf.dwMask = CFM_COLOR;
+    cf.crTextColor = g_pal.text;
+    SendMessageW(g_bLog, EM_SETCHARFORMAT, SCF_ALL, (LPARAM)&cf);
+    SetWindowPos(g_buildWnd, nullptr, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    RedrawWindow(g_buildWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_FRAME);
+}
+
+static void BuildLayout() {
+    RECT rc;
+    GetClientRect(g_buildWnd, &rc);
+    int m = BScale(10), gap = BScale(8), rowH = BScale(28), statusH = BScale(24);
+    int w = std::max(0, (int)rc.right - 2 * m);
+    int free = std::max(0, (int)rc.bottom - statusH - m - rowH - 2 * gap);
+    int listH = free / 2, logH = free - listH;
+    auto place = [](HWND h, int x, int y, int cx, int cy) {
+        SetWindowPos(h, nullptr, x, y, cx, cy, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
+    };
+    int y = m;
+    place(g_bList, m, y, w, listH);
+    // The name column takes the width that's left.
+    int used = 0;
+    for (int c : {BColMod, BColVersion, BColSource, BColResult}) used += (int)SendMessageW(g_bList, LVM_GETCOLUMNWIDTH, c, 0);
+    RECT lc;
+    GetClientRect(g_bList, &lc);
+    SendMessageW(g_bList, LVM_SETCOLUMNWIDTH, BColName, std::max(BScale(120), (int)lc.right - used));
+
+    y += listH + gap;
+    int x = m, boxW = BScale(18), btnW = BScale(100);
+    const struct {
+        HWND box, label;
+        int width;
+    } options[] = {{g_bRelease, g_bReleaseLabel, 86},
+                   {g_bCompileOnly, g_bCompileOnlyLabel, 80},
+                   {g_bNoPch, g_bNoPchLabel, 48},
+                   {g_bInPlace, g_bInPlaceLabel, 130}};
+    for (auto& o : options) {
+        place(o.box, x, y, boxW, rowH);
+        place(o.label, x + boxW, y + BScale(6), BScale(o.width), rowH - BScale(6));
+        x += boxW + BScale(o.width + 10);
+    }
+    place(g_bStop, m + w - btnW, y, btnW, rowH);
+    place(g_bBuild, m + w - 2 * btnW - BScale(6), y, btnW, rowH);
+    y += rowH + gap;
+    place(g_bLog, m, y, w, logH);
+    place(g_bStatus, m, rc.bottom - statusH, w, statusH);
+    RedrawWindow(g_buildWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+}
+
+static void BuildSetColumns() {
+    const int widths[BColCount] = {210, 64, 200, 100, 130};
+    for (int i = 0; i < BColCount; i++) SendMessageW(g_bList, LVM_SETCOLUMNWIDTH, i, BScale(widths[i]));
+}
+
+static void BuildCreateControls(HWND hwnd) {
+    auto make = [&](DWORD ex, const wchar_t* cls, const wchar_t* text, DWORD style, int id) {
+        return CreateWindowExW(ex, cls, text, WS_CHILD | WS_VISIBLE | style, 0, 0, 0, 0, hwnd, (HMENU)(INT_PTR)id,
+                               g_inst, nullptr);
+    };
+    g_bList = make(0, WC_LISTVIEWW, L"", WS_TABSTOP | WS_BORDER | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS |
+                                             LVS_NOSORTHEADER, IDC_B_LIST);
+    SendMessageW(g_bList, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
+                 LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_CHECKBOXES | LVS_EX_LABELTIP | LVS_EX_INFOTIP);
+    SetWindowSubclass(g_bList, ListSubclassProc, 1, 0);
+    const wchar_t* cols[] = {L"Mod", L"Version", L"Name", L"Source", L"Result"};
+    for (int i = 0; i < BColCount; i++) {
+        LVCOLUMNW c{};
+        c.mask = LVCF_TEXT;
+        c.pszText = (LPWSTR)cols[i];
+        SendMessageW(g_bList, LVM_INSERTCOLUMNW, i, (LPARAM)&c);
+    }
+    // Checkbox labels are separate, for dark mode (see Layout).
+    g_bRelease = make(0, L"BUTTON", L"", WS_TABSTOP | BS_AUTOCHECKBOX, IDC_B_RELEASE);
+    g_bReleaseLabel = make(0, L"STATIC", L"Release (-O2)", SS_NOTIFY, IDC_B_RELEASE_LABEL);
+    g_bCompileOnly = make(0, L"BUTTON", L"", WS_TABSTOP | BS_AUTOCHECKBOX, IDC_B_COMPILEONLY);
+    g_bCompileOnlyLabel = make(0, L"STATIC", L"Compile only", SS_NOTIFY, IDC_B_COMPILEONLY_LABEL);
+    g_bNoPch = make(0, L"BUTTON", L"", WS_TABSTOP | BS_AUTOCHECKBOX, IDC_B_NOPCH);
+    g_bNoPchLabel = make(0, L"STATIC", L"No PCH", SS_NOTIFY, IDC_B_NOPCH_LABEL);
+    g_bInPlace = make(0, L"BUTTON", L"", WS_TABSTOP | BS_AUTOCHECKBOX, IDC_B_INPLACE);
+    g_bInPlaceLabel = make(0, L"STATIC", L"Update installed copy", SS_NOTIFY, IDC_B_INPLACE_LABEL);
+    SendMessageW(g_bInPlace, BM_SETCHECK, BST_CHECKED, 0);
+    const struct {
+        HWND box, label;
+        const wchar_t* text;
+    } tips[] = {{g_bRelease, g_bReleaseLabel, L"Optimized like Windhawk's own compile; slower to build"},
+                {g_bCompileOnly, g_bCompileOnlyLabel, L"Only check that it compiles, don't deploy"},
+                {g_bNoPch, g_bNoPchLabel, L"Compile without the cached precompiled header (slower)"},
+                {g_bInPlace, g_bInPlaceLabel,
+                 L"Deploy over the installed mod, also a published one. Off: always deploy as local@<id>, like "
+                 L"build.bat, which adds a second copy next to a published one."}};
+    SendMessageW(g_tooltip, TTM_SETMAXTIPWIDTH, 0, BScale(360));
+    for (auto& t : tips)
+        for (HWND h : {t.box, t.label}) {
+            TTTOOLINFOW ti{sizeof(ti)};
+            ti.uFlags = TTF_IDISHWND | TTF_SUBCLASS;
+            ti.hwnd = hwnd;
+            ti.uId = (UINT_PTR)h;
+            ti.lpszText = (LPWSTR)t.text;
+            SendMessageW(g_tooltip, TTM_ADDTOOLW, 0, (LPARAM)&ti);
+        }
+    g_bBuild = make(0, L"BUTTON", L"&Build", WS_TABSTOP, IDC_B_BUILD);
+    g_bStop = make(0, L"BUTTON", L"&Stop", WS_TABSTOP, IDC_B_STOP);
+    LoadLibraryExW(L"msftedit.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    g_bLog = make(0, MSFTEDIT_CLASS, L"", WS_TABSTOP | WS_VSCROLL | ES_MULTILINE | ES_READONLY |
+                                              ES_AUTOVSCROLL | ES_NOHIDESEL, IDC_B_LOG);
+    SendMessageW(g_bLog, EM_SETMARGINS, EC_LEFTMARGIN, BScale(6));
+    SendMessageW(g_bLog, EM_EXLIMITTEXT, 0, 16 * 1024 * 1024);
+    g_bStatus = make(0, L"STATIC", L"", SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS | SS_CENTERIMAGE, IDC_B_STATUS);
+}
+
+static LRESULT BuildOnNotify(NMHDR* nm) {
+    if (nm->idFrom != IDC_B_LIST) return 0;
+    switch (nm->code) {
+        case NM_CLICK:
+        case NM_DBLCLK: {
+            // A click anywhere on a row (un)checks it; on the box itself the
+            // list view does that. A double-click undoes the first click's
+            // change and builds just that mod.
+            LVHITTESTINFO ht{};
+            ht.pt = ((NMITEMACTIVATE*)nm)->ptAction;
+            int i = (int)SendMessageW(g_bList, LVM_SUBITEMHITTEST, 0, (LPARAM)&ht);
+            if (i < 0 || (ht.flags & LVHT_ONITEM) == LVHT_ONITEMSTATEICON) return 0;
+            BuildSetChecked(i, !BuildChecked(i));
+            if (nm->code == NM_DBLCLK) StartBuild({i});
+            return 0;
+        }
+        case LVN_GETINFOTIPW: {
+            auto* tip = (NMLVGETINFOTIPW*)nm;
+            if (tip->iItem >= 0 && tip->iItem < (int)g_buildMods.size())
+                wcsncpy_s(tip->pszText, tip->cchTextMax, g_buildMods[tip->iItem].path.c_str(), _TRUNCATE);
+            return 0;
+        }
+        case LVN_ITEMCHANGED: {
+            auto* ch = (NMLISTVIEW*)nm;
+            if (!g_buildFilling && (ch->uChanged & LVIF_STATE) &&
+                ((ch->uOldState ^ ch->uNewState) & LVIS_STATEIMAGEMASK))
+                BuildUpdateButtons();
+            return 0;
+        }
+        case NM_CUSTOMDRAW: {
+            auto* cd = (NMLVCUSTOMDRAW*)nm;
+            if (cd->nmcd.dwDrawStage == CDDS_PREPAINT) return CDRF_NOTIFYITEMDRAW;
+            if (cd->nmcd.dwDrawStage == CDDS_ITEMPREPAINT) return CDRF_NOTIFYSUBITEMDRAW;
+            if (cd->nmcd.dwDrawStage == (CDDS_ITEMPREPAINT | CDDS_SUBITEM)) {
+                size_t row = cd->nmcd.dwItemSpec;
+                COLORREF color = g_pal.text;
+                if (cd->iSubItem == BColSource && row < g_buildMods.size())
+                    color = g_buildMods[row].source == SourceState::Changed ? g_pal.accent : g_pal.dimText;
+                if (cd->iSubItem == BColResult && row < g_buildMods.size()) {
+                    switch (g_buildMods[row].state) {
+                        case BuildState::Building: color = g_pal.accent; break;
+                        case BuildState::Ok: color = g_dark ? RGB(108, 203, 95) : RGB(16, 124, 16); break;
+                        case BuildState::Failed: color = g_dark ? RGB(255, 120, 110) : RGB(196, 43, 28); break;
+                        default: color = g_pal.dimText;
+                    }
+                }
+                cd->clrText = color;
+                return CDRF_NEWFONT;
+            }
+            return CDRF_DODEFAULT;
+        }
+    }
+    return 0;
+}
+
+static LRESULT CALLBACK BuildProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    switch (msg) {
+        case WM_CREATE:
+            g_buildWnd = hwnd;
+            g_bDpi = GetDpiForWindow(hwnd);
+            BuildCreateControls(hwnd);
+            BuildApplyFont();
+            BuildSetColumns();
+            BuildApplyTheme();
+            BuildLayout();
+            BuildReloadMods();
+            BuildUpdateButtons();
+            StartBuildWatcher(hwnd, g_buildRepo);
+            return 0;
+        case WM_APP_BUILD_FILES:
+            SetTimer(hwnd, TIMER_BUILD_FILES, 400, nullptr);
+            return 0;
+        case WM_TIMER:
+            if (wp == TIMER_BUILD_FILES) {
+                KillTimer(hwnd, TIMER_BUILD_FILES);
+                BuildReloadMods();
+            }
+            return 0;
+        case WM_SIZE:
+            if (wp != SIZE_MINIMIZED) BuildLayout();
+            return 0;
+        case WM_GETMINMAXINFO:
+            ((MINMAXINFO*)lp)->ptMinTrackSize = {BScale(740), BScale(400)};
+            return 0;
+        case WM_DPICHANGED: {
+            g_bDpi = HIWORD(wp);
+            BuildApplyFont();
+            BuildSetColumns();
+            auto* r = (RECT*)lp;
+            SetWindowPos(hwnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
+                         SWP_NOZORDER | SWP_NOACTIVATE);
+            BuildLayout();
+            return 0;
+        }
+        case WM_ACTIVATE:
+            if (LOWORD(wp) != WA_INACTIVE) {
+                BuildReloadMods();
+                SetFocus(g_bList);
+            }
+            return 0;
+        case WM_ERASEBKGND: {
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            FillRect((HDC)wp, &rc, g_bgBrush);
+            return 1;
+        }
+        case WM_CTLCOLORSTATIC:
+        case WM_CTLCOLORBTN:
+            SetTextColor((HDC)wp, (HWND)lp == g_bStatus ? g_pal.dimText : g_pal.text);
+            SetBkColor((HDC)wp, g_pal.bg);
+            return (LRESULT)g_bgBrush;
+        case WM_NOTIFY:
+            return BuildOnNotify((NMHDR*)lp);
+        case WM_COMMAND:
+            switch (LOWORD(wp)) {
+                case IDOK: {  // Enter
+                    HWND focus = GetFocus();
+                    if (focus == g_bStop) {
+                        StopBuild();
+                        break;
+                    }
+                    int row = (int)SendMessageW(g_bList, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_FOCUSED);
+                    if (IsWindowEnabled(g_bBuild))
+                        BuildCheckedMods();
+                    else if (focus == g_bList && row >= 0)
+                        StartBuild({row});
+                    break;
+                }
+                case IDCANCEL: SendMessageW(hwnd, WM_CLOSE, 0, 0); break;  // Esc
+                case IDC_B_BUILD: BuildCheckedMods(); break;
+                case IDC_B_STOP: StopBuild(); break;
+                case IDC_B_RELEASE_LABEL:
+                case IDC_B_COMPILEONLY_LABEL:
+                case IDC_B_NOPCH_LABEL:
+                case IDC_B_INPLACE_LABEL:
+                    // Each label's id follows its checkbox's.
+                    if (HIWORD(wp) == STN_CLICKED || HIWORD(wp) == STN_DBLCLK)
+                        SendMessageW(GetDlgItem(hwnd, LOWORD(wp) - 1), BM_CLICK, 0, 0);
+                    break;
+            }
+            return 0;
+        case WM_APP_BUILD_BEGIN: {
+            int i = (int)wp;
+            g_buildStarted = GetTickCount64();
+            BuildSetState(i, BuildState::Building, L"Building...");
+            SendMessageW(g_bList, LVM_ENSUREVISIBLE, i, FALSE);
+            wstring what = L"Building " + g_buildMods[i].folder + L"...";
+            if (g_buildOk + g_buildFailed) BuildLogLine(L"");
+            BuildLogLine(what, true);
+            if (g_buildTotal > 1)
+                what = L"[" + std::to_wstring(g_buildOk + g_buildFailed + 1) + L"/" + std::to_wstring(g_buildTotal) +
+                       L"] " + what;
+            SetWindowTextW(g_bStatus, what.c_str());
+            return 0;
+        }
+        case WM_APP_BUILD_OUTPUT: {
+            auto* s = (wstring*)lp;
+            for (size_t pos = 0; pos <= s->size();) {
+                size_t eol = std::min(s->find(L'\n', pos), s->size());
+                BuildLogLine(s->substr(pos, eol - pos));
+                pos = eol + 1;
+            }
+            delete s;
+            return 0;
+        }
+        case WM_APP_BUILD_END: {
+            int i = (int)wp;
+            wchar_t secs[32];
+            swprintf_s(secs, L" (%.1f s)", (GetTickCount64() - g_buildStarted) / 1000.0);
+            if (lp == 0) {
+                g_buildOk++;
+                BuildSetState(i, BuildState::Ok, (g_buildCompileOnly ? L"Compiled" : L"Deployed") + wstring(secs));
+            } else if (g_buildCancel) {
+                BuildSetState(i, BuildState::Stopped, L"Stopped");
+            } else {
+                g_buildFailed++;
+                BuildSetState(i, BuildState::Failed, L"Failed" + wstring(secs));
+            }
+            return 0;
+        }
+        case WM_APP_BUILD_DONE: {
+            CloseHandle(g_buildJob);
+            g_buildJob = nullptr;
+            for (int i = 0; i < (int)g_buildMods.size(); i++)
+                if (g_buildMods[i].state == BuildState::Queued) BuildSetState(i, BuildState::Stopped, L"Stopped");
+            wstring s = (g_buildCancel ? L"Stopped: " : L"Done: ") + std::to_wstring(g_buildOk) + L" of " +
+                        std::to_wstring(g_buildTotal) + (g_buildCompileOnly ? L" compiled" : L" built and deployed");
+            if (g_buildFailed) s += L", " + std::to_wstring(g_buildFailed) + L" failed";
+            BuildUpdateButtons();
+            BuildReloadMods();  // the deployed ones are up to date now
+            SetWindowTextW(g_bStatus, (s + L".").c_str());
+            return 0;
+        }
+        case WM_CLOSE:
+            if (g_buildJob) {
+                if (MessageBoxW(hwnd, L"A build is still running. Stop it and close?", L"Build mods",
+                                MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES)
+                    return 0;
+                StopBuild();
+            }
+            // Only hidden: the worker may still post to it, and the last
+            // output is there when it's opened again. Activate the main
+            // window first, or Windows picks another app's.
+            SetForegroundWindow(g_hwnd);
+            ShowWindow(hwnd, SW_HIDE);
+            return 0;
+        case WM_DESTROY:
+            g_buildWnd = nullptr;
+            return 0;
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
+
+static void OpenBuildWindow() {
+    if (!g_buildWnd) {
+        RECT r;
+        GetWindowRect(g_hwnd, &r);
+        CreateWindowExW(WS_EX_CONTROLPARENT, L"WindhawkModManagerBuild", L"Build mods",
+                        WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, r.left + Scale(40), r.top + Scale(40), Scale(860),
+                        Scale(620), g_hwnd, nullptr, g_inst, nullptr);
+        if (!g_buildWnd) return;
+    }
+    ShowWindow(g_buildWnd, IsIconic(g_buildWnd) ? SW_RESTORE : SW_SHOW);
+    SetForegroundWindow(g_buildWnd);
 }
 
 static LRESULT OnNotify(NMHDR* nm) {
@@ -3504,6 +4304,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 case IDC_UPDATEALL: DoUpdateAll(); break;
                 case IDC_INSTALL: DoInstallSelected(); break;
                 case IDC_UNINSTALL: DoUninstallSelected(); break;
+                case IDC_BUILD: OpenBuildWindow(); break;
                 case IDC_PAGE: OpenModPage(); break;
                 case IDC_WINDHAWK: OpenWindhawk(); break;
                 case IDM_SETTINGS_EXPORT: DoExportSettings(); break;
@@ -3540,6 +4341,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (wp == TIMER_RELOAD) {
                 KillTimer(hwnd, TIMER_RELOAD);
                 ReloadAll();
+                if (g_buildWnd) BuildReloadMods();  // deployed by build.bat, removed...
             }
             return 0;
         case WM_APP_STATUS: {
@@ -3572,8 +4374,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         case WM_CLOSE:
-            if (g_busy && MessageBoxW(hwnd, L"An operation is still running. Quit anyway?", L"Windhawk Mod Manager",
-                                      MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES)
+            if ((g_busy || g_buildJob) &&
+                MessageBoxW(hwnd, L"An operation is still running. Quit anyway?", L"Windhawk Mod Manager",
+                            MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) != IDYES)
                 return 0;
             DestroyWindow(hwnd);
             return 0;
@@ -3589,6 +4392,8 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
     g_inst = inst;
+    g_buildRepo = FindBuildRepo();
+    g_buildMode = !g_buildRepo.empty();
     (void)CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);  // for the file dialogs
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     INITCOMMONCONTROLSEX icc{sizeof(icc), ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES | ICC_STANDARD_CLASSES};
@@ -3637,6 +4442,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
     cc.lpszClassName = L"WindhawkModManagerCredit";
     RegisterClassExW(&cc);
 
+    WNDCLASSEXW bc = wc;
+    bc.lpfnWndProc = BuildProc;
+    bc.lpszClassName = L"WindhawkModManagerBuild";
+    RegisterClassExW(&bc);
+
     // Default size: compact (the minimum width), remembered afterwards.
     UINT dpi = GetDpiForSystem();
     HWND hwnd = CreateWindowExW(WS_EX_CONTROLPARENT, wc.lpszClassName, L"Windhawk Mod Manager",
@@ -3660,7 +4470,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR, int show) {
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
-        if (TranslateAcceleratorW(hwnd, haccel, &msg)) continue;
+        if (g_buildWnd && (msg.hwnd == g_buildWnd || IsChild(g_buildWnd, msg.hwnd))) {
+            if (IsDialogMessageW(g_buildWnd, &msg)) continue;
+        } else if (TranslateAcceleratorW(hwnd, haccel, &msg)) {
+            continue;
+        }
         if (IsDialogMessageW(hwnd, &msg)) continue;
         TranslateMessage(&msg);
         DispatchMessageW(&msg);

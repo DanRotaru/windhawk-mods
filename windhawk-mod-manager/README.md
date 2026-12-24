@@ -75,6 +75,17 @@ build-mod-manager.bat
 - Output: `bin\WindhawkModManager.exe` (static CRT, single file, asks for administrator rights through its manifest).
 - The exe icon is Windhawk's own with the hawk recolored, stored in `app.ico` and embedded via `app.rc`.
 
+## Building mods from the app
+
+For working on the mods in this repo. When the exe is inside a folder that has `build\build.ps1` (like `windhawk-mod-manager\bin` in this repo), a **Build...** button appears after Uninstall, and in the right-click menu under it. How the app is started (shortcut, arguments, current folder) doesn't matter. It opens a window that does what the repo's `build.bat` does, with the same [`build.ps1`](../build/README.md):
+
+- **Suggests what to build.** The repo folder is watched, and mods whose source differs from the installed copy are marked *Changed* and checked by themselves.
+- **Click** mods to check them and press **Build**, or **double-click** one to build only that mod. Several are built one after another, with the compiler output below. **Stop** ends the build.
+- **Options:** *Release (-O2)*, *Compile only* and *No PCH* are `build.ps1`'s `-Release`, `-CompileOnly` and `-NoPch`.
+- **Update installed copy** (on by default) deploys over the mod you have installed, also a published one. Turned off, it always deploys as `local@<id>` like `build.bat`, which adds a second copy next to a published one.
+
+The build script runs as administrator, like the app itself, so there's no extra UAC prompt.
+
 ## Disclaimer
 
 This is an unofficial tool and isn't affiliated with Windhawk or its author. Mods run code inside other programs, so only install mods you trust.
