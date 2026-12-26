@@ -2,7 +2,7 @@
 // @id              explorer-command-bar
 // @name            Explorer Command Bar
 // @description     Customize the Windows 11 File Explorer command bar with commands, menus, New+, and a shell context-menu button
-// @version         1.4.0
+// @version         1.5.0
 // @author          DanRotaru
 // @github          https://github.com/DanRotaru
 // @donateUrl       https://buymeacoffee.com/widget/page/danrotaru
@@ -2748,17 +2748,30 @@ void CopyToClipboardForWindow(HWND hExplorerWnd, CopyKind kind) {
     };
 
     std::wstring text;
+    auto appendItem = [&text, kind](std::wstring_view value) {
+        if (!text.empty())
+            text += L"\r\n";
+        bool quote = kind == CopyKind::Path && !value.empty();
+        if (quote)
+            text += L'"';
+        text += value;
+        if (quote)
+            text += L'"';
+    };
+
     if (kind == CopyKind::Dir || context.allSelectedPaths.empty()) {
-        text = kind == CopyKind::Name ? folderName() : context.folderPath;
+        if (kind == CopyKind::Name) {
+            appendItem(folderName());
+        } else {
+            appendItem(context.folderPath);
+        }
     } else {
         for (auto const& path : context.allSelectedPaths) {
-            if (!text.empty())
-                text += L"\r\n";
             if (kind == CopyKind::Name) {
                 PCWSTR name = PathFindFileNameW(path.c_str());
-                text += name && *name ? name : path.c_str();
+                appendItem(name && *name ? name : path.c_str());
             } else {
-                text += path;
+                appendItem(path);
             }
         }
     }
